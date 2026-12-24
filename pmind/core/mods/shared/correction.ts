@@ -15,9 +15,11 @@ const REPEATS =
   /\bi (?:already |just )?(?:said|told you|asked (?:you|for)|mean|meant)\b|\bwhen i say(?! so\b)\b|\byou keep\b|(?<!\bsure (?:it |that )?)\bstill (?:not|isn'?t|aren'?t|doesn'?t|wrong|broken|missing|there|very|too|has|have|a|don'?t|doesn'?t|confusing|in|int|on|shows?|says?)\b|(?<!\bdon'?t )\bremember\b|\bno (?:n(?:ee|e)e?d|ened) (?:for|to (?:say|check|mention|make|have))|\bi (?:dont|don'?t) see (?:it|them|that)\b|\bwhere is (?:the )?\w+\?|\bthe same thing\?|\bc(?:hange|ahnge|hnage) [^.?!\n]{0,40}\bback\b|\b(?:is|are|isn'?t|aren'?t) (?:not )?(?:invented|made up)|\b(?:did|have) you not\b|\bwhat happened to\b|\bwhere did (?:that|this|it|the|those)\b/i
 const OVERRIDES =
   /\b(?:shouldn'?t|s(?:hould|ohuld|houdl|hsould) (?:be|have|only|just|all|stay\w*|not|look)|(?:from|form) now on|save that|why do we need|don'?t (?:need|want|ask)\w*|is (?:there|that|this|it) real+y|we'?re not|isn'?t (?:that|what|this|there)|there (?:isn'?t|aren'?t)|i'?d rather|rather than|s(?:hould|ohuld) remove|not (?:just|a|an|the|what|part|in|on|for|sending|only)|(?:^\s*|you can |please |dont |don'?t )stop|stop \w+ing|why (?:would|did|do|does|are|is) (?:you|the|it|this|that))\b|, not (?:the|a|an|just|my|our|in|on)\b/i
-/** The owner's own words: lead reminders, code blocks and inline code cut. */
+// Text the owner pasted from elsewhere (a brief, a log), and lines copied out of a terminal box.
+const PASTED = /<pasted_content\b[^>]*>[\s\S]*?<\/pasted_content\b[^>]*>|^[ \t]*\u2502.*$/gm
+/** The owner's own words: lead reminders, pasted blocks, code blocks and inline code cut. */
 export const ownerWords = (prompt: string): string =>
-  prompt.replace(LEAD_REMINDERS, '').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' ')
+  prompt.replace(LEAD_REMINDERS, '').replace(PASTED, ' ').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' ')
 
 const PATTERNS = { corrects: CORRECTS, repeats: REPEATS, overrides: OVERRIDES } as const
 

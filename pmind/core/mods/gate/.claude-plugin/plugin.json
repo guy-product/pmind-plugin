@@ -1,6 +1,6 @@
 {
   "name": "gate",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "One PreToolUse door for the PM Brain: config locks, git and machine denies, build and brain-file warnings, the send door with ticket, PRD and receipt checks, and one permission decider.",
   "author": {
     "name": "guy-product"

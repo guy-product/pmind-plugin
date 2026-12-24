@@ -167,7 +167,7 @@ More on what to say and what runs: [`workflows.md`](./workflows.md).
 1. `/load` reads the rules, both configs and INDEX, syncs the repo, runs due reads, orients
 2. Each task: classify, retrieve, load, act, write back, close ([`../AGENTS.md`](../AGENTS.md) § Task loop)
 3. Every correction lands in the file that runs it: a skill step, its lessons, a rule
-4. `/save` commits what the session produced
+4. `/save` commits what the session produced; `/start` and `/ingest` commit their own files
 
 ## Why it holds up
 

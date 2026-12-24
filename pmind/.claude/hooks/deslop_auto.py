@@ -14,7 +14,8 @@ row; the default is always, as in core/scripts/make_config.py DEFAULT_WRITING).
   deslop_auto.py stop     Stop. Reads this turn from the transcript. When the turn wrote a prose file
                           that leaves the chat, and no de-slop script ran
                           after the last such write, it blocks the stop once with the reason. A
-                          second stop in the same turn (stop_hook_active) always passes: no loops.
+                          second stop in the same turn (stop_hook_active) always passes: no loops. The same
+                          content is held once a session, so a background notice does not hold it again.
                           A chat answer is never held, however long and
                           whatever the prompt asked: a send ask got its line at the prompt.
   deslop_auto.py pretool  PreToolUse. A call that sends prose out of Claude is denied once with the
@@ -290,7 +291,7 @@ def _handed_to_agent(path, calls):
     return any(want.search(_same_form(json.dumps(i, ensure_ascii=False))) for n, i in calls if n in AGENT_TOOLS)
 
 
-def stop_reason(entries, root=ROOT):
+def stop_reason(entries, root=ROOT, session=None):
     """Why this turn may not end yet, or None."""
     prompt, calls = turn(entries)
     if NAMED.search(prompt or ""):
@@ -311,6 +312,8 @@ def stop_reason(entries, root=ROOT):
         files = [f for f in files if not _handed_to_agent(f, calls)]
     if not files:
         return None  # a chat answer never leaves Claude: never held, whatever the prompt asked
+    if _held_before(files, session):
+        return None
     what = ", ".join(files)
     return (f"{LABEL} De-slop is always (PERSONAL.md § Writing taste): {what} leaves the chat and has not had "
             "the pass. Run /deslop on it now (.claude/commands/deslop.md), then show the final text only, with its warning line if it has one.")
@@ -331,6 +334,12 @@ SEND_ACTION = re.compile(r"(^|[_-])(send|post|publish|reply|respond|comment|forw
 WRITE_ACTION = re.compile(r"(^|[_-])(create|draft|write|update|edit|save|append|insert|add|compose|new|set)", re.I)
 GH_OUT = re.compile(r"\bgh\s+(pr\s+(create|comment|edit|review)|issue\s+(create|comment|edit)|"
                     r"release\s+(create|edit))\b")
+# Words a command only carries: a here-doc or here-string body (unless a shell runs it) and a quoted string
+# (unless it follows -c). "gh pr create" in a file being written sends nothing.
+HEREDOC = re.compile(r"^(?P<head>[^\n]*?<<-?\s*(?P<q>['\"]?)(?P<tag>\w+)(?P=q)[^\n]*)\n.*?^[ \t]*(?P=tag)[ \t]*$", re.S | re.M)
+HERESTRING = re.compile(r"@(['\"])\r?\n.*?\r?\n\1@", re.S)
+QUOTED = re.compile(r"(?<!-c )(?<!-c)(?P<q>['\"])(?:(?!(?P=q))[^\n$`])*(?P=q)")
+SHELL_HEAD = re.compile(r"\b(?:ba|z|da)?sh\b[^|;&]*<<")
 GH_BODY = re.compile(r"(^|\s)(--body|-b|--body-file|-F|--notes|-n|--notes-file)(\s|=|$)")
 GH_BODY_FILE = re.compile(r"(^|\s)(--body-file|-F|--notes-file)(\s|=)")
 DONE_FLAG = re.compile(r"#\s*deslop:\s*done", re.I)
@@ -361,6 +370,12 @@ def _prose_words(inp):
     return max((visible_words(s) for s in _strings(inp)), default=0)
 
 
+def _command_words(cmd):
+    """The command without the text it only carries, to find a gh call in."""
+    cmd = HEREDOC.sub(lambda m: m.group(0) if SHELL_HEAD.search(m.group("head")) else m.group("head"), cmd)
+    return QUOTED.sub("''", HERESTRING.sub("''", cmd))
+
+
 def outbound(name, inp):
     """What this tool call sends out of Claude, or None. Prose only: code, data and short fields pass."""
     inp = inp if isinstance(inp, dict) else {}
@@ -368,7 +383,7 @@ def outbound(name, inp):
         return None
     if name in ("Bash", "PowerShell"):
         cmd = str(inp.get("command", ""))
-        m = GH_OUT.search(cmd)
+        m = GH_OUT.search(cmd) and GH_OUT.search(_command_words(cmd))
         if not m or not GH_BODY.search(cmd):
             return None
         # A command is no HTML: tag stripping took everything from <<'EOF' to the next ">" as one tag.
@@ -425,6 +440,33 @@ def _turn_key(entries):
         if t is not None:
             n, last = n + 1, t
     return f"{n}:{hashlib.sha1(last.encode('utf-8', 'replace')).hexdigest()[:12]}"
+
+
+def _held_before(files, session):
+    """True when this session already held every one of these files with the same content. A background notice
+    starts a new turn, and stop_hook_active is off again. No session id or no state: False, so it holds."""
+    if not session:
+        return False
+    state = _state_file(f"stop:{session}")
+    try:
+        seen = json.loads(state.read_text("utf-8"))
+    except (OSError, ValueError):
+        seen = {}
+    seen = seen if isinstance(seen, dict) else {}
+    now = {}
+    for f in files:
+        try:
+            now[str(f)] = hashlib.sha1(Path(f).read_bytes()).hexdigest()
+        except OSError:
+            now[str(f)] = ""
+    if all(seen.get(f) == h for f, h in now.items()):
+        return True
+    try:
+        state.parent.mkdir(parents=True, exist_ok=True)
+        state.write_text(json.dumps({**seen, **now}), "utf-8")
+    except OSError:
+        pass
+    return False
 
 
 def pretool_reason(name, inp, entries, session=None, state=None):
@@ -502,7 +544,7 @@ def main(argv):
     if event == "stop":
         if payload.get("stop_hook_active"):
             return 0
-        reason = stop_reason(read_jsonl(payload.get("transcript_path") or ""))
+        reason = stop_reason(read_jsonl(payload.get("transcript_path") or ""), session=payload.get("session_id"))
         if reason:
             print(json.dumps({"decision": "block", "reason": located(reason)}))
         return 0

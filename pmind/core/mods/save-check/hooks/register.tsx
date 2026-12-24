@@ -475,7 +475,7 @@ export const register: Register = (on, options) => {
 
   on('classic.UserPromptSubmit', async ($, e, next) => {
     const r = await next(e)
-    if (pendingNote === undefined) return r
+    if (pendingNote === undefined || e.agent_id !== undefined) return r // a helper agent never tells the owner
     const note = pendingNote
     pendingNote = undefined
     return { ...r, additionalContext: [...(r.additionalContext ?? []), note] }

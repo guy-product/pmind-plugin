@@ -360,7 +360,7 @@ function parseIn(cmd: string, outer: number[], ids: { gid: number }, opener: str
     }
     if (c === '$' && cmd[i + 1] === "'") {
       const end = ansiEnd(cmd, i + 2)
-      word += cmd.slice(i + 2, end).replace(/\\([\s\S])/g, '$1')
+      word += cmd.slice(i + 2, end).replace(/\\([\s\S])/g, (_, c: string) => (c === 'n' ? '\n' : c === 't' ? '\t' : c))
       hasWord = true
       i = end + 1
       continue
@@ -700,8 +700,10 @@ export function openRunner(w: string[]): Opened | undefined {
   const out: Opened = { rest: [], commands: [], texts: [] }
   if (row.actions) {
     // {} stands for what is found, so it is read as each folder searched.
-    const at = w.findIndex((a, k) => k > 0 && /^[-(!]/.test(a))
-    const starts = headOf(w[0]).endsWith('find') && at > 1 ? w.slice(1, at) : ['.']
+    let s = 1
+    while (/^-[HLPEXdsx]$/.test(w[s] ?? '')) s++
+    const at = w.findIndex((a, k) => k >= s && /^[-(!]/.test(a))
+    const starts = headOf(w[0]).endsWith('find') && at > s ? w.slice(s, at) : ['.']
     for (let i = 1; i < w.length; i++) {
       if (!row.actions.test(w[i] ?? '')) continue
       const from = i + 1

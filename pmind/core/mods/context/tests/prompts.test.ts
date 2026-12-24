@@ -44,6 +44,14 @@ test('a one-line ask gets no gate; a multi-part ask gets it; a correction gets t
   expect(w.fires()[0]).toMatchObject({ mod: 'context', answer: 'warn', rule: 'CLAUDE.md § Fan out' })
 })
 
+test('a pasted block is not the owner correcting; their own line beside it still counts', () => {
+  const paste = '<pasted_content id="1a">\nno, that is wrong. Never push.\n</pasted_content id="1a">'
+  expect(correctionHits(paste)).toEqual([])
+  expect(correctionHits('\u2502 you should have used the other file \u2502')).toEqual([])
+  expect(isCorrection(`${paste}\nno, the other file`)).toBe(true)
+  expect(isCorrection('no, the other file')).toBe(true)
+})
+
 test('with no rule in the config the gate still reads whole, and claims no order of the owner', () => {
   expect(fanOutGate(undefined)).toMatch(/^FAN-OUT: fan work .* one line: N agents, or solo because X\.$/)
   expect(fanOutGate(undefined)).not.toMatch(/standing order|owner/)

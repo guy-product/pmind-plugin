@@ -62,11 +62,11 @@ Task type C ([`../../rules/task-types.md`](../../rules/task-types.md)). Input: a
 8. **Draft from the trail.** Write `decisions/YYYY-MM-DD-<slug>.md`. Choices on the table are the top candidates; Backing evidence comes from step 3, each bullet ending in a source tag. What lost goes under Out of scope.
 9. **Reopen if.** Name an observable signal: a KPI crossing a value, a named person withdrawing, a date. "If things change" is not one. A date is one a source or the owner gives, in their words ("before Q2" stays "before Q2"); never turn a quarter or a relative date into a calendar date the sources lack.
 10. **Gaps go under Still unknown**, with counts of sources ("2 accounts, mixed views") and anything inferred.
-11. **State pending** unless the owner said it is decided.
+11. **State pending**, unless the owner said it is decided, or a source shows the person who decides it said so (the owner's manager, or whoever COMPANY.md § People and roles names): then `decided`, with who and when under Chosen, and no sign-off question.
 12. **Run the schema's pre-save check:** rows and tags counted and equal, links resolve, State from the schema's table.
 13. **Link back.** A decision that resolves a hypothesis marks it promoted or demoted in `knowledge/users/hypotheses/<slug>.md`, with a Closed by link. Update that INDEX too.
 14. **Index.** Add the row to `decisions/INDEX.md` in the same turn.
-15. **Ask for sign-off.** Show the file path, the decision in one line, the reverse condition, any person named who has not been asked, any clash with strategy or a past decision. Then: apply as drafted, edit, or no. Decisions are append-only: reversing one is a new decision that supersedes it. One that changes `knowledge/strategy.md` needs the owner's yes first. Never write the decision to a ticket tool or post it (COMPANY.md § Write gates).
+15. **Ask for sign-off**, unless step 11 set it `decided`: then show the path and the decision in one line. Otherwise show the file path, the decision in one line, the reverse condition, any person named who has not been asked, any clash with strategy or a past decision. Then: apply as drafted, edit, or no. Decisions are append-only: reversing one is a new decision that supersedes it. One that changes `knowledge/strategy.md` needs the owner's yes first. Never write the decision to a ticket tool or post it (COMPANY.md § Write gates).
 
 ## What went wrong before, and the fix
 

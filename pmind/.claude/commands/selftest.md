@@ -13,7 +13,7 @@ One command, one pass/fail table. Brain root: see [`load.md`](./load.md).
    bash core/scripts/selftest.sh
    ```
 
-   Add `--share` before a copy of the brain leaves the machine: every leak hit fails instead of warning. Add `--evals` only when the owner asks for evals or a skill change needs them: evals call the model and cost money ([`core/evals/README.md`](../../core/evals/README.md)).
+   Add `--share` before a copy of the brain leaves the machine: every leak hit fails instead of warning. Add `--quick` to leave out the unit tests, about two minutes; `/start` does. Add `--evals` only when the owner asks for evals or a skill change needs them: evals call the model and cost money ([`core/evals/README.md`](../../core/evals/README.md)).
 2. Show the table as printed, in a code fence
 3. For each FAIL row, show the lines printed under its step and fix what the brain owns:
    - `deslop`: a check or fixture broke. Fix the check in `core/scripts/deslop.py`; never delete a fixture to make it pass

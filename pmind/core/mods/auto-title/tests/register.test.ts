@@ -794,3 +794,22 @@ test('withCorrection: a corrections heading of another level or case is found as
   const deep = withCorrection('# Session title rules\n- Two.\n\n### Session title corrections\n\n#### Old\n- old\n\n### Notes\nx', 'NEW', '', '2026-12-22')!
   expect(deep).toContain('- old\n- 2026-12-22:\n  > NEW\n\n### Notes\nx')
 })
+
+test('a lowercase name that opens on a code or color word still names the session', () => {
+  expect(titleFeedback('call this session API cleanup')).toEqual({ kind: 'name', title: 'API cleanup' })
+  expect(titleFeedback('call this session hook review')).toEqual({ kind: 'name', title: 'hook review' })
+  expect(titleFeedback('the title should be top 10 customers')).toEqual({ kind: 'judge' })
+  expect(titleFeedback('the title should be red team review')).toEqual({ kind: 'judge' })
+  // Still code, still page styling.
+  expect(titleFeedback('call this session handler twice')).toBeUndefined()
+  expect(titleFeedback('call this session API from the worker')).toBeUndefined()
+  expect(titleFeedback('the title should be red')).toBeUndefined()
+  expect(titleFeedback('the title should be top of the page')).toBeUndefined()
+})
+
+test('a comment that repeats only the last line of the previous one is saved', () => {
+  const one = withCorrection('# Session title rules\n', 'too long\nbad title', 'Old', '2026-12-22')!
+  const two = withCorrection(one, 'bad title', 'Old', '2026-12-23')!
+  expect(two).toContain('- 2026-12-23, title was "Old":\n  > bad title\n')
+  expect(withCorrection(two, 'bad title', 'Old', '2026-12-24')).toBeUndefined()
+})

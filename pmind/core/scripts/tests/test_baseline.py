@@ -717,6 +717,24 @@ class LeaveOutTest(unittest.TestCase):
                 self.assertEqual(find(quiet), [], quiet)
             self.assertEqual(len(find(f"cat {home.as_posix()}/tracker.md", "cat ~/tracker.md", 'cat "$HOME/tracker.md"')), 1)
             self.assertEqual(len(find(f"ls {home}", f"cat {work.as_posix()}x/a.md")), 2)
+            for form in ("$USERPROFILE/tracker.md", "${USERPROFILE}/tracker.md", "$env:USERPROFILE\\tracker.md"):
+                self.assertEqual(len(find(f'cat "{form}"')), 1, form)
+            # the CLI saves a long tool output under the run's own project folder; another run's stays outside
+            own = home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(work))
+            self.assertEqual(find(f"cat {(own / 's' / 'tool-results' / 'x.txt').as_posix()}"), [])
+            self.assertEqual(len(find(f"cat {own.as_posix()}-2/s/x.txt")), 1)
+
+    def test_a_run_of_another_version_is_not_judged_or_kept(self):
+        d = self.tmp / "task"
+        for arm in "AB":
+            (d / arm).mkdir(parents=True)
+            (d / arm / "output.md").write_text("x", encoding="utf-8")
+            (d / arm / "meta.json").write_text(json.dumps({"version": "3.3", "check_problems": []}), encoding="utf-8")
+        rec, problem = B.judge_pair({**self.spec, "version": "3.4"}, self.spec["tasks"][0], d, 1, B.random.Random(1))
+        self.assertIsNone(rec)
+        self.assertIn("3.3", problem)
+        self.assertTrue(B.done_ok(d / "A", "3.3"))
+        self.assertFalse(B.done_ok(d / "A", "3.4"))
 
     def test_a_run_that_leaves_the_folder_fails_only_in_such_a_set(self):
         (self.tmp / "real").mkdir()

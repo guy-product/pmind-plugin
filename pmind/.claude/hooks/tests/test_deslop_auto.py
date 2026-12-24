@@ -410,6 +410,19 @@ class PreToolTest(unittest.TestCase):
             self.assertIsNotNone(self.deny("Bash", {"command": cmd}, state=self.dir / f"h{i}.json"), cmd)
         self.assertEqual(D.visible_words("a < b and <b>c</b> > d <!-- x y -->"), 7)
 
+    def test_gh_words_that_are_only_text_are_no_send(self):
+        gh = 'gh pr create --title x --body "y"'
+        for i, cmd in enumerate((f"cat > notes.txt <<'EOF'\n{gh}\n{PROSE}\nEOF\necho done",
+                                 f"cat > a.py <<EOF\nprint(1)  # {gh} {PROSE}\nEOF",
+                                 f"rg 'gh pr create --body' src && echo {PROSE}")):
+            self.assertIsNone(self.deny("Bash", {"command": cmd}, state=self.dir / f"t{i}.json"), cmd)
+        for i, cmd in enumerate((f'cd x && GH_TOKEN=1 gh pr create --body "{PROSE}"',
+                                 f'url=$(gh pr create --body "{PROSE}")',
+                                 f"cat > b.md <<'EOF'\n{PROSE}\nEOF\ngh pr create --title x --body-file b.md",
+                                 f"bash <<'EOF'\ngh pr create --body '{PROSE}'\nEOF",
+                                 f"bash -c \"gh pr create --body '{PROSE}'\"")):
+            self.assertIsNotNone(self.deny("Bash", {"command": cmd}, state=self.dir / f"s{i}.json"), cmd)
+
     def test_named_deslop_prompt_and_main_output(self):
         self.assertIsNone(self.deny("mcp__claude-artifacts__publish_version", {"content": self.HTML},
                                     [user("deslop and publish the page")]))
@@ -491,6 +504,22 @@ class WrapperTest(unittest.TestCase):
             r = self.wrapper(event, payload)
             self.assertEqual((r.returncode, r.stderr.strip()), (0, ""), event)
             self.assertIn(want, r.stdout, event)
+
+    def test_the_same_content_is_held_once_a_session(self):
+        t, f = self.dir / "t.jsonl", self.dir / "email.md"
+        f.write_text(PROSE, "utf-8")
+        entries = [user("Draft an email to Noa about the beta"), call("Write", file_path=str(f))]
+        note = user("<task-notification>agent done</task-notification>")
+        def stop(session):
+            t.write_text("\n".join(map(json.dumps, entries)), "utf-8")
+            return "block" in self.wrapper("stop", {"transcript_path": str(t), "session_id": session}).stdout
+        a, b = f"once-{self.dir.name}-a", f"once-{self.dir.name}-b"
+        self.assertTrue(stop(a))
+        entries.append(note)
+        self.assertFalse(stop(a), "a background notice is no new text")
+        self.assertTrue(stop(b), "another session")
+        f.write_text(PROSE + " more", "utf-8")
+        self.assertTrue(stop(a), "changed text")
 
     def test_a_transcript_path_with_an_accent_opens(self):
         d = Path(tempfile.mkdtemp())

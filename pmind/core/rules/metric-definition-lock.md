@@ -1,6 +1,6 @@
 # Metric definition lock
 
-A number does not go to leadership until it passes every box. Until then it is internal draft only. Purpose: no walkbacks after a number is broadcast.
+A number does not go to leadership until it passes every box. Until then it stays in drafts the owner reviews, with its caveat. Purpose: no walkbacks after a number is broadcast.
 
 ## The gate
 
@@ -14,7 +14,7 @@ A number does not go to leadership until it passes every box. Until then it is i
 - [ ] Caveats: correlation or cause, sample size, known confounders
 - [ ] Plain meaning plus one limit: one line on what it means, one on what it does not
 
-Any box unchecked: internal only. Lock the definition, then broadcast.
+Any box unchecked: do not broadcast it as a KPI. In a draft for the owner to review, keep the number with its source, date and caveat, and name the unchecked boxes under the draft; never leave it out.
 
 ## Locking a KPI
 

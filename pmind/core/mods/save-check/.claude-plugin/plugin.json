@@ -1,6 +1,6 @@
 {
   "name": "save-check",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "A line above the prompt showing whether the brain repo (brainRoot from brain.config.json) and any extra repos are committed and pushed, /saved for the details, and a warning when a mod changed but its version did not.",
   "author": { "name": "guy-product" },
   "license": "MIT",

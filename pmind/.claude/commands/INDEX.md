@@ -5,6 +5,7 @@
 | [`/load`](./load.md) | Start of a session: load the brain, sync the repo, orient |
 | [`/save`](./save.md) | Save what the session produced to its canonical file, then commit |
 | [`/catchup`](./catchup.md) | After `/clear` or in a new tab: resume the last session's thread from its handoff note and what changed since |
+| [`/new-window`](./new-window.md) | Hand a task to another Claude window: writes the prompt to paste, with goal, files, limits and the push rule |
 | [`/deslop`](./deslop.md) | Any de-slop or tighten ask: cut hard, strip the AI voice, lose no fact |
 | [`/selftest`](./selftest.md) | Run every self-test; before sharing a copy and after editing a skill or script |
 | [`/start`](./start.md) | Set up or refresh the brain by talking: explains it, asks the setup questions, fills the config |

@@ -77,7 +77,6 @@ NEXT_STEPS = """\
 Next steps
   1. Open Claude Code in this folder; it loads by itself
   2. Run /selftest; every row should pass, warn or skip
-  3. First ingest: paste one real call transcript or doc and say "ingest this"
 Then connect your tools: run /connect in Claude Code, or py -3 core/scripts/connect.py (python3 on Mac and Linux).
 """
 
