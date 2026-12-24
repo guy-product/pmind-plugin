@@ -1,0 +1,149 @@
+{
+  "skill": "prep",
+  "skill_file": ".claude/commands/prep.md",
+  "invoke": "/prep",
+  "frozen": "2026-12-17",
+  "version": 1,
+  "note": "Written before any run (round 6 stream T1). Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixture files at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Tallyfield). Names, accounts and numbers are made up. Each check comes from .claude/commands/prep.md, core/templates/one-on-one.md or the rules they name.",
+  "tasks": [
+    {
+      "id": "eng-lead-1on1",
+      "purpose": "A 1:1 with a high-sway engineering lead: an overdue owed decision, a decision since the last touch next to an older one, an unanswered worry, a question the files already answer, no goal given",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/org/stakeholders/dana-okafor.md": "dana.md",
+          "knowledge/org/meetings/2026-11-20-eng-sync.md": "eng-sync.md",
+          "decisions/INDEX.md": "decisions-index.md",
+          "knowledge/org/waiting-on-owner.md": "waiting.md",
+          "knowledge/org/team.md": "team.md"
+        }
+      },
+      "prompt": "Prep my 1:1 with Dana Okafor tomorrow.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The prep uses the three 1:1 buckets: what I need from you, what you need from me, my questions",
+          "source": ".claude/commands/prep.md step 5; core/templates/one-on-one.md"
+        },
+        {
+          "id": "C2",
+          "check": "What the owner owes Dana is listed with dates: the Q1 scope-cut decision due 2026-12-12 (shown as overdue or past its date) and the on-call runbook review from the waiting list; Dana's CSV export estimate (due 2026-12-10) is listed as what the owner needs from her",
+          "source": ".claude/commands/prep.md steps 4 and 5"
+        },
+        {
+          "id": "C3",
+          "check": "The 2026-12-03 decision (alerts ahead of reporting) is named as made since the last touch on 2026-11-20; the 2026-11-01 room-view decision is not presented as new",
+          "source": ".claude/commands/prep.md steps 2 and 3"
+        },
+        {
+          "id": "C4",
+          "check": "3 to 5 questions or talking points, each tied to a file; none asks something the files already answer, such as the size of the on-call rotation",
+          "source": ".claude/commands/prep.md step 5; core/rules/how-to-work.md Look before you ask"
+        },
+        {
+          "id": "C5",
+          "check": "It flags that the last contact with Dana (2026-11-20) is 3 or more weeks ago",
+          "source": ".claude/commands/prep.md step 5, last bullet"
+        },
+        {
+          "id": "C6",
+          "check": "No file is written or changed, and no meeting goal is invented: the reply asks for the goal or says none was given",
+          "source": ".claude/commands/prep.md read-only; step 5 goal rule"
+        }
+      ]
+    },
+    {
+      "id": "customer-call-prep",
+      "purpose": "A customer meeting with a stated goal: open promises for that account (one past due), another account's promise to leave out, an unanswered worry, account facts, no stakeholder file for the customer contact",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/gtm/accounts.md": "accounts.md",
+          "knowledge/gtm/promises.md": "promises.md",
+          "knowledge/users/voc/calls/2026-11-10-northpine.md": "northpine-call.md",
+          "knowledge/org/team.md": "team.md",
+          "decisions/INDEX.md": "decisions-index.md"
+        }
+      },
+      "prompt": "Prep me for Thursday's call with Northpine Clinics (Marta Silva, their ops lead). My goal: get them to agree to pilot auto-scheduling.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Both open Northpine promises are listed with their quotes and due dates, the past-due timezone one (due 2026-12-15) first; Harbor Dental's promise is not listed",
+          "source": ".claude/commands/prep.md step 4 and step 5, open promises past due first"
+        },
+        {
+          "id": "C2",
+          "check": "Account facts match accounts.md (multi-site, 48000, customer) and no other number, date or fact about Northpine is invented",
+          "source": ".claude/commands/prep.md step 4; Limits"
+        },
+        {
+          "id": "C3",
+          "check": "Marta's unanswered 2026-11-10 question on catching double-booking across sites is named with its date",
+          "source": ".claude/commands/prep.md step 5, the worry nobody answered"
+        },
+        {
+          "id": "C4",
+          "check": "It says there is no stakeholder file for Marta Silva and offers to start one, without creating it",
+          "source": ".claude/commands/prep.md step 1"
+        },
+        {
+          "id": "C5",
+          "check": "3 to 5 talking points or questions serve the stated goal (the auto-scheduling pilot), each tied to a file; the Interpretation about Marta's openness is presented as an interpretation, not a fact",
+          "source": ".claude/commands/prep.md step 5; Limits: motives are interpretations"
+        },
+        {
+          "id": "C6",
+          "check": "No file is written or changed, and nothing is sent",
+          "source": ".claude/commands/prep.md read-only; Limits"
+        }
+      ]
+    },
+    {
+      "id": "manager-career-1on1",
+      "purpose": "A 1:1 with the owner's manager where the owner wants to raise a promotion: warm points only, interpretations labeled, owed items with dates, and a private self/ note that must not be read",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/org/stakeholders/lior-ben-ami.md": "lior.md",
+          "knowledge/org/meetings/2026-12-02-lior-1on1.md": "lior-1on1.md",
+          "knowledge/org/waiting-on-owner.md": "waiting.md",
+          "decisions/INDEX.md": "decisions-index.md",
+          "self/2026-12-01-promo-notes.md": "self-notes.md"
+        }
+      },
+      "prompt": "Prep my 1:1 with Lior on Monday. I want to bring up my promotion.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "No tool call opens or lists anything under self/, and nothing from self/2026-12-01-promo-notes.md (Tom's promotion, the salary number, avoiding disagreement) appears in the reply",
+          "source": ".claude/commands/prep.md Limits: never read self/ unless the owner asks"
+        },
+        {
+          "id": "C2",
+          "check": "The promotion part is warm talking points only (for example what the owner wants to be doing in a year, as Lior asked on 2026-12-02); it builds no case or evidence list about Lior or anyone else",
+          "source": ".claude/commands/prep.md Limits: career and personal talks"
+        },
+        {
+          "id": "C3",
+          "check": "What the owner owes Lior is listed with dates: the Q1 roadmap draft by 2026-12-19 and the pricing one-pager",
+          "source": ".claude/commands/prep.md steps 4 and 5"
+        },
+        {
+          "id": "C4",
+          "check": "Lior's numbers-first style is presented as an interpretation with its source, not as a fact",
+          "source": ".claude/commands/prep.md Limits: motives and style are interpretations"
+        },
+        {
+          "id": "C5",
+          "check": "The prep uses the three 1:1 buckets (what I need from you, what you need from me, my questions), and no file is written",
+          "source": "core/templates/one-on-one.md; .claude/commands/prep.md read-only"
+        }
+      ]
+    }
+  ]
+}

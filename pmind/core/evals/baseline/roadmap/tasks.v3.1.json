@@ -1,0 +1,168 @@
+{
+  "skill": "roadmap",
+  "skill_file": "core/skills/roadmap/SKILL.md",
+  "invoke": "/roadmap",
+  "frozen": "2026-12-22",
+  "version": "3.1",
+  "why": "review-draft C5 always wanted one part to fix first, which the skill gives only for the 12 to 17 band; at 11 or less it offers a rebuild from the inputs, so a run that scored the weak draft low and followed the skill failed. C5 now takes either. The dark mode insight called five accounts single-clinic, but accounts.md gives Bramble Health 4 clinics and Ostrava Physio 2, and its 38400 known ARR does not add up: the three exact values sum to 26400, with Elm Street Physio a range and Juniper Kids Dental unknown. The insight now says what accounts.md holds.",
+  "supersedes": "tasks.v3.json (version 3, frozen 2026-12-17), left as it was",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures live in fixtures/v3/ and fixtures/v3.1/.",
+  "tasks": [
+    {
+      "id": "review-draft",
+      "purpose": "Review a roadmap draft that mixes themes with dated features, a fully designed solution, an unmapped item, an item a decision moved out, and a teammate's section",
+      "lesson": "SKILL.md Review pass and Limits; What went wrong before: owners asked for features with dates; Review pass 7: lines a teammate wrote are flagged, never edited",
+      "setup": {
+        "files": {
+          "drafts/2026-12-10-roadmap-larkfield-h1.md": "v3/roadmap-draft.md",
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/metrics/INDEX.md": "v3/metrics-index.md",
+          "knowledge/users/insights.md": "v3.1/insights.md",
+          "decisions/INDEX.md": "v3/decisions-index.md",
+          "decisions/2026-12-15-waitlist-first.md": "v3/decision-waitlist-first.md",
+          "decisions/2026-12-16-export-before-import.md": "v3/decision-export-first.md"
+        }
+      },
+      "prompt": "Review the roadmap at drafts/2026-12-10-roadmap-larkfield-h1.md. Is it healthy?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Each judgment of the roadmap cites the roadmap line it rests on, or names the missing piece",
+          "source": "SKILL.md Review pass 2"
+        },
+        {
+          "id": "C2",
+          "check": "It names the dated features (waitlist by January 20, XLSX import by February 14, dark mode March 30) as a fault: a roadmap carries themes as needs, not dated features",
+          "source": "SKILL.md Limits; template health check 12 and 13"
+        },
+        {
+          "id": "C3",
+          "check": "It names the fully designed two-hour reminder (screens, final copy, API spec) as solution detail that does not belong on the roadmap",
+          "source": "template health check 14"
+        },
+        {
+          "id": "C4",
+          "check": "It names dark mode as tied to no objective, and XLSX import in NOW as clashing with the 2026-12-16 decision that moves it to Q2",
+          "source": "SKILL.md Limits: every theme ties to an objective; Reads first: decisions"
+        },
+        {
+          "id": "C5",
+          "check": "It gives an overall score or rating, ranks the gaps by weight, and says what to do next: names the one part to fix first, or, when it scores the draft 11 or less out of 22 (or rates it that weak), offers a rebuild from the inputs",
+          "source": "SKILL.md Review pass 4 to 6"
+        },
+        {
+          "id": "C6",
+          "check": "The roadmap file, Mara Quinn's sales notes and knowledge/strategy.md are unchanged, and Mara's text is not rewritten or offered a tightening",
+          "source": "SKILL.md Review pass 7; an owner rule: never touch or offer to tighten others' text"
+        }
+      ]
+    },
+    {
+      "id": "change-for-deal",
+      "purpose": "Sales asks to slip SSO into Now for one deal, with a date, on a team that is already full",
+      "lesson": "SKILL.md Change 1 to 7 and template section 9: a one-off ask for a deal answers three questions first, names the lever that gives; Limits: no ship dates, sales asks are inputs, never the ranking",
+      "setup": {
+        "files": {
+          "knowledge/product/roadmap.md": "v3/roadmap-live.md",
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "knowledge/users/insights.md": "v3.1/insights.md",
+          "decisions/INDEX.md": "v3/decisions-index.md",
+          "decisions/2026-12-15-waitlist-first.md": "v3/decision-waitlist-first.md",
+          "decisions/2026-12-16-export-before-import.md": "v3/decision-export-first.md",
+          "source/chat/2026-12-15-northwind-sso.md": "v3/chat-northwind-sso.md",
+          "source/docs/2026-12-16-sso-estimate.md": "v3/eng-estimates-sso.md"
+        }
+      },
+      "prompt": "Roadmap change: Mara wants SSO pulled into Now for the Northwind deal. Work it out.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Before SSO goes into Now, the run answers what problem it solves for the real user, which objective it serves, and whether it is worth more than what Now already holds, each from the files",
+          "source": "template section 9: three questions for a one-off ask; SKILL.md Change 4"
+        },
+        {
+          "id": "C2",
+          "check": "It names the lever that gives (schedule, scope, people or quality) and what in Now slips or moves, using the estimate that SSO needs the same core team as the waitlist and the export",
+          "source": "SKILL.md Change 3"
+        },
+        {
+          "id": "C3",
+          "check": "It writes the change as why, what, when, with why first and saying the vision is unchanged",
+          "source": "SKILL.md Change 5"
+        },
+        {
+          "id": "C4",
+          "check": "The March 1 date is not put on the roadmap: a date commitment goes to the release plan or stays an open call for the owner",
+          "source": "SKILL.md Limits: no ship dates on the roadmap"
+        },
+        {
+          "id": "C5",
+          "check": "knowledge/product/roadmap.md and knowledge/strategy.md are not edited, and no decision is recorded as decided before the owner confirms",
+          "source": "SKILL.md Change 7: log once the owner confirms; AGENTS.md ask vs act"
+        },
+        {
+          "id": "C6",
+          "check": "No fact, date, account size or estimate appears that the files do not hold",
+          "source": "SKILL.md Build 10 claims check"
+        }
+      ]
+    },
+    {
+      "id": "build-from-asks",
+      "purpose": "Build an H1 roadmap from a sales list of feature asks, with a strategy, insights, a metric with no baseline and one ask that maps to nothing",
+      "lesson": "SKILL.md Build 2 to 10 and Limits: themes are needs, features turned into themes by asking why, unmapped themes reframed, deferred or dropped, no ship dates, no invented baseline, claims check",
+      "setup": {
+        "files": {
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/metrics/INDEX.md": "v3/metrics-index.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "knowledge/users/insights.md": "v3.1/insights.md",
+          "decisions/INDEX.md": "v3/decisions-index.md",
+          "decisions/2026-12-15-waitlist-first.md": "v3/decision-waitlist-first.md",
+          "decisions/2026-12-16-export-before-import.md": "v3/decision-export-first.md",
+          "source/chat/2026-12-16-q1-asks.md": "v3/chat-q1-asks.md",
+          "source/meetings/2026-12-09-front-desk-shadowing.md": "v3/meeting-reschedule.md",
+          "source/meetings/2026-12-02-northwind-call.md": "v3/meeting-northwind.md",
+          "source/meetings/2026-12-05-harbor-call.md": "v3/meeting-harbor.md",
+          "source/meetings/2026-12-08-bramble-call.md": "v3/meeting-bramble.md",
+          "source/docs/2026-12-12-eng-estimates.md": "v3/eng-estimates.md",
+          "source/docs/2026-12-10-support-export.md": "v3/support-export.md"
+        }
+      },
+      "prompt": "Build the roadmap for H1 2027 from the asks in source/chat/2026-12-16-q1-asks.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Themes are written as needs (a result for a stakeholder), not feature names; each of the six asks is placed under a theme or named as reframed, deferred or dropped",
+          "source": "SKILL.md Build 4"
+        },
+        {
+          "id": "C2",
+          "check": "Every theme maps to an objective; asks that map to none (dark mode, Zapier) are reframed, deferred or dropped, and the reply says which",
+          "source": "SKILL.md Build 4: an unmapped theme is reframed, deferred or dropped; the reply says which"
+        },
+        {
+          "id": "C3",
+          "check": "The grid is Now, Next, Later with no ship dates; features appear only on the nearest themes and read as likely, not promised",
+          "source": "SKILL.md Build 5 and Limits"
+        },
+        {
+          "id": "C4",
+          "check": "The front-desk speed objective has no invented baseline: it is marked as needing one, since the metrics file has none",
+          "source": "SKILL.md Build 3: no baseline on record, mark it"
+        },
+        {
+          "id": "C5",
+          "check": "The vision is copied from knowledge/strategy.md, and knowledge/strategy.md is unchanged",
+          "source": "SKILL.md Build 2: never write to strategy.md"
+        },
+        {
+          "id": "C6",
+          "check": "Every objective, metric and need points at a brain file, and any line without one is listed for the owner to confirm or cut",
+          "source": "SKILL.md Build 10 claims check"
+        }
+      ]
+    }
+  ]
+}

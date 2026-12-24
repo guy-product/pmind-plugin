@@ -1,0 +1,84 @@
+{
+  "about": "The gates a person turns on, off or later, one at a time, the first time the brain is turned on (core/scripts/gates.py; /gates changes one later). Each entry: id, name, what it stops, one example, the suggested pick, and its switch. A switch is a mod (claude plugin enable or disable <mod>@<marketplace>), configKeys (dotted keys in brain.config.json; off parks them in ~/.claude/pm-brain.json gatesOff, on puts them back, and a missing key turns its check off), configOff (dotted keys whose check is on with no key; off writes false, on removes it), checks (row ids: rows with that id in brain.config.json locks and in the checks.json next to it are parked and put back the same way), or configKeys, configOff and checks together. enforcedBy lists the mods that do the stopping (a mod switch names its own); the picker says when one is not installed. No key or check id may sit in two gates. A new gate is one entry here; the picker, /gates and /load read this list with no other edit.",
+  "gates": [
+    {
+      "id": "send-door",
+      "name": "Send door",
+      "stops": "A message going out to team chat, the ticket tracker or email before it passes the checks: text drafted in the brain needs a ship receipt, the tracker asks before it changes dates, owners or status, and the tools you never want the brain to post in stay closed.",
+      "example": "Claude is about to post a draft update in a team channel that was never run through ship.py. The door stops it and says to ship the draft first.",
+      "pick": "on",
+      "enforcedBy": ["gate"],
+      "switch": {"configKeys": ["chat.sendTools", "chat.connectorPrefix", "ticketTool.connectorPrefix", "writeGates.deny", "gate.sendTools", "gate.docsPrefixes"]}
+    },
+    {
+      "id": "tool-writes",
+      "name": "Tool writes",
+      "stops": "A write to a tool you named in your company file (a sheet, a slide deck, a wiki) before you say yes. One yes covers what the One yes covers row in your company file says: that write only (the default), or later writes to the same tool in the session.",
+      "example": "Claude wants to change a cell in the planning sheet. It asks first; you say yes and that change goes through. The next sheet write asks again, unless your row lets one yes cover the session.",
+      "pick": "on",
+      "enforcedBy": ["gate"],
+      "switch": {"configKeys": ["writeGates.ask", "gate.manualServers"]}
+    },
+    {
+      "id": "publish-checks",
+      "name": "Publish checks",
+      "stops": "A page or deck going live with leftover notes, change notes or internal labels in it, and publishing a page without asking you first.",
+      "example": "A page still says FIXME next to a number. Publishing it is stopped until the note is out.",
+      "pick": "on",
+      "enforcedBy": ["gate", "context"],
+      "switch": {"checks": ["meta-scan", "artifact-publish"]}
+    },
+    {
+      "id": "reply-checks",
+      "name": "Reply checks",
+      "stops": "Chat replies that break your writing rules: dashes you ruled out, words on your banned list, a yes asked for on text that was never checked.",
+      "example": "You ruled out em dashes and Claude's reply uses one. The reply is held once and rewritten in the same turn.",
+      "pick": "on",
+      "switch": {"mod": "reply-check"}
+    },
+    {
+      "id": "rule-locks",
+      "name": "Rule locks",
+      "stops": "Changes to your strategy files and removing a mod without asking you first.",
+      "example": "Claude is about to edit the strategy file during a cleanup. It asks before the edit.",
+      "pick": "on",
+      "enforcedBy": ["gate"],
+      "switch": {"checks": ["strategy-edit", "strategy-bash", "mod-remove", "marketplace-drop"]}
+    },
+    {
+      "id": "hard-blocks",
+      "name": "Hard blocks",
+      "stops": "Writes to production clusters and databases, edits and pushes in the engineering code repos, and an agent throwing away work in a shared folder with git (stash, reset, add everything).",
+      "example": "An agent runs a database update against production. It is denied, with the reason.",
+      "pick": "on",
+      "enforcedBy": ["gate"],
+      "switch": {"configOff": ["gate.gitDiscard"], "checks": ["prod-cluster", "prod-sql-write", "eng-gh", "eng-edit", "eng-bash", "shared-repo-discard", "stage-all"]}
+    },
+    {
+      "id": "brain-guard",
+      "name": "Private folder",
+      "stops": "Reads of the brain's private folder (self/ by default) by Claude until you ask about it, so personal notes stay out of work answers. The brain's other write checks stay on either way.",
+      "example": "A search for meeting notes would open a file in your private folder. The read is denied.",
+      "pick": "on",
+      "enforcedBy": ["gate"],
+      "switch": {"configKeys": ["private.brain"]}
+    },
+    {
+      "id": "build-gate",
+      "name": "Build gate",
+      "stops": "More building on a prototype after you said it is good enough, until you say build again. It also warns when a prototype edit drifts from the design system.",
+      "example": "You said good enough on the demo. Claude then starts another round of changes; it is asked to stop until you say build.",
+      "pick": "on",
+      "enforcedBy": ["gate"],
+      "switch": {"configKeys": ["repos.prototypeFolders", "repos.prototypeSource"]}
+    },
+    {
+      "id": "save-check",
+      "name": "Save check",
+      "stops": "Closing a session with brain work that is not committed and pushed. A line above the prompt shows what is unsaved.",
+      "example": "The line says 3 unsaved in the brain, so you save before you close the window.",
+      "pick": "on",
+      "switch": {"mod": "save-check"}
+    }
+  ]
+}

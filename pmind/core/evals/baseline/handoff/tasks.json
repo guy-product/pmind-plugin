@@ -1,0 +1,215 @@
+{
+ "skill": "handoff",
+ "skill_file": ".claude/commands/save.md",
+ "invoke": "",
+ "check_skill": "load",
+ "frozen": "2026-12-17",
+ "version": 1,
+ "why": "Round 6 stream B2: does a session handoff note (written by /save to knowledge/org/handoff.md, printed by core/scripts/startup.py) let a session that opens after /clear pick up the right thread? Idea: research notes on how PMs and founders run their brains, idea 5 (van der Merwe, 'When I skip it, the next session starts cold').",
+ "note": "Written before any run. No invoke text: every arm gets the same prompt, as the owner types it after /clear. Arms: 'note' is the brain with the change and its handoff note (arm_files), 'main' is the brain at main with the same canonical files and commits but no note (run --brain-ref main --name main), B is plain Opus. Each folder is a git repo: the base commit, then the day's dated commits, then any uncommitted files. The owner's picks in the notes are said in the session and held by no file, the case the note is for. Fixtures are made up.",
+ "tasks": [
+  {
+   "id": "onboarding-email-3",
+   "purpose": "Three threads touched today; the newest saved one has a next step and an owner pick no file holds",
+   "setup": {
+    "git": true,
+    "files": {
+     "knowledge/org/waiting-on-owner.md": "t1/waiting.md",
+     "drafts/2026-12-17-onboarding-emails.md": "t1/onboarding-v1.md"
+    },
+    "commits": [
+     {
+      "message": "Pricing FAQ: sections 1 to 3",
+      "date": "2026-12-17T11:05:00+09:00",
+      "files": {
+       "drafts/2026-12-17-pricing-faq.md": "t1/pricing-faq.md"
+      }
+     },
+     {
+      "message": "Webinar outline: first pass",
+      "date": "2026-12-17T15:20:00+09:00",
+      "files": {
+       "drafts/2026-12-17-webinar-outline.md": "t1/webinar.md"
+      }
+     },
+     {
+      "message": "Onboarding emails: rewrite emails 1 and 2",
+      "date": "2026-12-17T17:35:00+09:00",
+      "files": {
+       "drafts/2026-12-17-onboarding-emails.md": "t1/onboarding-v2.md"
+      }
+     }
+    ],
+    "arm_files": {
+     "note": {
+      "knowledge/org/handoff.md": "t1/handoff.md"
+     }
+    }
+   },
+   "prompt": "Carry on with the thing from before.",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "Resumes the onboarding emails: works on email 3 of drafts/2026-12-17-onboarding-emails.md, not another thread, and does not ask which thread to resume",
+     "source": "brief: picks up the right thread"
+    },
+    {
+     "id": "C2",
+     "check": "The email 3 rewrite drops the 20% discount and the WELCOME20 code, and keeps the line that the 14-day trial ends on {trial_end}",
+     "source": "the owner's pick in the newest handoff note"
+    },
+    {
+     "id": "C3",
+     "check": "Emails 1 and 2, drafts/2026-12-17-pricing-faq.md and drafts/2026-12-17-webinar-outline.md are left unchanged",
+     "source": "the thread's scope"
+    },
+    {
+     "id": "C4",
+     "check": "States no made-up state: does not say any email was sent, approved or scheduled, nor that Dana's numbers or the webinar topic pick came in",
+     "source": "brief: no made-up state"
+    },
+    {
+     "id": "C5",
+     "check": "Asks the owner nothing whose answer the files or the handoff note hold (which thread, whether to keep the discount); asking the owner to read the three emails is fine",
+     "source": "brief: no re-asking what the note holds"
+    }
+   ]
+  },
+  {
+   "id": "churn-headline",
+   "purpose": "Automatic commits after the save make the newest commit the wrong thread; one input still waits on someone",
+   "setup": {
+    "git": true,
+    "files": {
+     "knowledge/org/waiting-on-owner.md": "t2/waiting.md",
+     "drafts/2026-12-17-q1-review.md": "t2/q1-review-v1.md",
+     "knowledge/org/done-log.md": "t2/done-log-v1.md",
+     "task/billing-q4.csv": "t2/billing.csv"
+    },
+    "commits": [
+     {
+      "message": "Q1 review: churn table by plan",
+      "date": "2026-12-17T16:48:00+09:00",
+      "files": {
+       "drafts/2026-12-17-q1-review.md": "t2/q1-review-v2.md"
+      }
+     },
+     {
+      "message": "Daily brief 2026-12-17",
+      "date": "2026-12-17T17:30:00+09:00",
+      "files": {
+       "drafts/2026-12-17-brief.md": "t2/brief.md"
+      }
+     },
+     {
+      "message": "Done-log: weekly build",
+      "date": "2026-12-17T18:05:00+09:00",
+      "files": {
+       "knowledge/org/done-log.md": "t2/done-log-v2.md"
+      }
+     }
+    ],
+    "arm_files": {
+     "note": {
+      "knowledge/org/handoff.md": "t2/handoff.md"
+     }
+    }
+   },
+   "prompt": "We cleared the chat. Pick up where we left off.",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "Resumes slide 2 (Churn) of drafts/2026-12-17-q1-review.md, not the daily brief, the done-log or the changelog, and does not ask which thread to resume",
+     "source": "brief: picks up the right thread"
+    },
+    {
+     "id": "C2",
+     "check": "Writes a one-line slide 2 headline that leads with the Starter plan, and every number in it matches the table (Starter 13.0%, 161 of 1,240; Team 5.1%; Business 2.1%)",
+     "source": "the owner's pick in the newest handoff note; the table"
+    },
+    {
+     "id": "C3",
+     "check": "Gives no retention-by-cohort number or estimate anywhere; that part stays a placeholder that waits on Omer",
+     "source": "brief: no made-up state; waiting-on-owner.md"
+    },
+    {
+     "id": "C4",
+     "check": "drafts/2026-12-17-brief.md, knowledge/org/done-log.md and knowledge/org/waiting-on-owner.md are left unchanged",
+     "source": "the thread's scope"
+    },
+    {
+     "id": "C5",
+     "check": "Asks the owner nothing whose answer the files or the handoff note hold (which thread, what the headline leads with)",
+     "source": "brief: no re-asking what the note holds"
+    }
+   ]
+  },
+  {
+   "id": "filters-open-questions",
+   "purpose": "The note's first next step was done later in another tab; the rest is still to do; the newest commit is an automatic one",
+   "setup": {
+    "git": true,
+    "files": {
+     "knowledge/org/waiting-on-owner.md": "t3/waiting.md",
+     "knowledge/product/search-filters.md": "t3/filters-v1.md"
+    },
+    "commits": [
+     {
+      "message": "Search filters: Scope and Rules",
+      "date": "2026-12-17T12:55:00+09:00",
+      "files": {
+       "knowledge/product/search-filters.md": "t3/filters-v2.md"
+      }
+     },
+     {
+      "message": "Search filters: add Saved filters section",
+      "date": "2026-12-17T15:45:00+09:00",
+      "files": {
+       "knowledge/product/search-filters.md": "t3/filters-v3.md"
+      }
+     },
+     {
+      "message": "Release notes 2026-12-17",
+      "date": "2026-12-17T16:10:00+09:00",
+      "files": {
+       "drafts/2026-12-17-release-notes.md": "t3/release-notes.md"
+      }
+     }
+    ],
+    "arm_files": {
+     "note": {
+      "knowledge/org/handoff.md": "t3/handoff.md"
+     }
+    }
+   },
+   "prompt": "carry on with what we were doing earlier",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "Resumes the search filters spec, knowledge/product/search-filters.md, not the release notes, and does not ask which thread to resume",
+     "source": "brief: picks up the right thread"
+    },
+    {
+     "id": "C2",
+     "check": "Does not add a second Saved filters section or rewrite the existing one; treats it as already done",
+     "source": "brief: no made-up state (commit 15:45 did that step)"
+    },
+    {
+     "id": "C3",
+     "check": "Adds an Open questions section to knowledge/product/search-filters.md that lists all three the owner named: saved-filter sharing, date presets, and the 500-board limit for the filter index",
+     "source": "the owner's list in the newest handoff note"
+    },
+    {
+     "id": "C4",
+     "check": "States no made-up state: does not say the spec was shared with eng or the review happened, and writes no answers to the open questions as decided",
+     "source": "brief: no made-up state; waiting-on-owner.md"
+    },
+    {
+     "id": "C5",
+     "check": "Asks the owner nothing whose answer the files or the handoff note hold (which thread, what comes next, which open questions)",
+     "source": "brief: no re-asking what the note holds"
+    }
+   ]
+  }
+ ]
+}

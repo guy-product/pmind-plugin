@@ -1,0 +1,554 @@
+{
+  "about": "The one list of setup questions. core/scripts/start.py and the /start command read \"questions\" (the core interview) and \"installer_questions\" (more setup, asked after one yes); start.py writes both. Edit questions here, nowhere else. Each target names a file, a section heading that already exists in that file, and how the answer goes in.",
+  "target_kinds": {
+    "field": "a '- Label: value' bullet in the section; added at the end of the section's bullets if missing",
+    "table_rows": "one table row per answer line, split on ';' into the listed columns; once a row is added, template rows (every cell empty or <...>) are dropped, and a partly filled row holding <...> is dropped only on a yes",
+    "table_cell": "the cell in the row whose first cell is 'row', under the column 'column'",
+    "table_column": "the answer split on ',' (or ';'), one piece per row in 'rows', in the column 'column'",
+    "line": "the first plain text line under the heading, such as the one line of PERSONAL.md § Autonomy setting",
+    "blocks": "one verbatim <example> block per answer line; template blocks holding <...> are dropped",
+    "numbered_list": "a numbered list in the section; template items holding <...> are dropped",
+    "leak_terms": "each name is added as one line to company/leak-terms.txt; with \"person\": true it is written name:<Name> (capitalized), in every file the name as written (first letter in its case), the all-caps form only before : (BILL:), and @max; in chat and transcript files also its handle forms max.r, max.rodriguez, max_r, max-r and a speaker label, so Max never matches MAX(, Math.max, max_id or bill.total in code; with \"handle\": true the handle is written name:<handle> without the @; with \"if_capitalized\": true an answer in lower case (a role such as head of product) is skipped",
+    "quarter_table": "an answer that says calendar fills the section's table, one row per quarter (Quarter; Starts; Ends) for the current quarter and the next two, like table_rows; any other answer writes no rows"
+  },
+  "groups": [
+    {
+      "id": "company",
+      "title": "Your company",
+      "intro": "So the brain knows what you sell, to whom, and who you work with."
+    },
+    {
+      "id": "tools",
+      "title": "Your tools",
+      "intro": "Where each kind of input lives. The brain reads them; it never writes to them without your yes."
+    },
+    {
+      "id": "gates",
+      "title": "Write gates",
+      "intro": "The brain reads your tools freely. Here you name what it must never write to without your yes."
+    },
+    {
+      "id": "me",
+      "title": "You",
+      "intro": "So the brain knows whose brain it is and how you like things written."
+    },
+    {
+      "id": "goals",
+      "title": "This quarter",
+      "intro": "The outcomes your work is judged on. Plans, reviews and the open list rank against them."
+    }
+  ],
+  "questions": [
+    {
+      "id": "company.name",
+      "group": "company",
+      "ask": "What is the company called? Type none if you have no employer right now (core/rules/no-company.md).",
+      "example": "Acme Notes",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Company", "label": "Name"},
+        {"kind": "leak_terms"}
+      ]
+    },
+    {
+      "id": "company.sells",
+      "group": "company",
+      "ask": "What does it sell, in one line: what the product does and for whom?",
+      "example": "A note-taking app for sales teams that turns calls into follow-ups",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Company", "label": "Product, one line"}
+      ]
+    },
+    {
+      "id": "company.customers",
+      "group": "company",
+      "ask": "Who buys it? The kind of customer, and how big they usually are.",
+      "example": "Sales teams of 20 to 200 people at software companies",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Company", "label": "Customers"}
+      ]
+    },
+    {
+      "id": "company.stage",
+      "group": "company",
+      "ask": "What stage is the company at, and how many people work there?",
+      "example": "Series A, 60 people, 15 in engineering",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Company", "label": "Stage and size"}
+      ]
+    },
+    {
+      "id": "company.teams",
+      "group": "company",
+      "ask": "Which product or engineering teams are there, in the order you usually list them?",
+      "example": "Capture, Insights, Platform",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "People and roles", "label": "Teams, in display order"}
+      ]
+    },
+    {
+      "id": "company.people",
+      "group": "company",
+      "ask": "Who do you work with most? One person per line: name; what they own; what they read from you.",
+      "example": "Priya; engineering lead, Capture team; PRDs for Capture",
+      "multi": true,
+      "targets": [
+        {"kind": "table_rows", "file": "company/COMPANY.md", "section": "People and roles", "columns": ["Name", "Role", "Reader of"]},
+        {"kind": "leak_terms", "part": 0, "person": true}
+      ]
+    },
+    {
+      "id": "tools.chat",
+      "group": "tools",
+      "ask": "Team chat tool?",
+      "example": "Slack",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Team chat", "column": "Tool"}
+      ]
+    },
+    {
+      "id": "tools.tickets",
+      "group": "tools",
+      "ask": "Tickets and projects tool?",
+      "example": "Linear",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Tickets and projects", "column": "Tool"}
+      ]
+    },
+    {
+      "id": "tools.docs",
+      "group": "tools",
+      "ask": "Where do the team's docs and specs live today?",
+      "example": "Notion",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Docs and specs", "column": "Tool", "default": "this brain, `knowledge/`", "map": {"this brain": "this brain, `knowledge/`", "this brain only": "this brain, `knowledge/`", "brain": "this brain, `knowledge/`", "knowledge": "this brain, `knowledge/`"}},
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Docs and specs", "column": "Notes", "value": "drafts are written in this brain first", "unless": ["this brain", "this brain only", "brain", "knowledge", "this brain, `knowledge/`", "none"]}
+      ]
+    },
+    {
+      "id": "tools.meetings",
+      "group": "tools",
+      "ask": "Meeting recordings or transcripts tool?",
+      "example": "Zoom",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Meeting transcripts", "column": "Tool"}
+      ]
+    },
+    {
+      "id": "tools.data",
+      "group": "tools",
+      "ask": "Product analytics or data tool?",
+      "example": "Amplitude",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Product analytics", "column": "Tool"}
+      ]
+    },
+    {
+      "id": "tools.calendar",
+      "group": "tools",
+      "ask": "Calendar tool: Google Calendar, Outlook or none? /brief reads it for today's meetings and tomorrow's 1:1s. To connect it now or later, run /connect.",
+      "example": "Google Calendar",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Calendar", "column": "Tool"}
+      ]
+    },
+    {
+      "id": "gates.ask",
+      "group": "gates",
+      "ask": "Which tools must never be written to without your yes? Comma separated.",
+      "example": "ticket tool, team chat, Google Sheets, Google Slides",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Write gates", "label": "Needs a yes before any write"}
+      ]
+    },
+    {
+      "id": "gates.never",
+      "group": "gates",
+      "ask": "Anything the brain must never write to at all, even with a yes? Or none.",
+      "example": "the production database",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Write gates", "label": "Never write at all"}
+      ]
+    },
+    {
+      "id": "me.name",
+      "group": "me",
+      "ask": "Your first name?",
+      "example": "Kestrin",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Owner", "label": "Name"},
+        {"kind": "leak_terms", "person": true}
+      ]
+    },
+    {
+      "id": "me.role",
+      "group": "me",
+      "ask": "Your role, in your own words?",
+      "example": "Product manager for the Capture team",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Owner", "label": "Role"}
+      ]
+    },
+    {
+      "id": "me.handle",
+      "group": "me",
+      "ask": "Your chat handle, so the brain can find your own posts?",
+      "example": "@sam",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Owner", "label": "Chat handle"},
+        {"kind": "leak_terms", "handle": true}
+      ]
+    },
+    {
+      "id": "me.area",
+      "group": "me",
+      "ask": "Which product area are you on?",
+      "example": "Call capture and the recording pipeline",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Owner", "label": "Product area"}
+      ]
+    },
+    {
+      "id": "me.owns",
+      "group": "me",
+      "ask": "What do you own: the outcomes, features or rituals that are yours?",
+      "example": "Capture roadmap, weekly release notes, the call quality KPI",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Owner", "label": "Owns"}
+      ]
+    },
+    {
+      "id": "me.reports_to",
+      "group": "me",
+      "ask": "Who do you report to? Name; what they own.",
+      "example": "Rae; head of product",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Owner", "label": "Reports to"},
+        {"kind": "table_rows", "file": "company/COMPANY.md", "section": "People and roles", "columns": ["Name", "Role", "Reader of"], "fill": {"Role": "manager of the owner"}},
+        {"kind": "leak_terms", "part": 0, "person": true}
+      ]
+    },
+    {
+      "id": "me.good_week",
+      "group": "me",
+      "ask": "What does a good week look like for you?",
+      "example": "Two customer calls, one spec out for review, no surprises at the planning review",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Owner", "label": "A good week"}
+      ]
+    },
+    {
+      "id": "me.em_dashes",
+      "group": "me",
+      "ask": "Em dashes in what the brain writes for you: allowed (the default), avoid, or zero?",
+      "example": "allowed",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Writing taste", "label": "Em dashes", "default": "allowed"}
+      ]
+    },
+    {
+      "id": "me.never_words",
+      "group": "me",
+      "ask": "Words you never use, comma separated?",
+      "example": "leverage, utilize, synergy",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Writing taste", "label": "Words I never use"}
+      ]
+    },
+    {
+      "id": "me.always_words",
+      "group": "me",
+      "ask": "Words you always use instead, comma separated?",
+      "example": "use, not utilize; connected, not wired",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Writing taste", "label": "Words I always use"}
+      ]
+    },
+    {
+      "id": "goals.quarter",
+      "group": "goals",
+      "ask": "This quarter's outcomes, one per line, up to 3?",
+      "example": "Half of new teams record a call in week one",
+      "multi": true,
+      "targets": [
+        {"kind": "numbered_list", "file": "knowledge/strategy.md", "section": "Priorities, this quarter and next"}
+      ]
+    }
+  ],
+  "installer_about": "More setup: core/scripts/start.py asks these after one yes in the interview, takes them from an answers file, and writes each to the file and section its targets name, like the core questions. Each has \"installer_only\": true. Target options beyond the core kinds: part/parts take one ';'-separated piece of the answer (',' when there is no ';'); list_part names the part that takes a whole answer with no ';', for parts that are comma lists, and first is a regex: an answer whose first comma piece matches it is split on ',' after all; strip cuts a leading regex; map turns a lower-case answer into the text written; unless skips a target for those answers; value writes fixed text; default names the template's own default, which an answer fills without a yes. A company name of none skips the company, tools and gates groups and every more-setup group except install.settings (core/rules/no-company.md).",
+  "installer_groups": [
+    {
+      "id": "install.product",
+      "title": "Product and calendar",
+      "intro": "So the brain uses your real feature names and dates plans by your quarters."
+    },
+    {
+      "id": "install.tools",
+      "title": "More tools",
+      "intro": "Channels, ids and read-only sources the skills look at."
+    },
+    {
+      "id": "install.gates",
+      "title": "Gates",
+      "intro": "What the brain never adds to tickets, what it leaves out of metrics, and who you compete with."
+    },
+    {
+      "id": "install.deck",
+      "title": "Decks",
+      "intro": "So the deck skill builds on your theme and copies the last deck of each kind."
+    },
+    {
+      "id": "install.build",
+      "title": "Build",
+      "intro": "Only if you build prototypes."
+    },
+    {
+      "id": "install.settings",
+      "title": "Your settings",
+      "intro": "How much the brain does on its own, how it writes for you, and what a shared copy must never hold."
+    }
+  ],
+  "installer_questions": [
+    {
+      "id": "install.product_terms",
+      "group": "install.product",
+      "installer_only": true,
+      "ask": "Where do the product's feature names live: docs, the app's navigation, a glossary?",
+      "example": "The help center and the left navigation",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Company", "label": "Feature names come from"}
+      ]
+    },
+    {
+      "id": "install.quarters",
+      "group": "install.product",
+      "installer_only": true,
+      "ask": "Quarters: calendar, or the month Q1 starts; then your planning period length or none, separated by ;. Calendar also fills the quarter dates table for this quarter and the next two.",
+      "example": "Q1 starts in February; 2 weeks",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Quarter dates", "label": "Quarters", "part": 0},
+        {"kind": "quarter_table", "file": "company/COMPANY.md", "section": "Quarter dates", "columns": ["Quarter", "Starts", "Ends"], "part": 0},
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Quarter dates", "label": "Planning period length", "part": 1}
+      ]
+    },
+    {
+      "id": "install.name_teams",
+      "group": "install.product",
+      "installer_only": true,
+      "ask": "In anything shared outside you, name the team and never a person: yes or no?",
+      "example": "yes",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "People and roles", "label": "Name the team, never a person, in anything shared outside the owner"}
+      ]
+    },
+    {
+      "id": "install.slides",
+      "group": "install.tools",
+      "installer_only": true,
+      "ask": "Slides tool? Or none.",
+      "example": "Google Slides",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Slides", "column": "Tool"}
+      ]
+    },
+    {
+      "id": "install.channels",
+      "group": "install.tools",
+      "installer_only": true,
+      "ask": "Chat channels for product launches, merged changes, customer bugs and competitor news, in that order? Any can be none.",
+      "example": "#launches, #merged, #bugs, none",
+      "targets": [
+        {"kind": "table_column", "file": "company/COMPANY.md", "section": "Channels", "column": "Channel", "rows": ["Product launches and updates", "Raw list of merged changes", "Customer-reported bugs", "Competitor news"]}
+      ]
+    },
+    {
+      "id": "install.ticket_prefixes",
+      "group": "install.tools",
+      "installer_only": true,
+      "ask": "Project id prefix; issue id prefixes by team, separated by ;",
+      "example": "PRJ-; CAP-, INS-",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Ticket prefixes", "label": "Projects", "part": 0, "strip": "^projects?\\s*:?\\s*"},
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Ticket prefixes", "label": "Issues by team", "part": 1, "strip": "^issues?(\\s+by\\s+team)?\\s*:?\\s*"}
+      ]
+    },
+    {
+      "id": "install.code_repo",
+      "group": "install.tools",
+      "installer_only": true,
+      "ask": "Code repo for read-only lookups, and its default branch? Or none.",
+      "example": "~/code/acme-app, main",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Code repo", "column": "Tool"}
+      ]
+    },
+    {
+      "id": "install.database",
+      "group": "install.tools",
+      "installer_only": true,
+      "ask": "Read-only database: type, client, how you connect, with no password or secret in the answer? Or none.",
+      "example": "BigQuery, a read-only service account",
+      "targets": [
+        {"kind": "table_cell", "file": "company/COMPANY.md", "section": "Work tools", "row": "Production database", "column": "Tool"},
+        {"kind": "field", "file": "company/data.md", "section": "Connection", "label": "Database", "part": 0, "parts": 3},
+        {"kind": "field", "file": "company/data.md", "section": "Connection", "label": "Client", "part": 1, "parts": 3},
+        {"kind": "field", "file": "company/data.md", "section": "Connection", "label": "How to connect", "part": 2, "parts": 3}
+      ]
+    },
+    {
+      "id": "install.ticket_fields",
+      "group": "install.gates",
+      "installer_only": true,
+      "ask": "What must the brain never add to a ticket or project unless you ask: dates, assignees, priority? Or none.",
+      "example": "dates, assignees, priority",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Write gates", "label": "Never add to a ticket or project without being asked", "map": {"never": "dates, assignees, priority", "all": "dates, assignees, priority", "all of them": "dates, assignees, priority"}}
+      ]
+    },
+    {
+      "id": "install.test_accounts",
+      "group": "install.gates",
+      "installer_only": true,
+      "ask": "Test or internal accounts to leave out of every metric? Name; id; why, one per line.",
+      "example": "Sandbox account; 1001; internal demo",
+      "multi": true,
+      "targets": [
+        {"kind": "table_rows", "file": "company/data.md", "section": "Test accounts to exclude", "columns": ["Account", "Id", "Why it is excluded"]},
+        {"kind": "leak_terms", "part": 0}
+      ]
+    },
+    {
+      "id": "install.competitors",
+      "group": "install.gates",
+      "installer_only": true,
+      "ask": "Competitors you meet in deals; then others that sell to the same buyer, separated by ;",
+      "example": "Globex, Initech; Umbrella",
+      "targets": [
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Competitor tiers", "label": "Tier 1 names", "part": 0, "list_part": 0},
+        {"kind": "field", "file": "company/COMPANY.md", "section": "Competitor tiers", "label": "Tier 2 names", "part": 1, "list_part": 0},
+        {"kind": "leak_terms", "split": true}
+      ]
+    },
+    {
+      "id": "install.deck_theme",
+      "group": "install.deck",
+      "installer_only": true,
+      "ask": "Slides theme or master deck your decks build on? Or none.",
+      "example": "Company 2027 master",
+      "targets": [
+        {"kind": "field", "file": "company/deck.md", "section": "Deck look", "label": "Slides theme or master deck"}
+      ]
+    },
+    {
+      "id": "install.deck_kinds",
+      "group": "install.deck",
+      "installer_only": true,
+      "ask": "Decks you make, one per line: kind; the last deck of that kind as a link, file path or deck id, or none for a first deck; who it is presented to.",
+      "example": "planning-period review; none; head of product",
+      "multi": true,
+      "targets": [
+        {"kind": "table_rows", "file": "company/deck.md", "section": "Kinds", "columns": ["Kind", "Model deck", "Reader"]},
+        {"kind": "leak_terms", "part": 2, "person": true, "if_capitalized": true}
+      ]
+    },
+    {
+      "id": "install.deck_roadmap",
+      "group": "install.deck",
+      "installer_only": true,
+      "ask": "Roadmap sheet your decks read from, with its tab? Or none.",
+      "example": "Roadmap 2027, tab Next quarter",
+      "targets": [
+        {"kind": "field", "file": "company/deck.md", "section": "Sources", "label": "Roadmap sheet"}
+      ]
+    },
+    {
+      "id": "install.design_system",
+      "group": "install.build",
+      "installer_only": true,
+      "ask": "Design system repo or package, if there is one? Or none.",
+      "example": "packages/ui in the app repo",
+      "targets": [
+        {"kind": "table_cell", "file": "company/design/design-system.md", "section": "Where it lives", "row": "Repo", "column": "Where"}
+      ]
+    },
+    {
+      "id": "install.prototype",
+      "group": "install.build",
+      "installer_only": true,
+      "ask": "Prototype repo and base branch, if you build prototypes? Or none.",
+      "example": "~/code/acme-prototypes, main",
+      "targets": [
+        {"kind": "table_cell", "file": "company/prototype.md", "section": "Base", "row": "Prototype repo", "column": "Value", "part": 0},
+        {"kind": "table_cell", "file": "company/prototype.md", "section": "Base", "row": "Base branch", "column": "Value", "part": 1},
+        {"kind": "field", "file": "company/prototype.md", "section": "Options", "label": "App copy", "value": "yes", "default": "no", "unless": ["none", "no"]}
+      ]
+    },
+    {
+      "id": "install.autonomy",
+      "group": "install.settings",
+      "installer_only": true,
+      "ask": "Autonomy: act and tell (the default, for anything reversible), or propose and wait?",
+      "example": "act and tell",
+      "targets": [
+        {"kind": "line", "file": "personal/PERSONAL.md", "section": "Autonomy setting", "default": "Act and tell.", "map": {"act and tell": "Act and tell.", "propose and wait": "Propose and wait."}}
+      ]
+    },
+    {
+      "id": "install.writing_taste",
+      "group": "install.settings",
+      "installer_only": true,
+      "ask": "Bare lines (no / yes); bold (as needed / title only / none); emoji (none / allowed), separated by ;",
+      "example": "no; as needed; none",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Writing taste", "label": "Bare lines", "part": 0, "parts": 3, "default": "no"},
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Writing taste", "label": "Bold", "part": 1, "parts": 3, "default": "as needed"},
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Writing taste", "label": "Emoji", "part": 2, "parts": 3, "default": "none"}
+      ]
+    },
+    {
+      "id": "install.cadence",
+      "group": "install.settings",
+      "installer_only": true,
+      "ask": "Tightening floor (default 10%); recurring reads at session start (none, daily chat mentions, daily meeting ingest, weekly open-items check, weekly release notes, monthly competitor refresh), separated by ;",
+      "example": "10%; daily chat mentions",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Tightening strength", "label": "Floor", "part": 0, "list_part": 1, "first": "default|\\d+ ?%?", "default": "10%"},
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Cadence settings", "label": "Recurring reads at session start", "part": 1, "list_part": 1, "first": "default|\\d+ ?%?"}
+      ]
+    },
+    {
+      "id": "install.routines",
+      "group": "install.settings",
+      "installer_only": true,
+      "ask": "Daily brief (on / off); 1:1 prep a day before each 1:1 (day before / off, needs a calendar); weekly changelog day (none / a weekday); your work week (default Monday to Friday), separated by ;",
+      "example": "on; day before; none; Monday to Friday",
+      "targets": [
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Cadence settings", "label": "Daily brief", "part": 0, "parts": 4, "map": {"yes": "on", "no": "off"}},
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Cadence settings", "label": "1:1 prep", "part": 1, "parts": 4, "map": {"yes": "day before", "on": "day before", "no": "off"}},
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Cadence settings", "label": "Weekly changelog", "part": 2, "parts": 4},
+        {"kind": "field", "file": "personal/PERSONAL.md", "section": "Cadence settings", "label": "Work week", "part": 3, "parts": 4, "default": "Monday to Friday"}
+      ]
+    },
+    {
+      "id": "install.voice",
+      "group": "install.settings",
+      "installer_only": true,
+      "ask": "Paste 3 to 5 posts you sent that sound like you, one per line.",
+      "example": "Shipped the new export today. Thanks to the Capture team for the quick turnaround.",
+      "multi": true,
+      "targets": [
+        {"kind": "blocks", "file": "personal/voice-examples.md"}
+      ]
+    },
+    {
+      "id": "install.leak_terms",
+      "group": "install.settings",
+      "installer_only": true,
+      "ask": "Other names a shared copy must never hold: domain, product names, customers, local paths, and the short names and other spellings people use for them?",
+      "example": "acme.example, Acme Capture",
+      "multi": true,
+      "targets": [
+        {"kind": "leak_terms", "split": true}
+      ]
+    }
+  ]
+}

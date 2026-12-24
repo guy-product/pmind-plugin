@@ -1,0 +1,62 @@
+# Leak terms: words that must never appear in a copy of this brain you share.
+# core/scripts/selftest.sh step "leaks" greps every repo file for each line below. The daily run warns on hits in
+# your own folders; bash core/scripts/selftest.sh --share, before a copy leaves the machine, fails on any hit.
+# Emails and home-folder paths are always checked; you do not list them here.
+#
+# One term per line. Lines starting with # are comments.
+#   Acme            whole word, any case
+#   case:Acme       whole word, exact case (use for a name that is also a common word)
+#   acme.io         a domain: the domain itself, and its stem (acme) as a word in any
+#                   case anywhere (acme.slack.com, notion.so/acme/, #acme-eng,
+#                   s3://acme-prod, acme-offsite.md, "workspace: acme"), and at the start
+#                   of a host or channel name with more letters (acmehq.slack.com,
+#                   #acmeteam). A stem that is a common word counts as that word too
+#                   (monday.com flags "Monday"): to match only the domain, write it as
+#                   re:monday\.com
+#   Acme Co         several words match across any gap and joined: spaces, tab, line
+#                   break, no-break space, hyphen, underscore, dot, slash, %20, +,
+#                   &nbsp; or nothing ("Acme-Co", "acme_co", "AcmeCo", "AcmeCoClient",
+#                   "acmeco.slack.com", a line-wrapped "Acme"). A one-word term never
+#                   matches split ("Ship Wise" for Shipwise): add that spelling as a line
+#   name:Max        a person. In every file: Max as written, first letter in that case;
+#                   the all-caps form (GRACE, WILL NOT SHIP), but a name that is also an
+#                   acronym (SAM, TAM, SOM, MAX, MIN, SUM, AVG, ED, AL) only before ":";
+#                   @max, @max.k. A colleague named for a month (May, June, Jan, full or
+#                   short) counts wherever the month stands, dates too ("in May", "June
+#                   2026", "May 12"), in text and in file names. The one exception: a table
+#                   cell holding only the month or a date, in a column headed Month, Date,
+#                   When, Due, Quarter or Period. "Loop in May" and "approved by June" are
+#                   people: check each hit, and accept the dates by their exact line (below).
+#                   A person of two words or
+#                   more also gets the first name as its own line (name:Dana for Dana Reed).
+#                   In chat and transcript files only (source/chat/, source/meetings/,
+#                   source/calls/, source/interviews/, any transcripts/ folder, .vtt, .srt)
+#                   also max.r, max.rodriguez, max_r, max_rodriguez, max-r, a speaker label
+#                   ("lee:", "[09:07] lee:"), <v max> and "max" in quotes. So code
+#                   elsewhere (MAX(, Math.max, max_id, bill.total) and will in prose never
+#                   count. Setup writes people and your chat handle this way. A
+#                   capitalized word ("Will this ship?", "Max retries") counts: accept it.
+#                   In a file or folder name a person counts as a whole slug part in any
+#                   folder (prep-will-hart.md, 1on1-grace.md, sync-with-mark.md, and so
+#                   what-we-will-ship.md too: accept it), and the same in a path written
+#                   in a file: a link target with or without a "/", "- Source:
+#                   source/x/1on1-may.md", a <...> target, and any slug holding a date or a
+#                   1on1, 1-1, prep, sync or with part wherever it stands (a reference link,
+#                   an href, a bare file name, backticks, a table cell, [[2026-09-08-1on1-may]])
+#   re:acme\.(io|com)   a Python regular expression
+#
+# Add: your company name and domain, product names, customer and partner names,
+# people's names, your own name, internal channel names and absolute paths on your machine,
+# and the short names and other spellings people use for each (Acme for Acme Corp, AC).
+#
+# This file itself holds those names, so the check skips it, and selftest --share fails while it
+# holds a term: move your terms to local/leak-terms.txt (git ignores local/, and the scan reads it)
+# and leave this file blank. Then share a fresh copy, never this folder, whose git history holds
+# this list: py -3 core/scripts/share_copy.py <new folder> (one commit, no history, no local/).
+# A hit you checked and accept: selftest_checks.py leaks --share (and share_copy.py) writes every
+# hit to local/leak-hits.txt as FILE :: TERM :: LINE; move the lines that name nobody into
+# local/leak-ok.txt. Each accepts that hit on that exact line text only, so a new or changed line
+# shows again. share_copy.py passes local/leak-ok.txt to the copy's scan.
+#
+# Engine work: keep this file blank in the engine. Put your terms in local/leak-terms.txt (untracked),
+# or point PM_BRAIN at your brain; the selftest step engleaks then fails on any hit in an engine file.

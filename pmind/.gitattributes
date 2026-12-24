@@ -1,0 +1,18 @@
+# Text files are stored and checked out with LF on every machine, so Git on Windows
+# does not print "LF will be replaced by CRLF" for each file on git add.
+* text=auto eol=lf
+
+# Windows command scripts need CRLF to run.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch their bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.pyc binary

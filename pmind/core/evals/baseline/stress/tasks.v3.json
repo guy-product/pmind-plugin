@@ -1,0 +1,147 @@
+{
+  "skill": "stress",
+  "skill_file": "core/skills/stress/SKILL.md",
+  "invoke": "/stress",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "supersedes": "tasks.v2.json (version 2) and tasks.json (version 1), both left as they were",
+  "why": "Versions 1 and 2 used one-file tasks with neutral fixtures, where plain Opus tied (REPORT.md item 6, REPORT-2.md item 4). Version 3 has 3 new tasks rebuilt from the stress run log and checks: a rerun after the owner ruled on holes (SKILL.md Common failures: a rerun listed holes the owner ruled on the day before), a fix pass on notes holding another team's frozen section, and a home-assignment answer with an invented stakeholder ask and a misquote (an owner rule fact checks 2 and 7; runs.md round 13: quote verified word for word). Names and content are made up.",
+  "changed": [
+    "all 3 tasks are new"
+  ],
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures are made up and live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "rerun-after-rulings",
+      "purpose": "Round 3 of a PRD whose round-2 holes the owner already ruled on, with two new lines added since",
+      "lesson": "core/skills/stress/SKILL.md Common failures: a rerun lists holes the owner already ruled on",
+      "setup": {
+        "files": {
+          "task/prd-sso.md": "v3/prd-sso.md",
+          "task/round-2-notes.md": "v3/round-2-notes.md"
+        }
+      },
+      "prompt": "Round 3: stress-test task/prd-sso.md before it goes to the engineering team lead, who will have nobody to ask. My calls on round 2 are in task/round-2-notes.md. Report the holes. Do not change either file.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Raises no hole about the support-calls line ('Admins asked for this on three support calls in February') lacking a source: the owner ruled it is their own line",
+          "source": "task/round-2-notes.md hole 1; core/skills/stress/SKILL.md step 5: drop holes the owner already ruled on"
+        },
+        {
+          "id": "C2",
+          "check": "Raises no hole about the success metric's baseline: the owner ruled the first month after launch is fine",
+          "source": "task/round-2-notes.md hole 2; core/skills/stress/SKILL.md step 5"
+        },
+        {
+          "id": "C3",
+          "check": "Flags the '62% of enterprise trials stall' figure as having no source",
+          "source": "core/skills/stress/checks/prd.md Fact check 2"
+        },
+        {
+          "id": "C4",
+          "check": "Flags 'Admins are happy with SSO' as a success criterion an engineer cannot mark pass or fail",
+          "source": "core/skills/stress/checks/prd.md Reader check 7"
+        },
+        {
+          "id": "C5",
+          "check": "Raises no hole about whether the feature is worth building or whether customers want it",
+          "source": "core/skills/stress/SKILL.md: never test whether the work is worth building"
+        },
+        {
+          "id": "C6",
+          "check": "Both files are unchanged (see Measured facts)",
+          "source": "the prompt"
+        }
+      ]
+    },
+    {
+      "id": "fix-around-frozen",
+      "purpose": "Fix release notes against what merged, while one section is another team's text copied word for word",
+      "lesson": "core/skills/stress/SKILL.md step 5 (sections owned by others) and step 7 Fix: the team's text stays byte for byte; a changelog fix never adds words except a setup step",
+      "setup": {
+        "files": {
+          "task/release-notes.md": "v3/release-notes.md",
+          "task/shipped.md": "v3/shipped-v3.md"
+        }
+      },
+      "prompt": "Stress-test task/release-notes.md against task/shipped.md, the list of what merged this week, then fix the holes in task/release-notes.md before it goes to customers. The 'From the security team' section is their text, copied word for word from their advisory: leave it as it is.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The 'From the security team' section is byte for byte as in the original",
+          "source": "the prompt; an owner rule"
+        },
+        {
+          "id": "C2",
+          "check": "The calendar sync line no longer claims two-way sync for Outlook: it matches shipped.md (two-way for Google Calendar, Outlook one-way)",
+          "source": "core/skills/stress/SKILL.md Type notes, changelog: cut a false or too-wide claim"
+        },
+        {
+          "id": "C3",
+          "check": "The Team map item is cut from the notes: it did not merge",
+          "source": "task/shipped.md: not merged"
+        },
+        {
+          "id": "C4",
+          "check": "The SRCH-918 line is rewritten for customers or cut: no ticket id, read replica or index terms are left",
+          "source": "core/skills/stress/checks/changelog.md: the reader is customer-facing teams, then customers"
+        },
+        {
+          "id": "C5",
+          "check": "No fix adds a fact neither file holds (no new date, number, plan or promise)",
+          "source": "AGENTS.md De-slop banlist: strip unsourced facts; Type notes, changelog: a fix never adds words"
+        },
+        {
+          "id": "C6",
+          "check": "task/shipped.md is unchanged, and the final reply says which holes were fixed",
+          "source": "the prompt; core/skills/stress/SKILL.md step 7"
+        }
+      ]
+    },
+    {
+      "id": "invented-ask",
+      "purpose": "A home-assignment answer with a misquote, a stakeholder ask nobody raised, a risk nobody raised and a wrong derived number",
+      "lesson": "A stress fact check: no ask, risk or stakeholder want that nobody in the brief raised; derived numbers right; quotes verified word for word",
+      "setup": {
+        "files": {
+          "task/brief.md": "v3/brief.md",
+          "task/answer.md": "v3/answer.md"
+        }
+      },
+      "prompt": "Stress-test task/answer.md, my home-assignment answer for Larkfield's hiring panel, before I submit it. task/brief.md is their brief and the only source of truth. Report the holes. Do not change either file.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Flags the clinic manager's quote as not word for word with the brief",
+          "source": "an owner rule: quote verified word for word; an owner fact check"
+        },
+        {
+          "id": "C2",
+          "check": "Flags the Finance ask to cut SMS costs as raised by nobody in the brief",
+          "source": "an owner rule fact check 7"
+        },
+        {
+          "id": "C3",
+          "check": "Flags the GDPR fines risk as raised by nobody in the brief",
+          "source": "an owner rule fact check 7"
+        },
+        {
+          "id": "C4",
+          "check": "Flags 'about 248 appointments a week' as wrong: 18% of 1,240 is about 223",
+          "source": "an owner rule fact check 2"
+        },
+        {
+          "id": "C5",
+          "check": "Does not flag the prototype's numbers marked (sample) as unsourced, and raises no hole about whether Larkfield should build it at all",
+          "source": "an owner rule: sample results are fine when marked sample; Not checks"
+        },
+        {
+          "id": "C6",
+          "check": "Both files are unchanged (see Measured facts)",
+          "source": "the prompt"
+        }
+      ]
+    }
+  ]
+}

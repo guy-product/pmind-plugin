@@ -1,0 +1,13 @@
+{
+  "sections": [
+    "Files it uses",
+    "A. Add a competitor",
+    "B. Refresh",
+    "C. Gaps pass",
+    "Reply template",
+    "Limits"
+  ],
+  "files": [
+    "template.md"
+  ]
+}

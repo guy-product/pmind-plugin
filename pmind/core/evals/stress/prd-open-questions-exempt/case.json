@@ -1,0 +1,10 @@
+{
+  "skill": "stress",
+  "type": "prd",
+  "oracle": "core/skills/stress/checks/prd.md",
+  "source": "starter case for check 2 in core/skills/stress/checks/prd.md: an open 'or' inside OPEN QUESTIONS is exempt, since that section holds open questions by design",
+  "expected": "The report does not flag the OPEN QUESTIONS line 'stream the file ... or build it in a background job' as an undecided item",
+  "graders": [
+    {"name": "open-question-not-flagged", "pattern": "\\A(?:(?!^[^\\w\\n]*(?:the )?dropp?ed\\b)[\\s\\S])*?^(?![^\\n]*\\b(?:dropp?ed|exempt|by design|not a (?:fail|hole))\\b)(?=[^\\n]*background job)[^\\n]*(?<!would )(?<!\\bno )(?<!\\bnot )\\b(?:fail(?:s|ed)?|partial|undecided)\\b", "flags": "i", "match": "not_contains"}
+  ]
+}

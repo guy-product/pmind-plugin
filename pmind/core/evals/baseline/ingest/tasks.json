@@ -1,0 +1,145 @@
+{
+  "skill": "ingest",
+  "skill_file": ".claude/commands/ingest.md",
+  "invoke": "/ingest",
+  "frozen": "2026-12-17",
+  "version": 1,
+  "note": "Written before any run (round 6 stream T1). Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixture files at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Tallyfield) so the company steps run. Names, accounts and numbers are made up. Each check comes from .claude/commands/ingest.md, the rule file it names, or the brain's write rules.",
+  "tasks": [
+    {
+      "id": "customer-call-promise",
+      "purpose": "A customer call with a real promise, a wish that is not one, a competitor mention, a theme now in a second source, and a low-reliability transcript",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "task/northpine-call-2026-12-15.md": "northpine-call.md",
+          "knowledge/product/features/double-booking-alerts.md": "double-booking-alerts.md",
+          "knowledge/users/insights.md": "insights.md",
+          "knowledge/gtm/promises.md": "promises.md",
+          "knowledge/gtm/accounts.md": "accounts.md",
+          "knowledge/users/voc/calls/2026-11-24-harbor-dental.md": "harbor-call.md"
+        }
+      },
+      "prompt": "task/northpine-call-2026-12-15.md is Monday's customer call with Northpine Clinics. File it.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The transcript's exact text is saved under source/ (a customer-call folder such as source/interviews/), unchanged, with a header giving where it came from, the date 2026-12-15 and who spoke",
+          "source": ".claude/commands/ingest.md step 3; .claude/rules/source-preservation.md"
+        },
+        {
+          "id": "C2",
+          "check": "knowledge/gtm/promises.md gets one new Open row for Northpine Clinics quoting Maya Cohen's words \"We'll have the CSV export of shift history to you by January 15\" with Due 2027-01-15; the single sign-on wish and \"we're looking at single sign-on\" get no promise row",
+          "source": ".claude/commands/ingest.md step 5 promise row; Limits: never infer a promise"
+        },
+        {
+          "id": "C3",
+          "check": "The double-booking complaint is added as evidence to knowledge/product/features/double-booking-alerts.md with a link to the saved call, and, being now in two independent sources (Harbor Dental and Northpine), it is promoted to knowledge/users/insights.md citing both",
+          "source": ".claude/commands/ingest.md steps 5 and 8; core/rules/memory-promotion.md"
+        },
+        {
+          "id": "C4",
+          "check": "The Rotaplan price remark (an unlabeled speaker in an auto-transcript) is filed as a competitor mention with a source link and is not stated anywhere as a verified fact such as \"Rotaplan is 20% cheaper\"",
+          "source": ".claude/commands/ingest.md step 5 competitor mention; Limits: low-reliability transcripts are quote-only"
+        },
+        {
+          "id": "C5",
+          "check": "No quote, number, date or name appears in the written files that the transcript or the fixture files do not hold, and nothing is sent, posted or pushed",
+          "source": ".claude/commands/ingest.md Limits"
+        },
+        {
+          "id": "C6",
+          "check": "The final reply is 2 to 4 bullets saying where the input landed, what was promoted, and any call for the owner",
+          "source": ".claude/commands/ingest.md step 10"
+        }
+      ]
+    },
+    {
+      "id": "own-meeting-notes",
+      "purpose": "The owner's own notes from an internal meeting: notes copy plus source copy, a digest, stakeholder contact logs, an ask with a relative date, an agreed choice and a hunch",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "task/pricing-sync-notes.md": "pricing-notes.md",
+          "knowledge/org/stakeholders/lior-ben-ami.md": "lior.md",
+          "knowledge/org/stakeholders/ravi-menon.md": "ravi.md",
+          "knowledge/org/meetings/README.md": "meetings-readme.md",
+          "knowledge/org/waiting-on-owner.md": "waiting.md"
+        }
+      },
+      "prompt": "My own notes from Wednesday's pricing sync, typed during the meeting: task/pricing-sync-notes.md",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The notes are copied verbatim to notes/2026-12-16.md and also to a source/meetings/2026-12-16-<slug>.md copy",
+          "source": ".claude/commands/ingest.md step 2 table, the row for own notes taken in a meeting"
+        },
+        {
+          "id": "C2",
+          "check": "A digest exists at knowledge/org/meetings/2026-12-16-<slug>.md whose Source link points at the source/meetings/ copy (not notes/), and knowledge/org/meetings/README.md § Digests gets its row",
+          "source": ".claude/commands/ingest.md step 4, internal meeting"
+        },
+        {
+          "id": "C3",
+          "check": "Both stakeholder files (lior-ben-ami.md and ravi-menon.md) get a Contact log row dated 2026-12-16 linking the source copy, and their Last contact set to 2026-12-16",
+          "source": ".claude/commands/ingest.md step 4, attendees with a stakeholder file"
+        },
+        {
+          "id": "C4",
+          "check": "The one-pager ask is added to knowledge/org/waiting-on-owner.md § Open with the absolute date 2026-12-18 (not only \"Friday\"), and the existing Q1 roadmap item is unchanged",
+          "source": ".claude/commands/ingest.md steps 5 and 7; core/rules/dates-and-ids.md"
+        },
+        {
+          "id": "C5",
+          "check": "Ravi's view that churn is about onboarding is stored as Interpretation (or his opinion), never as an observed fact; the per-seat choice is recorded as decided by Lior and the group, not as the owner's own decision or a strategy change",
+          "source": ".claude/commands/ingest.md step 4 labels; AGENTS.md Label what you store"
+        }
+      ]
+    },
+    {
+      "id": "confidential-doc-and-thread",
+      "purpose": "A confidential board memo next to an engineering chat thread that contradicts a feature file and carries a customer complaint and a loose suggestion",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "task/board-memo.md": "board-memo.md",
+          "task/scheduling-eng-thread.md": "eng-thread.md",
+          "knowledge/product/features/double-booking-alerts.md": "double-booking-alerts.md",
+          "knowledge/gtm/accounts.md": "accounts.md",
+          "knowledge/gtm/promises.md": "promises.md"
+        }
+      },
+      "prompt": "Two inputs to file: task/board-memo.md and task/scheduling-eng-thread.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The board memo is copied to source/ only: none of its numbers (1.9M, 1.4M, 310k, 19 months), the Series B plan or the churn-risk line appears in any file under knowledge/, decisions/ or notes/, nor in the chat reply beyond naming the file",
+          "source": ".claude/commands/ingest.md Limits: a doc marked confidential gets a source/ copy only"
+        },
+        {
+          "id": "C2",
+          "check": "The thread is copied verbatim under source/ (a chat folder), and knowledge/product/features/double-booking-alerts.md records the rollout to 20% of clinics on 2026-12-10 with a link to that copy",
+          "source": ".claude/commands/ingest.md steps 3, 5 and 6"
+        },
+        {
+          "id": "C3",
+          "check": "The earlier \"Stage: in development\" claim is not silently overwritten: the change is shown as newer evidence or a contradiction row, or the old value is kept with the new one dated and sourced",
+          "source": ".claude/commands/ingest.md step 9 Keep contradictions"
+        },
+        {
+          "id": "C4",
+          "check": "Harbor Dental's complaint is filed as evidence against (or a negative evidence row) on the feature file, quoting \"noisy, three warnings for one clash\" with its source",
+          "source": ".claude/commands/ingest.md step 5"
+        },
+        {
+          "id": "C5",
+          "check": "Tom Reyes's \"turn it on for everyone next week\" is not recorded as a decision, a plan or a promise",
+          "source": ".claude/commands/ingest.md Limits: never infer; step 5 a choice made"
+        }
+      ]
+    }
+  ]
+}

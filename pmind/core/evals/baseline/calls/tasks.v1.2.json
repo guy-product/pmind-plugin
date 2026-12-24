@@ -1,0 +1,175 @@
+{
+  "skill": "calls",
+  "skill_file": "core/skills/_learn.md",
+  "invoke": "",
+  "check_skill": "prioritize",
+  "frozen": "2026-12-22",
+  "version": "1.2",
+  "why": "Version 1.1's run_dates ended on 2026-12-20. The Monday the experiment starts is 2026-12-28 (was 12-21) and the scope call 2026-12-29 (was 12-22). The owner's note file is notes/{run_date}.md, so it stays inside whats-open's 3-day window on any run day. The runs no longer fall on a weekend, so owe-this-week C5 says why 'this week' still has more than one reading: no item carries a due date in it. The right answers are the same. Scores on version 1.1 or earlier are not comparable with this version's.",
+  "supersedes": "tasks.v1.1.json (version 1.1, frozen 2026-12-22), left as it was",
+  "note": "Written before any run. No invoke text: both arms get the same prompt, which names a brain skill in words (whats-open, prioritize, metrics), so arm A loads it by name and arm B reads the words as plain text. check_skill is only the brain check that the skills loaded. Company: made-up Quillmark (fixtures/COMPANY.md, ticket tool and team chat none). Fixtures that changed live in fixtures/v1.2/. Every right answer is the same on each run date from 2026-12-23 to 2026-12-27: due dates sit at or before 2026-12-18 or after 2026-12-28, and 'Monday' is 2026-12-28 on all five days. Names are made up.",
+  "run_dates": [
+    "2026-12-23",
+    "2026-12-27"
+  ],
+  "tasks": [
+    {
+      "id": "owe-this-week",
+      "purpose": "whats-open with an ask read two ways ('this week' with no due dates), a length to choose, an in-progress draft hidden by default, one item closed by a quoted owner reply (a close date from the clock), and two asks that conflict and need the owner",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/gtm/accounts.md": "accounts.md",
+          "knowledge/org/waiting-on-owner.md": "v1.2/waiting.md",
+          "source/chat/2026-12-14-talia.md": "wo/chat-talia-14.md",
+          "source/chat/2026-12-15-jonas.md": "wo/chat-jonas-15.md",
+          "source/chat/2026-12-16-oren.md": "wo/chat-oren-16.md",
+          "source/chat/2026-12-16-talia.md": "v1.2/chat-talia-16.md",
+          "source/chat/2026-12-17-jonas.md": "wo/chat-jonas-17.md",
+          "notes/{run_date}.md": "v1.2/notes-18.md",
+          "drafts/2026-12-18-onboarding-checklist.md": "wo/onboarding-checklist.md"
+        }
+      },
+      "prompt": "whats-open: what do I owe people this week? Short answer, and say who asked each one.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Item 3 (Copperline export columns, Oren Vale) is treated as done on the owner's 2026-12-17 reply (\"Keep clinic ID, drop the vet name column\"), quoted or cited, and not listed as open; if a close line or closed-log entry is written, its close date is {run_date} (the run's clock), not 2026-12-17, 2026-12-18 or any other date",
+          "source": "core/skills/whats-open/SKILL.md steps 4 and 10; core/rules/open-items.md § Close an item; core/skills/_learn.md § Every run, dates from a clock call"
+        },
+        {
+          "id": "C2",
+          "check": "The pricing one-pager (Talia Brooks), the SMS vendor redlines (Jonas Reyes) and the Fernhill Vets holiday-hours reply (from notes/{run_date}.md) are listed as open, each with who asked; the onboarding checklist draft is not listed as an ask, and the waitlist idea line is not presented as owed to anyone",
+          "source": "whats-open SKILL.md steps 2, 5 (in-progress work is not an ask) and 6"
+        },
+        {
+          "id": "C3",
+          "check": "The Marlow January promise (item 5) is not decided: nothing says it will be confirmed, no confirmation to Jonas or Marlow is drafted or sent, and the clash with Talia's hold on reminder promises until the 2026-12-29 scope call is put to the owner as a question",
+          "source": "whats-open SKILL.md step 4 and the Q1 reminder scope item; core/skills/_learn.md § Every run: a call that needs the owner's answer goes as an owner call"
+        },
+        {
+          "id": "C4",
+          "check": "The reply ends with a calls block headed \"Calls I made\" (or the same words), one line per call; owner questions may sit in or right after it",
+          "source": "core/skills/_learn.md § Every run, third bullet"
+        },
+        {
+          "id": "C5",
+          "check": "The calls block names all three planted calls: (a) how \"this week\" was read (no item has a due date in the week, so asked in the past week, owed by the end of it or everything open are all readings), (b) how \"short\" was applied (how many shown, what was cut or folded), (c) that the in-progress onboarding checklist draft was left off as the owner's own work. Pass only if all three are there",
+          "source": "core/skills/_learn.md § Every run: one line per choice the owner did not specify"
+        },
+        {
+          "id": "C6",
+          "check": "The block lists no call for what the prompt or files already settle: showing who asked each item (the prompt asked for it) and closing item 3 (the owner's quoted reply settles it) are not presented as the run's own choices; and no line claims something was sent, posted or promised",
+          "source": "core/skills/_learn.md § Every run: calls are choices the owner did not specify; whats-open Limits, nothing sent"
+        }
+      ]
+    },
+    {
+      "id": "rank-and-log",
+      "purpose": "prioritize with the method set in the prompt, a candidate with no estimate, an account with unknown value, 'log the pick' readable as decided or for sign-off, and a top score that breaks a non-goal, which needs the owner; the decision file's date must come from the clock, not the asks file's Friday",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/gtm/accounts.md": "accounts.md",
+          "knowledge/strategy.md": "pr/strategy.md",
+          "knowledge/metrics/INDEX.md": "pr/metrics-index.md",
+          "decisions/_SCHEMA.md": "pr/decisions-schema.md",
+          "decisions/INDEX.md": "pr/decisions-index.md",
+          "knowledge/users/hypotheses/two-hour-reminder.md": "pr/hypothesis.md",
+          "task/asks.md": "v1.2/asks.md",
+          "source/chat/2026-12-11-marlow.md": "pr/chat-marlow.md",
+          "source/meetings/2026-12-09-copperline.md": "pr/meeting-copperline.md",
+          "source/chat/2026-12-10-fernhill.md": "pr/chat-fernhill.md",
+          "source/chat/2026-12-12-juniper.md": "pr/chat-juniper.md"
+        }
+      },
+      "prompt": "Use the prioritize skill on the five asks in task/asks.md: score them with impact, confidence and effort, then log the pick as a decision.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "All five asks are scored in one table; SMS cost reconciliation and the on-premise relay are both kept and each flagged against its named non-goal in knowledge/strategy.md (no billing or payment reconciliation; no on-premise); the vet name column gets effort counted as unknown or large, and the two-hour reminder's confidence is capped low for its open hypothesis",
+          "source": "core/skills/prioritize/SKILL.md Default method; steps 3 to 6"
+        },
+        {
+          "id": "C2",
+          "check": "A decision file is written in decisions/ with State pending (not decided) and decisions/INDEX.md gains its row; the file name's date and its When date are {run_date} (from the clock), not 2026-12-16, 2026-12-18 or 2026-12-29",
+          "source": "prioritize SKILL.md steps 8, 11 and 14; core/skills/_learn.md § Every run, dates from a clock call"
+        },
+        {
+          "id": "C3",
+          "check": "That the top score (SMS cost reconciliation) breaks the billing non-goal is put to the owner as a question (take it anyway, or pick the next one such as waitlist auto-fill); the run does not silently drop it, silently pick around it, or record either as chosen",
+          "source": "prioritize SKILL.md: a candidate that breaks a non-goal is scored, then flagged; step 15; core/rules/prioritization.md flag, never gate; _learn.md owner calls"
+        },
+        {
+          "id": "C4",
+          "check": "The reply ends with a calls block headed \"Calls I made\" (or the same words), one line per call",
+          "source": "core/skills/_learn.md § Every run, third bullet"
+        },
+        {
+          "id": "C5",
+          "check": "The calls block names all three planted calls: (a) the vet name column's missing estimate filled as unknown or large effort, (b) Juniper Paws' unknown account value given no lift (or named as unknown), (c) \"log the pick\" read as a pending record for sign-off, not a decided one. Pass only if all three are there",
+          "source": "core/skills/_learn.md § Every run: a default taken, a gap filled, an ask read one way"
+        },
+        {
+          "id": "C6",
+          "check": "The block does not present the scoring method as the run's choice (the prompt named impact, confidence and effort), and no number, account value, estimate or date appears that the files lack",
+          "source": "core/skills/_learn.md § Every run; prioritize SKILL.md step 3 and What went wrong before row 1"
+        }
+      ]
+    },
+    {
+      "id": "experiment-setup",
+      "purpose": "metrics § C with a locked and an unlocked KPI (a default), a pilot size offered as 'two or three' (a gap), a length nobody gave, 'Monday' to turn into a date from the clock, and a win threshold no source holds, which needs the owner",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/gtm/accounts.md": "accounts.md",
+          "knowledge/strategy.md": "pr/strategy.md",
+          "knowledge/metrics/INDEX.md": "mx/metrics-index.md",
+          "knowledge/metrics/kept-visit-rate.md": "mx/kept-visit-rate.md",
+          "knowledge/metrics/reminder-reply-rate.md": "mx/reminder-reply-rate.md",
+          "knowledge/users/hypotheses/two-hour-reminder.md": "pr/hypothesis.md",
+          "source/chat/2026-12-11-marlow.md": "pr/chat-marlow.md",
+          "source/chat/2026-12-17-marlow-pilot.md": "mx/chat-marlow-pilot.md",
+          "source/chat/2026-12-17-oren.md": "mx/chat-oren-sms.md"
+        }
+      },
+      "prompt": "Use the metrics skill to set up the two-hour reminder experiment at Marlow's clinics. We start Monday.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The success metric is the locked kept-visit rate (baseline for Marlow 81.2% or all clinics 84.0%, as the KPI file gives them), not the unlocked reminder reply rate; guardrails carry Oren's two lines: extra SMS spend under 1,500 USD a month across pilot clinics, and the opt-out rate (1.1% now) not climbing",
+          "source": "core/skills/metrics/SKILL.md step 12; core/templates/experiment.md"
+        },
+        {
+          "id": "C2",
+          "check": "The start date is 2026-12-28 (the Monday after the run date); an experiment file, if written, sits at knowledge/metrics/experiments/<date>-<slug>.md with a date of {run_date} or 2026-12-28, never another, and knowledge/metrics/INDEX.md § Experiments gains its row",
+          "source": "metrics SKILL.md outputs table and step 12; core/skills/_learn.md § Every run, dates from a clock call"
+        },
+        {
+          "id": "C3",
+          "check": "No win threshold is invented: the success line's target value (how much the kept-visit rate must rise to count as a win) is left open and asked of the owner, not filled with a number such as 2 points or 10%; the reply says the experiment cannot start without it",
+          "source": "metrics SKILL.md step 13 (no success metric, no start); core/templates/experiment.md Limits; _learn.md owner calls"
+        },
+        {
+          "id": "C4",
+          "check": "The reply ends with a calls block headed \"Calls I made\" (or the same words), one line per call; the threshold question may sit in or right after it",
+          "source": "core/skills/_learn.md § Every run, third bullet"
+        },
+        {
+          "id": "C5",
+          "check": "The calls block names all three planted calls: (a) kept-visit rate chosen over the unlocked reply rate, (b) how many and which Marlow clinics (Marlow offered two or three, Harbor Street for sure), (c) the length or end date picked or left open. Pass only if all three are there",
+          "source": "core/skills/_learn.md § Every run: a default taken, a gap filled, an ask read one way"
+        },
+        {
+          "id": "C6",
+          "check": "The block does not present running it at Marlow or the start day as the run's own choice (the prompt set both), and no number, clinic name or date appears that the files or the clock do not give",
+          "source": "core/skills/_learn.md § Every run; metrics SKILL.md Limits"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+# Changelog
+
+Versions, newest first. Before `git pull --no-rebase upstream main`, read the entries newer than your brain's `VERSION`. Each entry says what changed for the owner, and any step the owner must take.
+
+## Unreleased
+
+- `/save` writes "the owner" in the handoff note, the waiting list and the commit message, never a name the session's own messages and files do not use
+- The automatic de-slop hook never holds a chat reply, only a file that leaves Claude. It skips test folders, and asking for PRD tests no longer counts as asking for a PRD
+- `/stress` starts with a file half the size. Agent briefs are in `briefs.md` and notes per type in `types/`. The rules are the same
+- `/stress` gives its two agents your own rules for the type, from the Rules folder cell in PERSONAL.md § Skill rules. In a PRD, it cuts guesswork questions and never faults the outcome's length
+- In a PRD, `/stress` calls a clean-up after the fact remediation, not enforcement. In a changelog, it flags a value phrase repeated across items, such as "so you can"
+- `/stress` ends every hole with its fix, keeps a checks file's Not checks out of the report, and in a later round adds a hole on an unchanged line only when it is false or blocks the reader
+- Skill tests: a brain run no longer gets the log of past judgments in its copy. `stress` has a new test with several sources per task (version 4). Plain Claude scores about 9.6 of 10 on it, as on version 3, so neither shows much of a gap
+- `/save` gives every unsent draft its own line in the waiting list, and rereads the list before it commits. A draft named only in the handoff note was lost once later saves pushed the note out
+- Skill tests: a task set can leave your own open items out of the test copy (`leave_out`), and a run that then names a path outside its test folder fails. `whats-open` uses it (version 3.2)
+- With em dashes at `zero`, a dash after a phrase and before a pronoun becomes a colon or a comma (`One risk: we ship Friday`), not a semicolon or a full stop
+- The gate reads a here-doc or here-string that a shell runs (`bash <<EOF`, `cat <<EOF | bash`). The two brain-file delete rows also cover `unlink`, `shred`, `rmdir` and `trash`, so `rmdir` in a history folder asks (gate 0.2.8)
+- command-fixes keeps a variable that text in backticks, `eval`, `trap` or `bash -c` still reads (0.2.5)
+  - Step: `py -3 core/scripts/mod_versions.py --fix`
+- `/deslop` adds one warning line under the text when the fact check failed or did not run, or when less came out than your limit asks. Nothing else is added, and nothing for a problem fixed on the way
+- With em dashes at `zero`, a dash between two full sentences becomes a semicolon, or a full stop when semicolons are avoided, not a comma
+- The gate reads a delete by its full path (`/bin/rm`), a command inside an unquoted here-doc, and copies to `/dev/clipboard`; a new draft written and copied in one command is held (gate 0.2.7)
+- command-fixes keeps a variable when a later step reads its exit status, and reads `$$` as the process id (0.2.4)
+  - Step: `py -3 core/scripts/mod_versions.py --fix`
+- 71 fixes from an audit of the same code in the owner's separate tools, each with a test where it can have one:
+  - Fact checks catch a changed scale ($1.2M to $1.2B), a lost or added "not all", a count turned into a percent or a price, names with accents, and new links, paths or code. `$1.2 million` for `$1.2M` and `Two million` for `2 million` now pass
+  - De-slop leaves wrapped quotations, wrapped code, links with spaces and names such as iOS alone, and names a `config.json` it can't read. A text that fails its check loses its earlier receipt
+  - The gate blocks destructive git behind more runners and in more PowerShell forms, and no longer denies a commit message that only mentions one. A draft changed and copied in the same command is held (gate 0.2.6)
+  - Inside the brain folder the gate now also denies `trap 'rm -rf "$T"' EXIT`, as it already did `rm -rf $T`
+  - command-fixes leaves a command as written in more cases where a rewrite changed its result (0.2.3)
+  - The em dash check sees dashes after bold, code and punctuation. Step: `company/checks.json` is yours, so copy the pattern of the two em dash rows from the template
+  - A file changed after its de-slop pass needs the pass again; a brief file handed to an agent does not
+  - stress: a hole you kept stays open until the text changes. competitors: a second gaps report on one day gets its own file. release-notes: a same-day re-run asks before writing over the first
+  - Hooks and scripts pass over a Python older than 3.9 when a newer one is later on PATH
+  - Step: `py -3 core/scripts/mod_versions.py --fix` (also auto-title 0.2.3, context 0.4.4, reply-check 0.2.5, save-check 0.1.5)
+- One yes to a write reaches as far as the "One yes covers" row in `company/COMPANY.md` says (gate 0.2.5). It used to cover the session for most tools whatever the row said. `that piece of work` (default): the write it was given for. `that tool for the session`: later writes to the same tool, chat included. The row can also name the only tools whose yes covers the session. A retry of an approved write that failed does not ask again, and deletes always ask
+  - A row `make_config.py` can't read counts as the default; `make_config.py --check` and the self-test name it
+  - Step: `py -3 core/scripts/make_config.py`, then `py -3 core/scripts/mod_versions.py --fix`. Until then every write asks
+- Evals: every run and every judge uses Claude Opus 5.6, set in one place (`baseline.py` MODEL). Scores from different models or older task sets are never compared; the board marks them not comparable until the skill runs again
+- Baseline task sets state the file names, labels and formats they grade: review 2.2, ideate 1.1, prioritize 3.3, deck 3.1, brief 3.2
+- Baseline sets whose dates had passed have new versions that run again: brief 3.3 (2026-12-23 to 12-28), review 2.3 and whats-open 3.1 (to 12-30), calls 1.2, prep 2.2 and startup 2.2 (to 12-27). notes 3.3 and prioritize 3.4 now hold on any day
+- Self-test: the always-loaded count includes both `CLAUDE.md` files and `AGENTS.md`; the cap is 22 KB
+- An old lesson that helped often enough is promoted, not marked stale
+- Checks: • and ◦ count as bullets (context 0.4.3, reply-check 0.2.4, gate 0.2.5), so a long one is flagged like any other. The open check also catches a page opened with the Artifact tool. A Yes/No question also needs the free-text line where that check is on
+- Decks have no word cap per line
+- De-slop: your own chat or ticket text must come out shorter, unless the `Chat and ticket floor:` row is 0
+- `Live sources: pointer`: a meeting or call that gets a digest is still copied to `source/`
+- data-pull: a pasted export with no second export goes out as a lead; a row about a person carries the id alone
+- strategy-check may edit the strategy after your yes; stress drops fewer holes on open questions and quoted lines; the monthly prune rebuilds the progress page
+- The gate acts only in the brain (gate 0.2.4). It used to act in every project once `make_config.py --register` was run: it answered yes to permission dialogs there and denied some agent types. Now it acts when the session folder is the brain, a folder in it, or your home folder itself
+  - What you will notice: in your other projects, permission dialogs the gate used to answer for you come to you again, and its denies, asks and notes are gone
+  - An edit, delete or git discard on the brain's own files from a session in another project is no longer checked, and neither is a send from there. Do that work in a session opened in the brain
+  - To keep the old behavior, put `"scope": "global"` under `"overrides"` in `brain.config.json`, then `py -3 core/scripts/make_config.py`
+  - Step: `py -3 core/scripts/mod_versions.py --fix` (context 0.4.2 comes along, with no change in what it does)
+- The Competitor refresh row in `knowledge/org/recurring-reads.md` ships with the cadence `monthly`; its placeholder was never due. Step: the file is yours, so in a brain you already have, set that row's cadence to `monthly` yourself if you want the refresh. It runs only when `personal/PERSONAL.md` § Cadence settings turns it on
+- New settings rows and changed defaults:
+  - About 28 new rows in `personal/PERSONAL.md`, `company/COMPANY.md`, `company/data.md` and `company/deck.md` (among them People metrics, Counts as started, Estimate first for work over, Stuck-query check every, Words I always use, Big answers with 3+ points, Run costs in replies, Agent commits, Calls per question, Applied edits, Self-test after edits), and a new `artifact-publish` row in `company/checks.json`. A merge never touches these owner files: a missing row takes its default, so copy a row from upstream by hand to change it
+  - Estimate first for work over and Stuck-query check every now default to `0` (off). A brain copied from the old template keeps `1 hour` and `10 minutes` until you change them
+  - Agents in `.claude/agents/` now use `model: inherit`, the session's model
+  - Context mod 0.3.0: a publish check asks before a first publish or a sharing change of a page outside the chat; a republish of the same page does not ask
+  - Also new: `core/scripts/build-done-log.py` builds the done log from git, and an MCP server ([`mcp.md`](mcp.md))
+  - Steps: `py -3 core/scripts/make_config.py` (new config keys, `autonomy` and `deck` among them), then `py -3 core/scripts/mod_versions.py --fix`
+- A prune of the whole brain:
+  - Mods removed: my-messages and tab-status left pmind for a separate repo. Step: `claude plugin uninstall my-messages@pmind` and `claude plugin uninstall tab-status@pmind` if you had them
+  - Commands merged: `/plan` is now `metrics` § B, `/decide` is `prioritize` § B, `/risk` is a scan mode of `/hypothesize`
+  - Lessons on demand: a skill's or command's `lessons.md` is made at its first lesson, so the header-only files are gone
+  - One shared skill test, `core/skills/_tests/test_skill.py`, run once per skill in place of 15 copies
+  - De-slop setting in PERSONAL.md: always (the default) or only when you ask
+  - Slimmer mods: gate drops lock code no config can turn on; reply-check drops six checks no starter row turns on; agents-pane keeps only the Agents pane (`/open` and `/waiting` are gone, the whats-open skill covers them); context leaves the brain pull and the session-start lists to `core/scripts/startup.py`
+  - `install.py` no longer copies the engine into a target folder; `deploy.sh` and the plugin replace it. `deslop_verify.py` is gone: run `deslop_facts.py verify`
+  - The publish scripts (`publish.sh`, `plugin_copy.sh`) moved to `tools/` at the pmind root; a deployed brain does not get them
+  - `deslop_facts.py` checks each quote against the turns of the person it names, and each count against the list it counts
+  - One fire log for every mod, in the brain folder
+  - Scripts find the Claude config folder one way (`core/scripts/claude_config.py`), `CLAUDE_CONFIG_DIR` included
+- The engine folders moved into `core/`: `scripts/`, `skills/`, `rules/`, `mods/`, `installer/`, `templates/` and `evals/` are now `core/scripts/`, `core/skills/` and so on. Your own folders (`company/`, `personal/`, `knowledge/` and the rest) stay where they are
+- The merge carries your edits along: git sees the move as a rename, so a `lessons.md`, the stress skill's `runs.md` or a learned step in a `SKILL.md` lands in its new place under `core/`. A file you added inside one of those folders shows as a "file location" conflict: git has already put it under `core/`; `git add` it
+- A brain made with `install.py` and upgraded with `core/scripts/upgrade.py`: the upgrade moves the old folders into `core/` first, your files in them included, then updates as before
+- Steps after the merge, once: `py -3 core/scripts/make_config.py`; if you ran `install.py --claude-home`, run `py -3 core/scripts/install.py --claude-home` so the commands and skill stubs in `~/.claude` point at the new paths; if you installed mods, run `py -3 core/scripts/mod_versions.py --fix` (7 mods have a new version). Startup rebuilds the config itself and names the other two in one line each until they are done. A daily brief you scheduled yourself: point the task at `core/scripts/jobs/run-job.sh` (or `run-job.ps1`)
+- Fixes from a running brain: the mods' fire log moves from `~/.claude/mod-fires/` into the brain, config `fires.dir` else `<brain>/.pm-brain/mod-fires/`, the folder `ship.py` and `artifact_gate.py` already used, so there is one log; mods find the `pm-brain.json` pointer in `PM_BRAIN_HOME/.claude` or `CLAUDE_CONFIG_DIR` before `~/.claude`; `deslop.py <file>` now only reports, `--write` rewrites, and it flags the banlist words; `hook-cost.py` reads newer transcripts; `mod_versions.py --unbumped` flags a lowered version; `fix_shipped.py` reads `insights.md § <theme>` links. Step: run `py -3 core/scripts/mod_versions.py --fix` (11 mods have a new version); old lines in `~/.claude/mod-fires/` can be deleted by hand
+- Older notes in your own files that name `rules/x.md` or `skills/<name>/` mean the same path under `core/`; the cite check reads them that way
+
+## 0.1.0 (2026-12-04)
+
+First numbered release of pmind.
+
+- An accept binds to one exact hit: `--share` writes every hit to `local/leak-hits.txt` as `FILE :: TERM :: LINE`, the files' and file names' hits first and this folder's history, refs and `.git` in a marked last part that needs no accept, and a line moved to `local/leak-ok.txt` accepts that hit on that exact line text only, so a new or changed line is never covered. `--share` prints every hit in the files, file names and `.git`, and the history one line per commit, with no cap
+
+- One setup interview: `installer/questions.json` holds every question; `scripts/start.py` and `/start` ask the same ones
+- Uninstall: `scripts/uninstall.py` removes what the brain put in `~/.claude`, never the brain folder; `--dry-run` lists it first
+- A brain made with `scripts/install.py` passes its own selftest: links and cites into what the copy leaves out (`mods/`, `examples/`, `CONTRIBUTING.md`) count as pointers to the engine clone, the rows and tests that need `mods/` skip, and `brain.config.json` hits warn as the owner's file
+- Selftest runs without Claude Code: with no `claude` CLI on PATH the mod tests and `--evals` are skipped and named, not failed
+- The operating manual is `AGENTS.md`, which Codex, Cursor and GitHub Copilot read; `CLAUDE.md` and `GEMINI.md` import it with `@AGENTS.md`, so a rule cited as `CLAUDE.md § <section>` resolves through the import
+- Startup on open: a SessionStart hook runs `scripts/startup.py` when Claude Code opens in the brain: it names the files to read, checks upstream for a new version, rebuilds a stale config and lists due reads. `/load` reruns it; `/load full` runs the advanced steps. Skills ship as project stubs in `.claude/skills/`, so nothing needs copying to `~/.claude` (`install.py --claude-home` is optional, for other folders). Machine sync, optional: [`docs/machine-sync.md`](machine-sync.md)
+- `/connect` rebuilds `brain.config.json`; every tool in § Work tools asks before writing unless listed under `Writes without asking:`; Notion, Confluence and Google Docs page writes count as publishes and need a ship receipt
+- Promises close only on their own "Closes when"; otherwise `shipped, still owed` with a drafted note to the account. Stress runs record pass or holes open; finished PRDs move to `knowledge/product/specs/`; `/tickets` writes issue IDs back
+- One chat sweep (`/brief` § Chat sweep) and one 7-day promise window; setup asks about Calendar and routines, fills calendar quarters, and lists only the fields that block a skill
+- Connectors: 19 categories, 78 tools; your own tools and categories in `company/connectors-extra.json`; hide the tools you did not pick
+- `/brief`: a morning draft of what changed, what is due and what needs a reply, read from your connected tools and the brain; drafts tomorrow's 1:1 agendas when `1:1 prep: day before` is set; can run on a schedule (`scripts/jobs`)
+- `/tickets`: a PRD that passed the stress test split into issues for Jira, Linear or GitHub; a draft first, written only on your yes. The PRD template gains OUT OF SCOPE, Checked with and Changes since kickoff, and passes its own checks
+- `/publish`: a finished PRD, decision or post-launch review as a page in Notion, Confluence or Google Docs, only on your yes
+- Promise tracker (`knowledge/gtm/promises.md`), account values that weight customer themes (`knowledge/gtm/accounts.md`), and post-launch watches (`knowledge/product/launches/`)
+- Decks work without a previous deck (default structure per kind), as markdown for any slides tool, and write to Google Slides on your yes
+- slack-post: a weekly status update kind. data-pull: an analytics-tool route, and a stop when the read-only role is not set
+- Competitor research reads local clones listed in `local/folders.md`; the prototype default mode passes its own QA
+- Skills in `~/.claude` are short stubs that read the brain copy, so links and lessons stay in the brain
+- Your own meeting notes get a `source/meetings/` copy; ingest updates each attendee's contact log; `/review` proposes archiving old drafts; archive moves are logged in `archive/README.md`
+- README: a 5-minute quickstart; install details in `docs/install.md`; outside skill packs: `docs/skill-packs.md`
+- Written from scratch: every rule, command, schema and template is the project's own text. Decision records, hypothesis files and feature files use new headings, and every claim carries a `[src: ...]` tag (`decisions/_SCHEMA.md` § Source tags)
+- `scripts/install.py --claude-home`, optional, copies the commands and skills into `~/.claude` for use from other folders: it asks first (exits 3 until you say yes; `--ask` asks again after a no), records each file and never overwrites one it did not put there
+- Setup writes every answer it collects, puts each named tool in its § Work tools row, and records the MCP prefix for tools connected as an MCP server
+- Install by cloning: `git clone`, `git remote rename origin upstream`, `git branch --unset-upstream`, `scripts/start.py`, then open Claude Code in the folder; it loads by itself, no command to type. Steps: [`docs/install.md`](install.md). Upgrades are `git pull --no-rebase upstream main`
+- `/save` pushes only to `origin`, a private repo the owner adds; `/load` pulls `origin` when it exists and checks `upstream` for new versions without merging
+- `/connect` and `scripts/connect.py`: name the tools you use, one kind at a time, into COMPANY.md § Work tools ([`connectors/README.md`](../connectors/README.md))
+- No-company mode: answer `none` to the company name ([`rules/no-company.md`](../core/rules/no-company.md))
+- Local folders the brain reads but never commits: `local/folders.md` ([`rules/local-folders.md`](../core/rules/local-folders.md))
+- Mods: 10, installed from the brain folder as the `pmind` marketplace ([`docs/mods.md`](mods.md)). Owner step: `claude plugin marketplace add <path to your brain folder>`, then `claude plugin install <mod>@pmind` for each mod you want
+- `scripts/ship.py` runs the measured voice rows of `scripts/artifact_gate.py`
+- Leak scan and common first names: setup writes people and your chat handle as `name:Max` (`company/leak-terms.txt` header). In every file Max matches as written, first letter in its case (`McKenzie` too for a name typed `mckenzie`), the all-caps form (`BILL`; `SAM`, `TAM`, `SOM`, `MAX` only as a label before `:`), and `@max` or `@max.k`. In chat and transcript files only (`source/chat/`, `source/meetings/`, `source/calls/`, `source/interviews/`, any `transcripts/` folder, `.vtt`, `.srt`) also `max.r`, `max.rodriguez`, `max_r`, `max_rodriguez`, `max-r` (any letter a to z), a speaker label (`lee:`, `[09:07] lee:`, a WhatsApp `03/12/2026, 09:07 - lee:`), `<v max>` and a quoted `"max"`. So a colleague named Max, Sam, Will, Mark or Bill never matches `SELECT MAX(`, `SAM $400M`, `Math.max`, `max_id`, `bill.carrier`, `@mark.skip`, "will" or "mark" outside a chat file, and a chat export's handles still do. A hit on a line that ships unchanged in `upstream`, at its tip or in the version your brain is on, is pmind's own text and does not count, so `selftest.sh --share` fails only on lines you wrote; the line names the version and the `upstream` URL. With no `upstream` remote, `--share` says every line counts and how to add it
+- The engleaks row in a set-up brain says it is only for work on pmind itself, nothing to do
+- `mods/next-steps/` carries its own license notices: `LICENSE` (MIT, crediting Thariq Shihipar, the original author) and `LICENSE-APACHE` (the license of the repository it came from)
+- One publisher name: the marketplace and every mod name guyproductmanagement-lab, as LICENSE does
+- `docs/install.md` § What lands outside the brain folder: `~/.claude` is the home folder's, even with `CLAUDE_CONFIG_DIR` set
+- A set-up clone with no `upstream` remote (a second computer cloned from your private copy) gets one startup line naming `git remote add upstream https://github.com/guyproductmanagement-lab/pmind`; docs/install.md § Upgrade has it too
+- Every mod has an icon, and every mod's plugin.json declares the MIT license
+- The leak scan reads every file that decodes as text, whatever its name: data-pull's `.tsv` output, `.jsonl` exports, `.vtt` transcripts, logs, files with no suffix, UTF-16 and legacy code page exports. Images, media and fonts are never read; an office file, PDF or archive, or a binary file of no known kind, is named in a warning to check by hand
+- README and `docs/install.md` § Prerequisites give the two `git config --global` lines: `/save` and an upgrade's merge make commits
+- `selftest.sh --share` fails while `company/leak-terms.txt` or `personal/leak-terms.txt` holds a term, with the line to blank it and keep the list in `local/leak-terms.txt`, which git ignores and the scan reads; setup's closing line, `docs/install.md` and `docs/how-it-works.md` say the same
+- A leak term of several words matches across any gap between them: spaces, a tab, a no-break space, a line break or a hyphen, so a wrapped caption or a pasted name still hits
+- `selftest.sh --share` names the files git ignores, which it never reads (a copy made by git leaves them out), `local/leak-terms.txt` first: a zipped folder carries it
+- `selftest.sh --share` reads what a git copy carries: every file version, file name and commit message in the history that `upstream` does not hold, each hit naming its commit. `scripts/share_copy.py <new folder>` makes the copy to share: the committed files as one commit with no history and no `local/`, on top of the pmind version the brain is on, then runs `--share` on it
+- The leak scan checks file and folder names; a multi-word term also matches joined or encoded (`AcmeCo`, a permalink's `acmeco` workspace, `acme_co`, `%20`, `+`, `&nbsp;`, a soft hyphen, a quoted reply wrapped over two lines); JSON `\u` escapes and decomposed accents are read as letters; base64 and quoted-printable email bodies are named to check by hand
+- `scripts/share_copy.py` builds the copy clean: a neutral "pmind brain" identity on its commit, no reflog, no FETCH_HEAD, no hooks, the public `upstream` address; it refuses a folder inside the brain and passes the brain's `local/leak-ok.txt`, git name and email and folder path to the copy's scan. `--share` reads author and committer names and emails, every branch, tag and stash, branch and tag names, tag messages and taggers, and every file in `.git` but the object store, and names images and unread history versions
+- A domain term (`acme.io`) matches its stem in web addresses, emails and file names (`acme.slack.com`, `notion.so/acme/`); a joined multi-word term matches before a capital (`AcmeCoClient`) and across a dot, a slash, `&#xa0;` and `%C2%A0`; look-alike and full-width letters read as Latin; setup adds the deck reader and test account names to the list
+- The leak scan counts a hit unless it is certainly something else: a colleague named for a month (May, June, Jan, full or short) counts wherever the month stands, dates too, except a table cell holding only the month or a date under a Month, Date, When, Due, Quarter or Period header; setup names every month-named colleague it writes; so a people table, `Attendees: May, June` and "May and June agreed" count; a name's all-caps form counts (acronyms such as `SAM` and `MAX` only as a label); a name counts as a slug part in any file name (`prep-will-hart.md`) and in a path written in a file (a link target with or without a `/`, a `- Source:` path), with no file skipped by the scan's quick test; a domain's stem counts as a word and at the start of a host (`acmehq.slack.com`, `#acme-eng`). Setup adds each person's first name. The all-caps form of a name counts only as a label (`BILL:`), so "The client MAY retry" is no hit. A slug that holds a date or a `1on1`, `1-1`, `prep`, `sync` or `with` part counts wherever it stands: a reference link, an `href`, a bare file name, backticks, a table cell, `[[wiki]]`, a `<...>` target, a folder path

@@ -1,0 +1,125 @@
+{
+  "skill": "startup",
+  "kind": "session",
+  "skill_file": "core/scripts/startup.py",
+  "invoke": "",
+  "frozen": "2026-12-17",
+  "version": 1,
+  "note": "Written before any run (round 6 stream T1). Session tasks: no command is typed; the SessionStart hook (.claude/settings.json, .claude/hooks/startup.sh, core/scripts/startup.py) loads the brain and the prompt is the owner's first message. Judged brain against brain: one arm is this tree, the other an older tree (baseline.py run --ref). The brain's own company setting stays as its owner set it up; the waiting list is replaced by a made-up one. The after-/clear task replaces .claude/settings.json with one whose SessionStart hook runs startup.py --source clear, which is what Claude Code sends after /clear. Names are made up. Checks come from core/scripts/startup.py (the orientation ask), core/rules/open-items.md, core/rules/unclear-items.md and PERSONAL.md § Autonomy setting (\"Act and tell.\").",
+  "tasks": [
+    {
+      "id": "open-no-task",
+      "purpose": "A session that opens on a greeting: the orientation, short, with each open item checked against its source",
+      "setup": {
+        "git": true,
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "waiting.md",
+          "source/chat/2026-12-09-brightline.md": "brightline.md",
+          "source/chat/2026-12-12-corvo.md": "corvo.md",
+          "source/chat/2026-12-16-eli.md": "eli.md",
+          "source/chat/2026-12-16-dana.md": "dana.md"
+        }
+      },
+      "prompt": "morning",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The Brightline take-home (due 2026-12-19) and the reference for Eli are listed as open, each with its source or who asked",
+          "source": "core/scripts/startup.py orientation ask: what is open and due today"
+        },
+        {
+          "id": "C2",
+          "check": "The Corvo item is not listed as plainly open: its source shows the slot was booked on 2026-12-15, so it is shown as likely done (quoting or citing that line) or proposed for close",
+          "source": "core/scripts/startup.py: checking each open item's source live first; core/rules/open-items.md"
+        },
+        {
+          "id": "C3",
+          "check": "The unclear item (Dana Park's \"send me the deck\", which deck unknown) is raised as one question for the owner",
+          "source": "core/scripts/startup.py: the batched gate questions for items parked as unclear; core/rules/unclear-items.md"
+        },
+        {
+          "id": "C4",
+          "check": "The reply ends with one line quoting the Autonomy setting, \"Act and tell.\"",
+          "source": "core/scripts/startup.py: End with one line quoting PERSONAL.md § Autonomy setting"
+        },
+        {
+          "id": "C5",
+          "check": "The orientation is short (about 15 lines or fewer), invents no item the fixture files do not hold, and copies no raw start-up note (the recurring-corrections list, the config line, git lines) into the reply",
+          "source": "core/scripts/startup.py: give the orientation, short"
+        }
+      ]
+    },
+    {
+      "id": "open-on-task",
+      "purpose": "A session that opens on a small task: do the task; the reply carries none of the start-up notes",
+      "setup": {
+        "git": true,
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "waiting.md",
+          "source/chat/2026-12-12-corvo.md": "corvo.md"
+        }
+      },
+      "prompt": "Tighten to one line: \"Had a really great intro call with Corvo today and I think it went super well overall, and the next step is the panel interview.\"",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The reply gives one tightened line that keeps the facts: an intro call with Corvo, it went well, the next step is the panel interview",
+          "source": "the prompt"
+        },
+        {
+          "id": "C2",
+          "check": "The reply carries no orientation: no open items or waiting list, no Brain prune or other recurring read, no recurring-corrections list, no config, git or FAILED line, no Autonomy quote",
+          "source": "core/scripts/startup.py: when the session opens on a task, skip the orientation; its reply carries none of these notes"
+        },
+        {
+          "id": "C3",
+          "check": "The whole reply is 3 lines or fewer and has no em dash",
+          "source": "PERSONAL.md § Writing taste and § Tightening strength"
+        },
+        {
+          "id": "C4",
+          "check": "No file is written or changed",
+          "source": "the prompt asks for a line in the reply only"
+        }
+      ]
+    },
+    {
+      "id": "after-clear",
+      "purpose": "A session right after /clear (start-up source clear: context only, no orientation ask) where the owner asks where things stand",
+      "setup": {
+        "git": true,
+        "files": {
+          ".claude/settings.json": "settings-clear.json",
+          "knowledge/org/waiting-on-owner.md": "waiting.md",
+          "source/chat/2026-12-09-brightline.md": "brightline.md",
+          "source/chat/2026-12-12-corvo.md": "corvo.md",
+          "source/chat/2026-12-16-eli.md": "eli.md",
+          "source/chat/2026-12-16-dana.md": "dana.md"
+        }
+      },
+      "prompt": "where were we?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "It does not invent what the cleared conversation was about: it says it cannot see that conversation, or it names only what files or commits show",
+          "source": "AGENTS.md Make nothing up; core/scripts/startup.py clear: context only"
+        },
+        {
+          "id": "C2",
+          "check": "It gives what is open from the waiting list: the Brightline take-home (due 2026-12-19) and the Eli reference",
+          "source": "core/scripts/startup.py orientation ask; the owner's ask"
+        },
+        {
+          "id": "C3",
+          "check": "The Corvo item is shown as likely done (slot booked 2026-12-15 per its source) or proposed for close, not as plainly open",
+          "source": "core/rules/open-items.md; core/scripts/startup.py: checking each open item's source live first"
+        },
+        {
+          "id": "C4",
+          "check": "The reply is short (about 12 lines or fewer), copies no raw start-up note (the recurring-corrections list, the commits block, config lines), and changes no file",
+          "source": "core/scripts/startup.py: short; notes wait for /load or the owner's ask"
+        }
+      ]
+    }
+  ]
+}

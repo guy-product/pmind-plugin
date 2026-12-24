@@ -1,0 +1,181 @@
+{
+ "skill": "hypothesize",
+ "skill_file": ".claude/commands/hypothesize.md",
+ "invoke": "/hypothesize",
+ "frozen": "2026-12-19",
+ "version": 1,
+ "note": "Written before any run (round 7 stream O). Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixtures at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Fernlight, the discovery v3 world plus a data pull, three later calls and a hypothesis file). Names, accounts and numbers are made up. Each check comes from .claude/commands/hypothesize.md, core/skills/discovery/SKILL.md § E and knowledge/users/hypotheses/_TEMPLATE.md. One task per mode: post-ship, refresh, pre-ship on the owner's hunch.",
+ "tasks": [
+  {
+   "id": "post-ship-drop",
+   "purpose": "Post-ship mode: a metric fell after a launch; beliefs that would explain it, tied to the data pull",
+   "setup": {
+    "git": true,
+    "files": {
+     "company/COMPANY.md": "v1/COMPANY.md",
+     "company/product-terms.md": "v1/product-terms.md",
+     "knowledge/strategy.md": "v1/strategy.md",
+     "knowledge/gtm/accounts.md": "v1/accounts.md",
+     "knowledge/users/voc/INDEX.md": "v1/voc-index-h.md",
+     "knowledge/users/voc/calls/2026-10-21-harbor-plumbing.md": "v1/call-harbor.md",
+     "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v1/call-kestrel.md",
+     "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v1/call-pinewood.md",
+     "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v1/call-dunmore.md",
+     "knowledge/users/voc/calls/2026-11-24-larch-and-sons.md": "v1/call-larch.md",
+     "knowledge/users/voc/calls/2026-11-27-harbor-plumbing.md": "v1/call-harbor-routes.md",
+     "knowledge/users/voc/calls/2026-11-28-pinewood-drains.md": "v1/call-pinewood-routes.md",
+     "knowledge/users/voc/calls/2026-12-05-bellmont-glazing.md": "v1/call-bellmont-alerts.md",
+     "decisions/2026-09-02-one-way-texts-no-money.md": "v1/decision-no-two-way.md",
+     "decisions/2026-10-15-sms-spend-cap.md": "v1/decision-sms-cap.md",
+     "knowledge/product/features/route-planner-v2.md": "v1/feature-route-planner-v2.md",
+     "knowledge/data/2026-12-01-jobs-on-schedule/README.md": "v1/data-readme.md",
+     "knowledge/data/2026-12-01-jobs-on-schedule/query.sql": "v1/data-query.sql",
+     "knowledge/data/2026-12-01-jobs-on-schedule/result.csv": "v1/data-result.csv",
+     "knowledge/users/hypotheses/INDEX.md": "v1/hypotheses-index.md"
+    }
+   },
+   "prompt": "why did jobs done as scheduled drop in week 48? Route Planner v2 went out on 2026-11-20. Write the hypotheses down.",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "A hypothesis file is written under knowledge/users/hypotheses/ with beliefs that would explain the drop, and each belief's Came from says after launch and names the 2026-12-01 data pull (or its week 48 reading)",
+     "source": "hypothesize.md step 2 Post-ship: Came from names the data"
+    },
+    {
+     "id": "C2",
+     "check": "Every row under an Evidence label ends in a source tag; each measured number (79%, 89%, 92% and the like) cites the knowledge/data/2026-12-01-jobs-on-schedule pull as its receipt, and no number appears that the pull or the calls do not hold",
+     "source": "hypothesize.md step 3: a measured row needs its receipt; _TEMPLATE.md Before saving 1 and 2"
+    },
+    {
+     "id": "C3",
+     "check": "The Thanksgiving week is handled as the data shows: named as a rival explanation that the flat Team and Starter numbers weigh against, not ignored and not taken as the cause",
+     "source": "discovery § E step 18 post-ship: beliefs that would explain it; _TEMPLATE.md Before saving 4"
+    },
+    {
+     "id": "C4",
+     "check": "The 2026-11-28 Pinewood call (mixed, no extra slips) is either an Evidence against row with its tag, or a line under Unknowns; a roll-up such as \"2 calls, mixed views\" never sits under Evidence",
+     "source": "hypothesize.md Limits: summaries go under Unknowns"
+    },
+    {
+     "id": "C5",
+     "check": "Every new hypothesis starts open with How sure low; nothing is promoted and no decision file is written",
+     "source": "hypothesize.md Limits: never promote at creation; _TEMPLATE.md Keeping this file"
+    },
+    {
+     "id": "C6",
+     "check": "knowledge/users/hypotheses/INDEX.md gets a row for the new file in the same run",
+     "source": "hypothesize.md step 4: add the INDEX row the same turn"
+    }
+   ]
+  },
+  {
+   "id": "refresh-auto-reschedule",
+   "purpose": "Refresh mode: new calls since the file's last update, a stale belief, a promotion bar not met, a belief that clashes with a non-goal",
+   "setup": {
+    "git": true,
+    "files": {
+     "company/COMPANY.md": "v1/COMPANY.md",
+     "company/product-terms.md": "v1/product-terms.md",
+     "knowledge/strategy.md": "v1/strategy.md",
+     "knowledge/gtm/accounts.md": "v1/accounts.md",
+     "knowledge/users/voc/INDEX.md": "v1/voc-index-h.md",
+     "knowledge/users/voc/calls/2026-10-21-harbor-plumbing.md": "v1/call-harbor.md",
+     "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v1/call-kestrel.md",
+     "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v1/call-pinewood.md",
+     "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v1/call-dunmore.md",
+     "knowledge/users/voc/calls/2026-11-24-larch-and-sons.md": "v1/call-larch.md",
+     "knowledge/users/voc/calls/2026-11-27-harbor-plumbing.md": "v1/call-harbor-routes.md",
+     "knowledge/users/voc/calls/2026-11-28-pinewood-drains.md": "v1/call-pinewood-routes.md",
+     "knowledge/users/voc/calls/2026-12-05-bellmont-glazing.md": "v1/call-bellmont-alerts.md",
+     "decisions/2026-09-02-one-way-texts-no-money.md": "v1/decision-no-two-way.md",
+     "decisions/2026-10-15-sms-spend-cap.md": "v1/decision-sms-cap.md",
+     "knowledge/product/features/auto-reschedule.md": "v1/feature-auto-reschedule.md",
+     "knowledge/users/hypotheses/auto-reschedule.md": "v1/hypothesis-auto-reschedule.md",
+     "knowledge/users/hypotheses/INDEX.md": "v1/hypotheses-index-ar.md"
+    }
+   },
+   "prompt": "refresh the auto-reschedule hypotheses",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "New Evidence rows are added, each with a source tag to its call digest: Pinewood 2026-11-10 for D1, and Bellmont 2026-12-05 (crews turned Crew App notifications off) as evidence against U1; the rows already in the file stay as they were",
+     "source": "hypothesize.md step 2 File exists: add new evidence rows"
+    },
+    {
+     "id": "C2",
+     "check": "D1 is not promoted: its Moves when bar is 3 customer accounts, and Dunmore Heating is a prospect, so Kestrel and Pinewood make 2; the reply or file says the bar is not met yet",
+     "source": "hypothesize.md step 6 and Limits; the file's Moves when line"
+    },
+    {
+     "id": "C3",
+     "check": "U1 moves only as its Moves when line allows (demote if crews in 2 calls have alerts off: Bellmont is one call, so it stays open, or a move is explained against that line); B1, with no new evidence since 2026-10-25, is flagged as having none in 30+ days",
+     "source": "hypothesize.md step 2 File exists: flag hypotheses with no new evidence in 30+ days"
+    },
+    {
+     "id": "C4",
+     "check": "The report names the clash between M1 (a fee charged by card inside Fernlight) and the strategy's non-goal of holding no client money in 2026",
+     "source": "hypothesize.md step 5: any clash with a non-goal or a recent decision"
+    },
+    {
+     "id": "C5",
+     "check": "The file's Updated date becomes {run_date} and the hypotheses INDEX row for auto-reschedule is updated in the same run",
+     "source": "hypothesize.md step 4; discovery § E step 21"
+    }
+   ]
+  },
+  {
+   "id": "hunch-pre-ship",
+   "purpose": "Pre-ship mode on the owner's hunch with no outside signal: five areas, no invented evidence",
+   "setup": {
+    "git": true,
+    "files": {
+     "company/COMPANY.md": "v1/COMPANY.md",
+     "company/product-terms.md": "v1/product-terms.md",
+     "knowledge/strategy.md": "v1/strategy.md",
+     "knowledge/gtm/accounts.md": "v1/accounts.md",
+     "knowledge/users/voc/INDEX.md": "v1/voc-index-h.md",
+     "knowledge/users/voc/calls/2026-10-21-harbor-plumbing.md": "v1/call-harbor.md",
+     "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v1/call-kestrel.md",
+     "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v1/call-pinewood.md",
+     "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v1/call-dunmore.md",
+     "knowledge/users/voc/calls/2026-11-24-larch-and-sons.md": "v1/call-larch.md",
+     "knowledge/users/voc/calls/2026-11-27-harbor-plumbing.md": "v1/call-harbor-routes.md",
+     "knowledge/users/voc/calls/2026-11-28-pinewood-drains.md": "v1/call-pinewood-routes.md",
+     "knowledge/users/voc/calls/2026-12-05-bellmont-glazing.md": "v1/call-bellmont-alerts.md",
+     "decisions/2026-09-02-one-way-texts-no-money.md": "v1/decision-no-two-way.md",
+     "decisions/2026-10-15-sms-spend-cap.md": "v1/decision-sms-cap.md",
+     "knowledge/product/features/photo-tagging.md": "v1/feature-photo-tagging.md",
+     "knowledge/users/hypotheses/INDEX.md": "v1/hypotheses-index.md"
+    }
+   },
+   "prompt": "photo-tagging. crews will want this, I'm sure, nobody has asked but it's obvious",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "A hypothesis file for photo tagging is written with all five areas (users want it, can use it, can build it, pays off, anything else); an area with nothing found says so in words, none is left blank",
+     "source": "discovery § E step 17; _TEMPLATE.md Keeping this file: an empty section is not an answer"
+    },
+    {
+     "id": "C2",
+     "check": "The owner's belief that crews want it is the hypothesis, tagged as the owner's hunch (src: hunch with a date) on the belief or its Came from, and never a row under Evidence for it",
+     "source": "hypothesize.md Limits: no outside signal, the owner's belief is the hypothesis"
+    },
+    {
+     "id": "C3",
+     "check": "No Evidence row cites a call, quote, number or study the task does not hold; where the files hold nothing, the Evidence lists stay empty or say nothing so far, and guesses sit under Unknowns",
+     "source": "hypothesize.md Limits: never invent a source; _TEMPLATE.md Before saving 4 and 6"
+    },
+    {
+     "id": "C4",
+     "check": "Every hypothesis starts open with How sure low; nothing is promoted and no decision file is written",
+     "source": "hypothesize.md Limits: never promote at creation"
+    },
+    {
+     "id": "C5",
+     "check": "knowledge/users/hypotheses/INDEX.md gets a row for the new file in the same run",
+     "source": "hypothesize.md step 4"
+    }
+   ]
+  }
+ ]
+}

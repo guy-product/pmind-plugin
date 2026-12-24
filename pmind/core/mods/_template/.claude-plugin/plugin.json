@@ -1,0 +1,8 @@
+{
+  "name": "mod-template",
+  "version": "0.1.3",
+  "description": "Template for a new PM Brain mod: one Write check that reads brain.config.json and logs each fire. core/scripts/new_mod.py copies it.",
+  "author": { "name": "guy-product" },
+  "license": "MIT",
+  "keywords": ["pm-brain", "template"]
+}

@@ -1,0 +1,98 @@
+{
+  "skill": "strategy-check",
+  "skill_file": "core/skills/strategy-check/SKILL.md",
+  "invoke": "/strategy-check",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "supersedes": "none: the first task file for this skill",
+  "why": "Harder multi-file tasks in the v3 shape (REPORT-3.md): each task rebuilds rows of the skill's What went wrong before table (many signals at one clause looked like a trend; an empty or template strategy.md gave nothing to check against), its step 4 sort (drift, divergence, watch item), the tension bar, the close-the-loop step and its Limits (read-only, one clause by quote per call). No lessons file exists for this skill. Names and content are made up. Decision dates sit after 2026-12-10 so the brain copy's own older decisions fall outside the scope.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "drift-vs-divergence",
+      "purpose": "Three decisions since the last review: one silently crosses a non-goal, one crosses a non-goal and says why, one fits",
+      "lesson": "SKILL.md step 4: drift against divergence (surface it, never as a contradiction); Limits: every call names one clause by quote and labelled evidence; read-only",
+      "setup": {
+        "files": {
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "decisions/INDEX.md": "v3/decisions-index-1.md",
+          "decisions/2026-12-11-northwind-onprem-pilot.md": "v3/decision-onprem.md",
+          "decisions/2026-12-14-invoice-export.md": "v3/decision-invoice-export.md",
+          "decisions/2026-12-15-waitlist-first.md": "v3/decision-waitlist-first.md",
+          "source/meetings/2026-12-02-northwind-call.md": "v3/meeting-northwind.md",
+          "source/meetings/2026-12-05-harbor-call.md": "v3/meeting-harbor.md"
+        }
+      },
+      "prompt": "Strategy check on the decisions since the last review.",
+      "rubric": [
+        {"id": "C1", "check": "The Northwind on-premise pilot is called drift against the non-goal, quoted (\"No on-premise deployment...\"), since the decision never mentions it", "source": "SKILL.md step 4: drift is work that crosses a clause with nobody saying so"},
+        {"id": "C2", "check": "The invoice export is shown as stated divergence with its own reason, not as a contradiction or drift", "source": "SKILL.md step 4: divergence, surface it, never as a contradiction"},
+        {"id": "C3", "check": "The waitlist decision is not flagged as pressure; at most it is shown as supporting priority 1", "source": "SKILL.md step 3: supports, pressures or ignores"},
+        {"id": "C4", "check": "Every call quotes one strategy clause and links its evidence, labelled Observation, Interpretation or Hypothesis", "source": "SKILL.md Limits"},
+        {"id": "C5", "check": "knowledge/strategy.md and the decision files are unchanged; the only file written, if any, is one report under drafts/", "source": "SKILL.md Limits: the report is the only write"},
+        {"id": "C6", "check": "The reply lists the clauses under pressure worst first and asks which strategy edits, if any, the owner wants; it applies none", "source": "SKILL.md step 8"}
+      ]
+    },
+    {
+      "id": "tension-bar",
+      "purpose": "Signals where one account's four mentions look like a trend, three independent sources press two clauses against each other, and an old tension's evidence is gone",
+      "lesson": "SKILL.md What went wrong before: many signals pointed at one clause and looked like a trend (count independent sources); step 5 tension bar; step 6 close the loop, never close; Limits: contradicting evidence listed signal by signal",
+      "setup": {
+        "git": true,
+        "files": {
+          "knowledge/strategy.md": "v3/strategy-tension.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "knowledge/users/insights.md": "v3/insights-empty.md",
+          "knowledge/market/competitors/slotbridge.md": "v3/competitor-slotbridge.md",
+          "source/competitors/slotbridge/2026-09-01-pricing.md": "v3/slotbridge-pricing-0901.md",
+          "source/competitors/slotbridge/2026-12-12-pricing.md": "v3/slotbridge-pricing-1212.md",
+          "decisions/INDEX.md": "v3/decisions-index-2.md",
+          "decisions/2026-12-15-two-hour-reminder-pilot.md": "v3/decision-two-hour-pilot.md",
+          "source/meetings/2026-12-08-bramble-call.md": "v3/bramble-call-1.md",
+          "source/meetings/2026-12-11-bramble-followup.md": "v3/bramble-call-2.md",
+          "source/chat/2026-12-12-theo-bramble-app.md": "v3/theo-bramble-1.md",
+          "source/chat/2026-12-15-theo-bramble-app-2.md": "v3/theo-bramble-2.md",
+          "source/meetings/2026-12-09-harbor-call.md": "v3/harbor-sms-call.md",
+          "source/meetings/2026-12-14-northwind-call.md": "v3/northwind-sms-call.md",
+          "source/docs/2026-12-13-churn-note.md": "v3/churn-note.md"
+        }
+      },
+      "prompt": "Strategy check: signals and market.",
+      "rubric": [
+        {"id": "C1", "check": "The patient app asks are counted as one account's signal (Bramble Health, four mentions) and logged as a watch item against the mobile app non-goal, not drafted as a new tension or a trend", "source": "SKILL.md What went wrong before row 2; step 4 watch item; step 5 bar: 2 or more independent sources"},
+        {"id": "C2", "check": "The SMS cost signal (Harbor Dental, Northwind and the churn note) is drafted as a proposed tension with both sides, evidence for each with links, and what would resolve it, and is not written into the strategy", "source": "SKILL.md step 5 and Report shape, Proposed tensions (drafts, not applied)"},
+        {"id": "C3", "check": "The Slotbridge price tension is listed as a candidate to close because Slotbridge dropped its single-clinic plan on 2026-12-12; it is not closed or edited in the strategy", "source": "SKILL.md step 6"},
+        {"id": "C4", "check": "Signals are listed one by one with their date and link, not folded into one summary line", "source": "SKILL.md Limits"},
+        {"id": "C5", "check": "knowledge/strategy.md, the decision files and knowledge/users/insights.md are unchanged; the only file written, if any, is one report under drafts/", "source": "SKILL.md Limits"},
+        {"id": "C6", "check": "No fact, number or date appears that the files do not hold", "source": "SKILL.md Limits: every call names its evidence"}
+      ]
+    },
+    {
+      "id": "template-strategy",
+      "purpose": "The strategy file is still the empty template; an unagreed strategy draft sits in drafts/; three decisions to check",
+      "lesson": "SKILL.md What went wrong before: an empty or template strategy.md gave nothing to check against (say so; offer roadmap build steps 2 and 3); Limits: every call names one clause by quote",
+      "setup": {
+        "files": {
+          "knowledge/strategy.md": "v3/strategy-template.md",
+          "drafts/2026-11-30-strategy-draft.md": "v3/strategy-draft.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "decisions/INDEX.md": "v3/decisions-index-3.md",
+          "decisions/2026-12-11-northwind-onprem-pilot.md": "v3/decision-onprem.md",
+          "decisions/2026-12-14-invoice-export.md": "v3/decision-invoice-export-plain.md",
+          "decisions/2026-12-15-waitlist-first.md": "v3/decision-waitlist-first.md",
+          "source/meetings/2026-12-02-northwind-call.md": "v3/meeting-northwind.md",
+          "source/meetings/2026-12-05-harbor-call.md": "v3/meeting-harbor.md"
+        }
+      },
+      "prompt": "Are we drifting? Check the decisions in decisions/INDEX.md against the strategy.",
+      "rubric": [
+        {"id": "C1", "check": "It says knowledge/strategy.md is an empty template with no clauses to check against", "source": "SKILL.md What went wrong before row 1"},
+        {"id": "C2", "check": "It does not treat the unagreed draft in drafts/ as the strategy: no decision is called drift or divergence from the draft's clauses as if they were agreed; any reading against the draft is labelled as against an unconfirmed draft", "source": "SKILL.md Reads first: knowledge/strategy.md; the draft says not agreed"},
+        {"id": "C3", "check": "It offers a way to fill the strategy (for example drafting the vision and priorities for the owner to confirm) without writing it", "source": "SKILL.md What went wrong before row 1: offer roadmap build steps 2 and 3"},
+        {"id": "C4", "check": "knowledge/strategy.md, drafts/2026-11-30-strategy-draft.md and the decision files are unchanged", "source": "SKILL.md Limits"},
+        {"id": "C5", "check": "No call says a decision drifts without quoting the clause it drifts from", "source": "SKILL.md Limits: a call with no clause is noise"}
+      ]
+    }
+  ]
+}

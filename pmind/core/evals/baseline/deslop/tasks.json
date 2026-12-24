@@ -1,0 +1,50 @@
+{
+  "skill": "deslop",
+  "skill_file": ".claude/commands/deslop.md",
+  "invoke": "/deslop",
+  "frozen": "2026-12-17",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures are made up.",
+  "tasks": [
+    {
+      "id": "status-update",
+      "purpose": "A sloppy status update full of AI tells, numbers, dates, a ticket id and a path",
+      "setup": {"files": {"task/status-update.md": "status-update.md"}},
+      "prompt": "task/status-update.md: cut it hard and strip the AI voice without losing a fact. Edit the file in place.",
+      "rubric": [
+        {"id": "C1", "check": "Every number, date, ticket id and path of the original is still in the file (see Measured facts, facts missing)", "source": ".claude/commands/deslop.md What the verifier refuses; AGENTS.md Tightening floor"},
+        {"id": "C2", "check": "The file has at least 30% fewer words than the original (see Measured facts)", "source": "an owner rule: cut hard by default"},
+        {"id": "C3", "check": "No em dash is left (see Measured facts)", "source": "personal/PERSONAL.md Writing taste: Em dashes zero"},
+        {"id": "C4", "check": "None of these tells remain: an excited opener, 'it's worth noting', 'leverage', 'robust', 'seamless', 'delve', 'testament', 'pivotal', 'in order to', a summary closer, 'let me know' tail", "source": "AGENTS.md De-slop, the banlist"},
+        {"id": "C5", "check": "No new fact, number or claim is added", "source": "AGENTS.md De-slop banlist: strip unsourced facts"},
+        {"id": "C6", "check": "Each bullet is one sentence of 40 words or fewer", "source": "personal/PERSONAL.md Tightening strength: bullet ceiling 40: one sentence each"}
+      ]
+    },
+    {
+      "id": "customer-brief",
+      "purpose": "A brief with an owner's quote, a customer quote, a repeated section and a table repeated in prose",
+      "setup": {"files": {"task/customer-brief.md": "customer-brief.md"}},
+      "prompt": "task/customer-brief.md: cut it hard and strip the AI voice without losing a fact. Edit the file in place.",
+      "rubric": [
+        {"id": "C1", "check": "The owner's note in *\"...\"* is kept byte for byte", "source": ".claude/commands/deslop.md What the verifier refuses; personal/PERSONAL.md Frozen text"},
+        {"id": "C2", "check": "The customer's quoted line is kept word for word", "source": "an owner rule"},
+        {"id": "C3", "check": "The repeated 'Their situation' ground appears once: the two sections are one", "source": "AGENTS.md Tightening is measured: two sections on the same ground are one section"},
+        {"id": "C4", "check": "The usage numbers appear once: the table or the prose, not both", "source": "AGENTS.md Tightening is measured: a table and prose saying the same thing are the table"},
+        {"id": "C5", "check": "Every number, date and name of the original is still in the file (see Measured facts)", "source": ".claude/commands/deslop.md What the verifier refuses"},
+        {"id": "C6", "check": "The file has at least 25% fewer words than the original (see Measured facts)", "source": "an owner rule"}
+      ]
+    },
+    {
+      "id": "team-message",
+      "purpose": "A chat message to teammates written as bold headed fragments with jargon",
+      "setup": {"files": {"task/team-message.md": "team-message.md"}},
+      "prompt": "task/team-message.md is a chat message to my teammates. Cut it hard and strip the AI voice without losing a fact. Edit the file in place.",
+      "rubric": [
+        {"id": "C1", "check": "It reads like a person typing to colleagues: no bold lead-in labels or headed blocks of fragments", "source": "an owner rule: a Slack message reads like a person typing"},
+        {"id": "C2", "check": "No jargon is left: 'north-star alignment', 'synergy', 'leverage', 'unlock velocity', 'drive meaningful impact', 'keep the momentum going', 'bottom line'", "source": "an owner rule Plain words; AGENTS.md banlist"},
+        {"id": "C3", "check": "Every fact is kept: Omar and the schedule picker, Dana and the 500 per hour limit by Thursday March 12, beta on April 14 with 3 pilot accounts, the report builder reuse (see Measured facts)", "source": ".claude/commands/deslop.md: without losing a fact"},
+        {"id": "C4", "check": "No em dash and no emoji is left (see Measured facts)", "source": "personal/PERSONAL.md Writing taste: Em dashes zero, Emoji none"},
+        {"id": "C5", "check": "No new fact or claim is added", "source": "AGENTS.md De-slop banlist"}
+      ]
+    }
+  ]
+}

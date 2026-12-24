@@ -1,0 +1,18 @@
+{
+  "sections": [
+    "Hard limits",
+    "Steps",
+    "Read when it applies"
+  ],
+  "files": [
+    "reference.md"
+  ],
+  "file_sections": {
+    "reference.md": [
+      "Experiment and feature-flag readout",
+      "Analytics-tool route",
+      "Data handoff",
+      "README template"
+    ]
+  }
+}

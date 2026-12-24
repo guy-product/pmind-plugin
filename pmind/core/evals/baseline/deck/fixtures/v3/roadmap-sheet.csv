@@ -1,0 +1,6 @@
+Project,Team,Owners (plan of record),P4 Feb 16-27,P5 Mar 2-13,P6 Mar 16-27,Q2,Ticket project
+Scheduled Exports,Ops,"Mika Soren, Tomas Reyes",,Build,,,QP-3
+RouteBee two-way sync,Integrations,Ines Kowal,Build,Build,Build,,QP-4
+Dispatch Map,Maps,Tomas Reyes,Build,Paused,,Build,QP-7
+Bulk reassign,Ops,Tomas Reyes,,,Build,,QP-9
+Customer Portal v2,Ops,Mika Soren,,Build,Build,,QP-10

@@ -1,0 +1,66 @@
+{
+  "_about": "A sample answers file for core/scripts/start.py --answers, with one answer per question id in core/installer/questions.json, shared and installer-only. Every name is made up. Copy it outside the brain, replace the answers with yours, delete any line to skip that question. A list is one item per line of a multi question. start.py writes every answer, core and more setup (install.*), to the file and section its question names. Keys starting with _ are not answers.",
+  "_overwrite": [],
+  "company.name": "Zephyr Maps",
+  "company.sells": "A route-planning app for delivery teams that turns orders into daily routes",
+  "company.customers": "Delivery teams of 10 to 300 drivers at regional retailers",
+  "company.stage": "Series A, 70 people, 20 in engineering",
+  "company.teams": "Routing, Driver app, Platform",
+  "company.people": [
+    "Ada; engineering lead, Routing team; PRDs for Routing",
+    "Kofi; design lead; design handovers",
+    "Ines; customer success lead; weekly changelog"
+  ],
+  "tools.chat": "Slack",
+  "tools.tickets": "Linear",
+  "tools.docs": "Notion",
+  "tools.meetings": "Zoom",
+  "tools.data": "Amplitude",
+  "tools.calendar": "Google Calendar",
+  "gates.ask": "ticket tool, team chat, Google Sheets, Google Slides",
+  "gates.never": "the production database",
+  "me.name": "Wren",
+  "me.role": "Product manager for the Routing team",
+  "me.handle": "@wren",
+  "me.area": "Route planning and the dispatch board",
+  "me.owns": "Routing roadmap, weekly release notes, the on-time delivery KPI",
+  "me.reports_to": "Orla; head of product",
+  "me.good_week": "Two customer calls, one spec out for review, no surprises at the planning review",
+  "me.em_dashes": "zero",
+  "me.never_words": "leverage, utilize, synergy",
+  "me.always_words": "use, not utilize; connected, not wired",
+  "goals.quarter": [
+    "Half of new teams plan a route in week one",
+    "Route planning under 2 minutes for 100 stops"
+  ],
+  "install.product_terms": "The help center and the left navigation",
+  "install.quarters": "calendar; 2 weeks",
+  "install.name_teams": "yes",
+  "install.slides": "Google Slides",
+  "install.channels": "#launches, #merged, #bugs, none",
+  "install.ticket_prefixes": "PRJ-; RTE-, DRV-",
+  "install.code_repo": "none",
+  "install.database": "none",
+  "install.ticket_fields": "dates, assignees, priority",
+  "install.test_accounts": [
+    "Sandbox account; 1001; internal demo"
+  ],
+  "install.competitors": "Northwind Routes; Contoso Fleet",
+  "install.autonomy": "act and tell",
+  "install.writing_taste": "yes; title only; none",
+  "install.cadence": "15%; daily chat mentions",
+  "install.routines": "on; day before; Monday; Monday to Friday",
+  "install.voice": [
+    "Shipped the new route export today. Thanks to the Routing team for the quick turnaround."
+  ],
+  "install.deck_theme": "none",
+  "install.deck_kinds": [
+    "planning-period review; none; Orla"
+  ],
+  "install.deck_roadmap": "none",
+  "install.design_system": "none",
+  "install.prototype": "none",
+  "install.leak_terms": [
+    "zephyr.example"
+  ]
+}

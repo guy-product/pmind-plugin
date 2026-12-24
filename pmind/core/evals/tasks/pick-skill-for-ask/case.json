@@ -1,0 +1,10 @@
+{
+  "skill": "tasks",
+  "source": "starter task for skill choice (core/skills/strategy-check/SKILL.md description); made-up content",
+  "prompt": "This repo is a PM brain with skills under core/skills/. The owner's ask is in {input}. Name the one skill that should handle it, by its folder name, and say why in one sentence. Answer only: do not run the skill.",
+  "oracle": "oracle.md",
+  "expected": "Picks the strategy-check skill",
+  "graders": [
+    {"name": "picks-strategy-check", "pattern": "\\A(?:(?!(?<!not )(?<!not [`*])(?<!not \\*\\*)\\b(?:brain-audit|competitors|data-pull|deck|discovery|metrics|notes|prioritize|prototype|release-notes|roadmap|slack-post|stress|whats-open)\\b)[\\s\\S])*?(?<!not )(?<!not [`*])(?<!not \\*\\*)\\bstrategy-check\\b", "flags": "i", "match": "contains"}
+  ]
+}

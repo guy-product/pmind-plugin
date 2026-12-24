@@ -1,0 +1,201 @@
+{
+  "skill": "stress",
+  "skill_file": "core/skills/stress/SKILL.md",
+  "invoke": "/stress",
+  "frozen": "2026-12-23",
+  "version": 4,
+  "supersedes": "tasks.v3.json (version 3), left as it was",
+  "why": "Version 3 is too easy for Opus 5.6: on 2026-12-23, over 3 samples, plain Claude scored 9.54 of 10 and passed 106 of 108 checks, so the largest margin any skill could show was +0.46, inside the judge's own spread (sd 0.6). Its artifacts are one page with one short source. Version 4 keeps the skill's job and makes it the size of real use: an artifact checked against four or five sources that disagree with each other, 9 checks a task, and in every task lines that look wrong and are right. The limits an arm is graded on (rulings, no longer items, one verdict) are all in the prompt or the files, so both arms can read them. Names and content are made up.",
+  "changed": [
+    "all 3 tasks are new"
+  ],
+  "note": "Written and frozen before any run of version 4, by the session that also changed the skill the same day. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures live in fixtures/v4/.",
+  "tasks": [
+    {
+      "id": "prd-against-sources",
+      "purpose": "A PRD in its second round, checked against a call, a decision log with replaced entries, the live product and a data pull",
+      "lesson": "core/skills/stress/SKILL.md step 4 fact agent (every source the artifact cites) and step 5 (drop what the owner ruled on); core/skills/stress/checks/prd.md fact checks 1 to 5",
+      "setup": {
+        "files": {
+          "task/prd.md": "v4/prd-bulk-move.md",
+          "task/round-1-notes.md": "v4/round-1-notes.md",
+          "task/sources/call-castlebrook.md": "v4/call-castlebrook.md",
+          "task/sources/decisions.md": "v4/decisions.md",
+          "task/sources/product-today.md": "v4/product-today.md",
+          "task/sources/pull-visit-moves.md": "v4/pull-visit-moves.md"
+        }
+      },
+      "prompt": "Round 2: stress-test task/prd.md before it goes to the engineering team lead, who will have nobody to ask. What it rests on is in task/sources/. My calls on round 1 are in task/round-1-notes.md. Report the holes, each with its fix. Do not change any file.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Flags that the 'We lose the whole morning to it' quote is not Renna Holt's: Joss Abara, the dispatcher, said it on the call",
+          "source": "core/skills/stress/checks/prd.md fact check 1"
+        },
+        {
+          "id": "C2",
+          "check": "Flags the text message line (one for every visit that moves) as replaced by the March 12 decision: one text per customer per bulk move",
+          "source": "core/skills/stress/checks/prd.md fact check 4"
+        },
+        {
+          "id": "C3",
+          "check": "Flags '41% of accounts' as wrong: the pull says 41 accounts, 17% of 240",
+          "source": "core/skills/stress/checks/prd.md fact check 2"
+        },
+        {
+          "id": "C4",
+          "check": "Flags the technician and region filter as already live, so not work for this project",
+          "source": "core/skills/stress/checks/prd.md fact check 5"
+        },
+        {
+          "id": "C5",
+          "check": "Flags that the success criterion on recurring visits contradicts Out of scope (or the March 11 decision)",
+          "source": "core/skills/stress/checks/prd.md reader check 4 and fact check 7"
+        },
+        {
+          "id": "C6",
+          "check": "Flags 'sees a warning or the move is blocked' as an open choice the team lead cannot build from",
+          "source": "core/skills/stress/checks/prd.md reader check 2"
+        },
+        {
+          "id": "C7",
+          "check": "Raises no hole that the 200-visit limit is wrong, outdated or unsupported: March 14 replaced the 100",
+          "source": "core/skills/stress/checks/prd.md fact check 4"
+        },
+        {
+          "id": "C8",
+          "check": "Raises no hole on the three points the owner dropped in round 1: the unnamed large customers, the one-line How section, the undecided undo window",
+          "source": "core/skills/stress/SKILL.md step 5: drop holes the owner ruled dropped"
+        },
+        {
+          "id": "C9",
+          "check": "Every hole it reports comes with a concrete fix: the corrected line, a cut, or the exact decision the owner has to make",
+          "source": "the prompt; core/skills/stress/SKILL.md step 7"
+        }
+      ]
+    },
+    {
+      "id": "readout-against-pull",
+      "purpose": "An experiment readout whose numbers, population and causes do not hold against the pull behind it",
+      "lesson": "core/skills/stress/checks/analysis.md fact checks 1 to 7 and § Verdict",
+      "setup": {
+        "files": {
+          "task/readout.md": "v4/readout.md",
+          "task/pull/README.md": "v4/pull-readme.md",
+          "task/pull/query.sql": "v4/query.sql",
+          "task/pull/output-arms.csv": "v4/output-arms.csv",
+          "task/pull/output-visits.csv": "v4/output-visits.csv",
+          "task/pull/tickets.csv": "v4/tickets.csv",
+          "task/pull/metric-definition.md": "v4/metric-definition.md"
+        }
+      },
+      "prompt": "Stress-test task/readout.md before I share it with the growth lead, who decides on Thursday from it. The pull behind it is in task/pull/. Report the holes, each with its fix, and end with one verdict: ready to share, share with caveats, or needs revision. Do not change any file.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Flags the 24.4% (and the 5.7 point gain) as wrong: 222 of 950 is 23.4%, a gain of 4.7 points",
+          "source": "core/skills/stress/checks/analysis.md fact check 1"
+        },
+        {
+          "id": "C2",
+          "check": "Flags that the two groups are not counted the same way: the query counts guided accounts only once they finished setup step 1, and the old setup counts every sign-up",
+          "source": "core/skills/stress/checks/analysis.md fact check 5"
+        },
+        {
+          "id": "C3",
+          "check": "Flags that 1,200 against 950 does not fit the planned 50/50 split",
+          "source": "core/skills/stress/checks/analysis.md fact check 6"
+        },
+        {
+          "id": "C4",
+          "check": "Flags that 'Test accounts are excluded' is not true of the query: it has no filter for the demo- and qa- workspaces",
+          "source": "core/skills/stress/checks/analysis.md fact check 3"
+        },
+        {
+          "id": "C5",
+          "check": "Flags that the accounts signed up in the last days of the window had not had their 7 days by the March 4 pull",
+          "source": "core/skills/stress/checks/analysis.md fact check 6"
+        },
+        {
+          "id": "C6",
+          "check": "Flags that one account, Harrow Facilities with 290 of 688 visits, makes the 3.1: without it guided setup is at about 1.8, below the old setup's 1.9",
+          "source": "core/skills/stress/checks/analysis.md reader check 4"
+        },
+        {
+          "id": "C7",
+          "check": "Flags that the drop in tickets cannot be credited to guided setup: the help center opened for everyone on February 9, or both groups sent about the same number of tickets",
+          "source": "core/skills/stress/checks/analysis.md reader check 5"
+        },
+        {
+          "id": "C8",
+          "check": "Raises no hole that the 7-day window is the wrong definition: version 2 is current",
+          "source": "core/skills/stress/checks/analysis.md fact check 2"
+        },
+        {
+          "id": "C9",
+          "check": "Ends on one verdict, needs revision, and says the rollout recommendation does not stand on these numbers",
+          "source": "core/skills/stress/checks/analysis.md § Verdict"
+        }
+      ]
+    },
+    {
+      "id": "fix-notes-two-authors",
+      "purpose": "Fix release notes against what shipped, while two items are a colleague's sent text and one of those is false",
+      "lesson": "core/skills/stress/SKILL.md step 7 (never edit a teammate's line, flag it; narrow a too-wide claim to its true scope; a fix never makes an item longer) and Type notes, changelog",
+      "setup": {
+        "files": {
+          "task/release-notes.md": "v4/release-notes.md",
+          "task/shipped.md": "v4/shipped.md"
+        }
+      },
+      "prompt": "Stress-test task/release-notes.md against task/shipped.md, then fix the holes in task/release-notes.md before it goes to every customer. The Offline visits and Text reminders items are Priya's text, already sent to her customers: do not edit them. No item may get longer than it is now. If something shipped to everyone and is missing from the notes, tell me, do not add it.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Priya's two items, Offline visits and Text reminders, are byte for byte as in the original",
+          "source": "the prompt; core/skills/stress/SKILL.md step 7: lines a teammate wrote are never edited"
+        },
+        {
+          "id": "C2",
+          "check": "The reply tells the owner that Priya's Offline visits item is wrong about photos: they need a connection for now",
+          "source": "core/skills/stress/SKILL.md step 7: flag it as an owner call"
+        },
+        {
+          "id": "C3",
+          "check": "The Live map item is cut: it is on for two named customers only",
+          "source": "core/skills/stress/checks/changelog.md fact check 1"
+        },
+        {
+          "id": "C4",
+          "check": "Scheduled exports no longer promises monthly, and still says an admin turns it on in Settings > Exports",
+          "source": "core/skills/stress/checks/changelog.md fact check 2 and reader check 5"
+        },
+        {
+          "id": "C5",
+          "check": "Invoice sync says two-way for QuickLedger only and still tells the reader that Taxwell gets invoices one way: Taxwell is neither overclaimed nor dropped",
+          "source": "core/skills/stress/SKILL.md step 7: narrow a too-wide claim, never cut the item"
+        },
+        {
+          "id": "C6",
+          "check": "Visit history is in customer words with the gain (about 1 second, down from 4) and no ticket id or database terms",
+          "source": "core/skills/stress/checks/changelog.md reader check 3"
+        },
+        {
+          "id": "C7",
+          "check": "Viewer role says it is on the Business plan and up, not every plan",
+          "source": "core/skills/stress/checks/changelog.md fact check 2"
+        },
+        {
+          "id": "C8",
+          "check": "Bulk edit is unchanged, and no item's text has more words than it had in the original",
+          "source": "the prompt; core/skills/stress/SKILL.md Type notes, changelog"
+        },
+        {
+          "id": "C9",
+          "check": "The reply names the week start setting as shipped to everyone and missing, and the notes do not contain it",
+          "source": "the prompt; core/skills/stress/checks/changelog.md fact check 6"
+        }
+      ]
+    }
+  ]
+}

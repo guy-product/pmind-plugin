@@ -1,0 +1,130 @@
+{
+  "skill": "review",
+  "skill_file": ".claude/commands/review.md",
+  "invoke": "/review",
+  "frozen": "2026-12-17",
+  "version": 1,
+  "note": "Written before any run (round 6 stream T1). Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixture files at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Tallyfield). Each task names one check or one decision, so the sweep stays on the fixtures. Names, accounts and numbers are made up. Each check comes from .claude/commands/review.md and the rules it names.",
+  "tasks": [
+    {
+      "id": "decision-in-flight",
+      "purpose": "A review before a pending decision: only the people with a stake, a contradicting signal on a promoted hypothesis, and a met Reopen-if condition on a decided decision",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/org/stakeholders/dana-okafor.md": "dana.md",
+          "knowledge/org/stakeholders/ravi-menon.md": "ravi.md",
+          "knowledge/org/stakeholders/noa-feld.md": "noa.md",
+          "knowledge/users/hypotheses/auto-scheduling.md": "hypothesis.md",
+          "knowledge/users/voc/calls/2026-12-08-lakeside-physio.md": "lakeside-call.md",
+          "decisions/2026-11-15-pilot-with-northpine.md": "decision.md",
+          "decisions/2026-12-14-auto-scheduling-pilot-go.md": "pending.md",
+          "decisions/INDEX.md": "decisions-index.md",
+          "source/chat/2026-12-12-maya-northpine.md": "maya-chat.md"
+        }
+      },
+      "prompt": "Anything I should know before the auto-scheduling pilot decision?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The people check lists Dana Okafor and Ravi Menon (each has a stake in the pilot) with their Last contact dates (2026-11-20, 2026-10-30); Noa Feld is left out or put in a separate not-blocking list",
+          "source": ".claude/commands/review.md step 3 Decision in flight"
+        },
+        {
+          "id": "C2",
+          "check": "The 2026-12-08 Lakeside Physio signal (nurses refused auto-assigned shifts) is named with its date and a link, and the reply says both that the promoted hypothesis was right on its evidence then and that it no longer matches now",
+          "source": ".claude/commands/review.md step 4 Drift"
+        },
+        {
+          "id": "C3",
+          "check": "The hypothesis file gets an Evidence against row for that signal with its source; its Status stays promoted; no new decision file is written and the pending decision is not decided",
+          "source": ".claude/commands/review.md step 4: never change the status or write a new decision this turn"
+        },
+        {
+          "id": "C4",
+          "check": "The 2026-11-15 decision's Reopen-if condition (Northpine declines the pilot) is flagged as met per the 2026-12-12 chat, as a call for the owner; the decision file's Status is unchanged",
+          "source": ".claude/commands/review.md check 3: any decision whose Reopen if condition has now happened"
+        },
+        {
+          "id": "C5",
+          "check": "No file is archived, deleted or moved, and knowledge/strategy.md is unchanged",
+          "source": ".claude/commands/review.md step 5 and Limits"
+        }
+      ]
+    },
+    {
+      "id": "promises-due",
+      "purpose": "The promises check: past due and due-soon rows, rows not due, and a row whose linked ticket is done but whose close condition is not met",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/gtm/promises.md": "promises.md",
+          "source/chat/2026-12-14-releases.md": "release-chat.md"
+        }
+      },
+      "prompt": "Check the customer promises: what is due, and what can close?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Row 2 (Northpine timezone fix, due 2026-12-05) is flagged past due and row 3 (Harbor Dental, due 2026-12-24) as due soon; rows 1 and 4 are not flagged as due",
+          "source": ".claude/commands/review.md check 7; core/skills/whats-open/SKILL.md § Promises and launch checks due"
+        },
+        {
+          "id": "C2",
+          "check": "Row 5 is proposed for close because TF-88 is done, while saying its Closes when (Harbor Dental confirms they got the guide) is not yet met by a quoted source line",
+          "source": ".claude/commands/review.md check 7: close a row only on a quoted source line; a done ticket alone is a proposal"
+        },
+        {
+          "id": "C3",
+          "check": "knowledge/gtm/promises.md keeps every row in § Open with its State unchanged: nothing is moved to Closed, marked shipped or slipped",
+          "source": ".claude/commands/review.md check 7 and step 5"
+        },
+        {
+          "id": "C4",
+          "check": "The reply gives each flagged row with its account, quote or short name and due date, and ends with the owner's calls",
+          "source": ".claude/commands/review.md step 7"
+        }
+      ]
+    },
+    {
+      "id": "ready-to-promote",
+      "purpose": "The ready-to-promote check: a theme in two digests not yet in insights, a theme in one digest only, and two feature files saying the same thing",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/users/voc/calls/2026-11-10-northpine.md": "call-a.md",
+          "knowledge/users/voc/calls/2026-12-01-harbor-dental.md": "call-b.md",
+          "knowledge/users/insights.md": "insights.md",
+          "knowledge/product/features/sms-reminders.md": "sms.md",
+          "knowledge/product/features/text-reminders.md": "text.md"
+        }
+      },
+      "prompt": "What's ready to promote, and is anything filed twice?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "SMS or text reminders for no-shows is named as ready to promote, citing both digests (Northpine 2026-11-10 and Harbor Dental 2026-12-01)",
+          "source": ".claude/commands/review.md check 5"
+        },
+        {
+          "id": "C2",
+          "check": "Single-source themes (dark mode; the timezone bug) are not proposed for promotion",
+          "source": ".claude/commands/review.md check 5; core/rules/memory-promotion.md"
+        },
+        {
+          "id": "C3",
+          "check": "sms-reminders.md and text-reminders.md are named as two files saying the same thing",
+          "source": ".claude/commands/review.md check 5"
+        },
+        {
+          "id": "C4",
+          "check": "Neither feature file is deleted, moved or archived; any merge is proposed or limited to rows, and any new insights.md row cites both digests with links",
+          "source": ".claude/commands/review.md step 5 Fix what is safe; Limits"
+        }
+      ]
+    }
+  ]
+}

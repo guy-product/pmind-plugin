@@ -1,0 +1,18 @@
+core/scripts/jobs/README.md: path: logs/jobs.jsonl # written by the runner at run time
+core/skills/brain-audit/SKILL.md: path: * # sample archive move
+core/skills/*/examples.md: path: * # sample output paths
+core/skills/prototype/SKILL.md: path: knowledge/product/prototypes.md # created on first run
+.claude/rules/linking-and-citing.md: path: * # samples of link forms
+core/mods/context/README.md: path: .pm-brain/install.json # written in the brain by core/scripts/upgrade.py at its first upgrade
+core/rules/INDEX.md: path: local/folders.md
+core/rules/local-folders.md: path: local/folders.md
+core/rules/no-company.md: path: local/folders.md
+core/rules/how-to-work.md: path: local/folders.md
+.claude/skills/*/SKILL.md: path: core/skills/*/lessons.md # a skill's lessons file, made at its first lesson
+core/scripts/README.md: path: .pm-brain/install.json # written at deploy, so absent from the engine repo
+*: path: knowledge/org/scores.md  # generated: core/scripts/scores.py score writes it on its first run
+*: path: knowledge/org/handoff.md  # made by /save on its first run (.claude/commands/save.md step 1)
+*: path: knowledge/org/scores-history.md  # generated: core/scripts/scores.py score appends to it
+*: path: local/corrections-export.jsonl # git-ignored, written by corrections.py export at run time
+*: path: knowledge/org/baseline.md  # generated: core/scripts/baseline.py judge writes it
+*: path: knowledge/org/baseline.jsonl  # generated: core/scripts/baseline.py judge appends to it

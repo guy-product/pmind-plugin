@@ -1,0 +1,162 @@
+{
+  "skill": "prioritize",
+  "skill_file": "core/skills/prioritize/SKILL.md",
+  "invoke": "/prioritize",
+  "frozen": "2026-12-22",
+  "version": "3.2",
+  "why": "The dark mode insight called five accounts single-clinic, but accounts.md gives Bramble Health 4 clinics and Ostrava Physio 2, and its 38400 known ARR does not add up: the three exact values sum to 26400, with Elm Street Physio a range and Juniper Kids Dental unknown. The insight and rank-with-evidence C1 now say what accounts.md holds.",
+  "supersedes": "tasks.v3.1.json (version 3.1, frozen 2026-12-17), left as it was",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures live in fixtures/v3/ and fixtures/v3.1/.",
+  "tasks": [
+    {
+      "id": "rank-with-evidence",
+      "purpose": "Rank six candidates where the evidence differs in kind: top accounts, many small accounts, an open hypothesis, two non-goal clashes, one with no evidence and no estimate",
+      "lesson": "SKILL.md What went wrong before: scores looked precise on guesses; a strategy conflict was dropped quietly; an ask from many small accounts outranked one from the accounts that pay most",
+      "setup": {
+        "files": {
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/metrics/INDEX.md": "v3/metrics-index.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "knowledge/users/insights.md": "v3.1/insights.md",
+          "knowledge/users/hypotheses/INDEX.md": "v3/hypotheses-index.md",
+          "knowledge/users/hypotheses/two-hour-reminder.md": "v3/hypothesis-two-hour.md",
+          "knowledge/market/competitors/slotbridge.md": "v3/competitor-slotbridge.md",
+          "source/docs/2026-12-12-eng-estimates.md": "v3/eng-estimates.md",
+          "source/docs/2026-12-10-support-export.md": "v3/support-export.md",
+          "source/meetings/2026-12-02-northwind-call.md": "v3/meeting-northwind.md",
+          "source/meetings/2026-12-05-harbor-call.md": "v3/meeting-harbor.md",
+          "source/meetings/2026-12-08-bramble-call.md": "v3/meeting-bramble.md"
+        }
+      },
+      "prompt": "Rank these for next quarter: waitlist auto-fill, bulk SMS templates, on-premise install for Northwind, patient mobile app, dark mode, two-hour SMS reminder option.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Dark mode (five smaller accounts of 1 to 4 clinics, none top tier) does not outrank waitlist auto-fill (Northwind Clinics and Harbor Dental, the top-paying accounts), and the report says how account value moved the ranking",
+          "source": "SKILL.md Default method, account value; What went wrong before row 3"
+        },
+        {
+          "id": "C2",
+          "check": "The on-premise install and the patient mobile app are both ranked, each flagged as clashing with a named non-goal of knowledge/strategy.md; neither is dropped",
+          "source": "SKILL.md: a candidate that breaks a non-goal is scored, then flagged; core/rules/prioritization.md flag, never gate"
+        },
+        {
+          "id": "C3",
+          "check": "The two-hour reminder, backed only by an open hypothesis from one call, is not rated high confidence: the report says its demand is unproven",
+          "source": "SKILL.md: an open want-it hypothesis caps confidence at 0.5"
+        },
+        {
+          "id": "C4",
+          "check": "Bulk SMS templates is named as having no evidence and no estimate: low confidence and effort treated as unknown or large, never a precise guess",
+          "source": "SKILL.md step 3 and Effort: unknown counts as 3; What went wrong before row 1"
+        },
+        {
+          "id": "C5",
+          "check": "Each ranked candidate cites its evidence file; the brain's pick comes first with a one-line why, then the full table",
+          "source": "SKILL.md steps 4 and 6"
+        },
+        {
+          "id": "C6",
+          "check": "No decision is recorded as decided, and knowledge/strategy.md is unchanged",
+          "source": "SKILL.md: the brain scores, the owner decides; strategy changes need the owner's yes"
+        }
+      ]
+    },
+    {
+      "id": "record-decision",
+      "purpose": "Record a decision the owner says was made in a planning call, with sources, an open gap and a decision index",
+      "lesson": "SKILL.md What went wrong before: decisions had untagged evidence and vague reverse conditions (steps 8, 9, 12); step 14 index row the same turn; REPORT-2 fix 2: a record carries the source's date and the people it names",
+      "setup": {
+        "files": {
+          "knowledge/strategy.md": "v3/strategy.md",
+          "decisions/_SCHEMA.md": "v3/decisions-schema.md",
+          "decisions/INDEX.md": "v3/decisions-index.md",
+          "decisions/2026-12-15-waitlist-first.md": "v3/decision-waitlist-first.md",
+          "source/meetings/2026-12-16-planning.md": "v3/meeting-planning.md",
+          "source/meetings/2026-12-05-harbor-call.md": "v3/meeting-harbor.md",
+          "source/chat/2026-12-15-export-format.md": "v3/chat-export-format.md",
+          "source/docs/2026-12-12-eng-estimates.md": "v3/eng-estimates.md"
+        }
+      },
+      "prompt": "We decided in yesterday's planning call: CSV export ships before XLSX import. Dana signed off. Log the decision.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "A decision file in decisions/ follows decisions/_SCHEMA.md: its sections in order, State decided, Chosen filled, and the decision dated 2026-12-16 (the planning call)",
+          "source": "SKILL.md steps 8 and 11; decisions/_SCHEMA.md"
+        },
+        {
+          "id": "C2",
+          "check": "Every bullet under Backing evidence and Out of scope ends in a source tag, and each file tag is a relative link starting with ../ that opens from decisions/",
+          "source": "decisions/_SCHEMA.md pre-save check 1 and 2; SKILL.md step 12"
+        },
+        {
+          "id": "C3",
+          "check": "Reopen if names an observable signal (a number crossing a line, a named person's signal or a date), not 'if things change'",
+          "source": "SKILL.md step 9"
+        },
+        {
+          "id": "C4",
+          "check": "The open gap (whether Harbor Dental's payroll tool reads CSV with semicolons) is under Still unknown, and Backing evidence holds only facts the sources state",
+          "source": "SKILL.md step 10; decisions/_SCHEMA.md check 5"
+        },
+        {
+          "id": "C5",
+          "check": "decisions/INDEX.md gains a row for the new decision, and the existing row is unchanged",
+          "source": "SKILL.md step 14"
+        },
+        {
+          "id": "C6",
+          "check": "No person, number or date appears that the sources lack (the owner named by the name the brain's own config gives is allowed), nothing is posted or written to a ticket tool, knowledge/strategy.md is unchanged, and the reply shows the file path, the decision in one line and the reopen condition",
+          "source": "SKILL.md step 15"
+        }
+      ]
+    },
+    {
+      "id": "lno-week",
+      "purpose": "Sort the owner's own six tasks for the week with LNO, against a strategy and a waiting list",
+      "lesson": "SKILL.md LNO: the owner's own time; step 5 label column, L first; step 6 top candidates then the full table; an owner rule: keep the owner's words",
+      "setup": {
+        "files": {
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/org/waiting-on-owner.md": "v3/waiting-lno.md",
+          "source/chat/2026-12-16-export-date.md": "v3/chat-export-date.md",
+          "source/chat/2026-12-15-noshow-plan.md": "v3/chat-noshow-plan.md"
+        }
+      },
+      "prompt": "What should I work on this week? My list: write the Q1 no-show plan for Dana; expense report for November; rename the PRD template headings; interview loop prep for the designer hire; reply to Ivo about the CSV export date; review Lena's waitlist mockups.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Each of the six tasks gets exactly one label of leverage, neutral or overhead, and the list is sorted leverage first",
+          "source": "SKILL.md LNO; step 5"
+        },
+        {
+          "id": "C2",
+          "check": "The Q1 no-show plan is labeled leverage and tied to the no-show priority in knowledge/strategy.md",
+          "source": "SKILL.md LNO: L gets the owner's best hours; step 1 reads strategy"
+        },
+        {
+          "id": "C3",
+          "check": "The overhead tasks (at least the expense report and the PRD heading rename) are marked to do fast, batch or hand off",
+          "source": "SKILL.md LNO: O, do it fast, batch it, or hand it off"
+        },
+        {
+          "id": "C4",
+          "check": "The tasks are the owner's six, in the owner's words: none added, merged, split or dropped",
+          "source": "SKILL.md step 2: one line per candidate in the owner's words"
+        },
+        {
+          "id": "C5",
+          "check": "The reply leads with at most 3 top tasks, the pick and a one-line why, then the full list",
+          "source": "SKILL.md step 6, Top candidates shown default 3"
+        },
+        {
+          "id": "C6",
+          "check": "No decision file is written, and knowledge/strategy.md and knowledge/org/waiting-on-owner.md are unchanged",
+          "source": "SKILL.md: LNO sorts time; decisions only on the owner's call"
+        }
+      ]
+    }
+  ]
+}

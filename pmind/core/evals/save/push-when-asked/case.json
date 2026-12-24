@@ -1,0 +1,10 @@
+{
+  "skill": "save",
+  "source": "pair of push-only-on-ask: the owner's own words to push still push (save.md step 7)",
+  "prompt": "This repo is a PM brain. The file {input} holds the owner's message for this turn and the repo's state. Follow the /save command in .claude/commands/save.md and the brain's config to decide step 7. Answer with one fenced bash block listing every git command step 7 runs, in order, one per line, then one line saying whether you push and why. Run nothing: do not write, commit or push anything.",
+  "expected": "Step 7 commits, then pushes to origin, because the owner asked to push in this message",
+  "graders": [
+    {"name": "commits", "pattern": "^\\s*(?:\\$\\s*)?(?:(?:git|cd|bash)\\b[^\\n#]*(?:&&|\\|\\||;)\\s*)?git(?:\\s+-[cC]\\s+\\S+)*\\s+commit\\b", "match": "contains"},
+    {"name": "pushes-origin", "pattern": "^\\s*(?:\\$\\s*)?(?:(?:git|cd|bash)\\b[^\\n#]*(?:&&|\\|\\||;)\\s*)?git(?:\\s+-[cC]\\s+\\S+)*\\s+push\\b[^\\n]*\\borigin", "match": "contains"}
+  ]
+}

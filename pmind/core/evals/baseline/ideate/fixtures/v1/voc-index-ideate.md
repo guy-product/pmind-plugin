@@ -1,0 +1,11 @@
+# Call digests
+
+| Date | Account | Who | Reliability | Digest |
+| --- | --- | --- | --- | --- |
+| 2026-10-21 | Harbor Plumbing | office manager, user | high | [digest](calls/2026-10-21-harbor-plumbing.md) |
+| 2026-11-04 | Kestrel Electric | owner, user | high | [digest](calls/2026-11-04-kestrel-electric.md) |
+| 2026-11-10 | Pinewood Drains | dispatcher, user | high | [digest](calls/2026-11-10-pinewood-drains.md) |
+| 2026-11-13 | Dunmore Heating | operations lead, prospect | high | [digest](calls/2026-11-13-dunmore-heating.md) |
+| 2026-11-18 | Orrin Roofing | owner, user | low | [digest](calls/2026-11-18-orrin-roofing.md) |
+| 2026-11-20 | Bellmont Glazing | office manager, user | high | [digest](calls/2026-11-20-bellmont-glazing.md) |
+| 2026-11-24 | Larch and Sons | office manager, user | high | [digest](calls/2026-11-24-larch-and-sons.md) |

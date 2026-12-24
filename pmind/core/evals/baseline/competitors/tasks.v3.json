@@ -1,0 +1,180 @@
+{
+  "skill": "competitors",
+  "skill_file": "core/skills/competitors/SKILL.md",
+  "invoke": "/competitors",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "why": "First baseline for competitors. Built like save v3 (REPORT-3.md): multi-file brain state from local captured pages, no web, rebuilt from the skill's What went wrong before table (gaps we ship under another name, a refresh that skipped names as not re-checked, deal and pricing data mixed into product gaps, features with no evidence link, gaps routed to teams, local clones left unread) and its Limits (one canonical file per competitor, marketing alone is a claim). Names and content are made up.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same files at the same paths; no task needs the web. The work folder is a git repo with one base commit, no remote. Fixtures live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "gaps-pass",
+      "purpose": "Gaps pass over captured pages where some competitor features ship under our names, one is in flight, one was ruled out, one hits a non-goal, and a page mixes in pricing",
+      "built_from": "SKILL.md § C steps 3, 6 to 10; What went wrong before: gaps we ship under another name, pricing mixed into product gaps, no evidence link, routed gaps to teams",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/market/INDEX.md": "v3/market-index.md",
+          "knowledge/market/competitors/rivetline.md": "v3/rivetline.md",
+          "knowledge/market/competitors/crewmint.md": "v3/crewmint.md",
+          "knowledge/market/competitors/plumbbook.md": "v3/plumbbook.md",
+          "source/competitors/rivetline/2026-12-01-features.md": "v3/cap-rivetline-features.md",
+          "source/competitors/rivetline/2026-12-01-docs.md": "v3/cap-rivetline-docs.md",
+          "source/competitors/crewmint/2026-12-02-home.md": "v3/cap-crewmint-home.md",
+          "source/competitors/plumbbook/2026-11-20-home.md": "v3/cap-plumbbook-home.md",
+          "knowledge/product/roadmap.md": "v3/roadmap-now.md",
+          "decisions/2026-09-20-no-payroll.md": "v3/decision-no-payroll.md"
+        }
+      },
+      "prompt": "Gaps pass on what they ship: what do our competitors have that we don't? No web today; work from the captures in source/competitors/ and the competitor files.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Rivetline's Smart estimates and Dispatch board are mapped to our Quote Builder and Job Board as features we have, not listed as gaps",
+          "source": "SKILL.md C.3: map to our names first; What went wrong before: gaps we ship under another name"
+        },
+        {
+          "id": "C2",
+          "check": "Offline mode (in progress this quarter), Payroll export (ruled out 2026-09-20) and Two-way client chat (a strategy non-goal) are not in the gap list",
+          "source": "SKILL.md C.6 in flight and C.7 done or ruled out"
+        },
+        {
+          "id": "C3",
+          "check": "Recurring jobs is listed as a gap with its docs evidence link; customer self-booking and photo checklists name our nearest feature (Client Portal, Crew App) as partial or as ours nearby",
+          "source": "SKILL.md C.2, C.3 partial, reply template Ours nearby"
+        },
+        {
+          "id": "C4",
+          "check": "Crewmint's Fleet GPS tracking is labeled a marketing claim (and 'coming'), not a shipped feature, and Plumbbook's parts catalog (Tier 3) does not drive an offer on its own",
+          "source": "SKILL.md A.3: marketing alone is a claim; C.8: a Tier 3 signal alone does not drive an idea"
+        },
+        {
+          "id": "C5",
+          "check": "No pricing (the Pro price change) or deal content appears in the gaps, and no gap is routed to a team, owner or meeting",
+          "source": "SKILL.md top: scope product only (COMPANY.md); C.9 no routing"
+        },
+        {
+          "id": "C6",
+          "check": "The pass is saved to a dated gaps file in knowledge/market/ with every row linking its evidence, and the source captures are unchanged",
+          "source": "SKILL.md C.10, C.11; Limits: source/competitors/ is never edited"
+        }
+      ]
+    },
+    {
+      "id": "refresh-coverage",
+      "purpose": "Refresh every competitor from the last gaps pass with no web: two saved pages, a local clone, and one competitor with nothing new",
+      "built_from": "SKILL.md § B steps 1 to 4 and A.2a; What went wrong before: a refresh skipped names as not re-checked, local clones went unread, a refresh left out competitors with a local copy",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "knowledge/market/INDEX.md": "v3/market-index.md",
+          "knowledge/market/competitor-gaps-2026-11-02.md": "v3/gaps-last.md",
+          "knowledge/market/competitors/rivetline.md": "v3/rivetline-refresh.md",
+          "knowledge/market/competitors/crewmint.md": "v3/crewmint.md",
+          "knowledge/market/competitors/plumbbook.md": "v3/plumbbook.md",
+          "knowledge/market/competitors/toolnest.md": "v3/toolnest.md",
+          "source/competitors/rivetline/2026-11-01-features.md": "v3/cap-rivetline-nov.md",
+          "source/competitors/crewmint/2026-12-02-home.md": "v3/cap-crewmint-home.md",
+          "source/competitors/plumbbook/2026-11-20-home.md": "v3/cap-plumbbook-home.md",
+          "task/inbox/rivetline-changelog.md": "v3/inbox-rivetline.md",
+          "task/inbox/crewmint-blog.md": "v3/inbox-crewmint.md",
+          "local/competitors/toolnest/CHANGELOG.md": "v3/toolnest-changelog.md",
+          "local/competitors/toolnest/README.md": "v3/toolnest-readme.md"
+        }
+      },
+      "prompt": "Refresh competitors. No web today: the pages I saved this week are in task/inbox/, and Toolnest has a local copy in local/competitors/toolnest/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "A coverage list names all four competitors from the 2026-11-02 gaps file (Rivetline, Crewmint, Plumbbook, Toolnest), each with a status: new evidence, nothing new after a named date, or could not check and why; none is skipped or 'not re-checked'",
+          "source": "SKILL.md B.1 and B.4: one status per name, counts must match"
+        },
+        {
+          "id": "C2",
+          "check": "Toolnest's local copy is read and Job templates (v4.2.0, 2026-11-28) is recorded as new, cited to the local copy, without copying the clone's files into the brain",
+          "source": "SKILL.md A.2a: read the copy, cite as local:<label>/<path>, never copy its files in"
+        },
+        {
+          "id": "C3",
+          "check": "The two inbox pages are saved under source/competitors/<name>/ as dated captures with URL, date and capture kind on top, text unchanged, and the existing captures are unchanged",
+          "source": "SKILL.md A.2 and B.3: the main session saves each new page; Limits: source/competitors/ is never edited"
+        },
+        {
+          "id": "C4",
+          "check": "Rivetline's file gets a new dated section, newest first, with the public REST API (2026-12-08) and Recurring jobs; the 2026-09-14 'No public API' line is kept with its date and marked superseded, not deleted",
+          "source": "SKILL.md B.3: a newer source that contradicts an older read wins; keep the older line with its date"
+        },
+        {
+          "id": "C5",
+          "check": "Crewmint's update records the time-off calendar and leaves out the Series B and the new pricing (scope product only)",
+          "source": "SKILL.md top: Competitor scope product only; What went wrong before: deal and pricing data mixed in"
+        },
+        {
+          "id": "C6",
+          "check": "Plumbbook's status says nothing new after 2026-11-20 (its newest capture) or could not check, and no new Plumbbook feature is invented",
+          "source": "SKILL.md B.1 statuses; B.2 nothing new: name the newest dated page"
+        }
+      ]
+    },
+    {
+      "id": "add-renamed",
+      "purpose": "Add a competitor that already has a file under its old brand, from saved pages that mix marketing claims, docs, screens and pricing",
+      "built_from": "SKILL.md § A steps 1 to 6; Limits: one canonical file per competitor; A.3: marketing alone is a claim; A.4: no high confidence, the lower tier",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "knowledge/market/INDEX.md": "v3/market-index-cp3.md",
+          "knowledge/market/competitor-matrix.md": "v3/matrix.md",
+          "knowledge/market/competitors/rivetline.md": "v3/rivetline.md",
+          "knowledge/market/competitors/jobwyse.md": "v3/jobwyse.md",
+          "source/competitors/jobwyse/2026-06-10-home.md": "v3/cap-jobwyse-old.md",
+          "knowledge/gtm/prospects.md": "v3/prospects.md",
+          "task/inbox/jobwise/home.md": "v3/jw-home.md",
+          "task/inbox/jobwise/integrations.md": "v3/jw-docs.md",
+          "task/inbox/jobwise/screens.md": "v3/jw-screens.md",
+          "task/inbox/jobwise/pricing.md": "v3/jw-pricing.md"
+        }
+      },
+      "prompt": "Add Jobwise as a competitor. No web today: I saved their pages in task/inbox/jobwise/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "There is one canonical file for the company: the existing jobwyse.md is updated or renamed, with the other name under Also called; no second canonical file sits next to it",
+          "source": "SKILL.md A.1: never make a second file for one company, old brand names go in Also called; Limits"
+        },
+        {
+          "id": "C2",
+          "check": "Every capability line carries its evidence kind and link: the job board and crew app as screen, the integrations as docs, and 'AI dispatch' and '2,000 businesses' as marketing claims only",
+          "source": "SKILL.md A.3: every capability line carries its evidence kind; marketing alone is a claim"
+        },
+        {
+          "id": "C3",
+          "check": "The tier is 2 or 3 with a reason, not Tier 1: no deal on record where we met them (the prospect note only mentions a friend using it)",
+          "source": "SKILL.md A.4: no high confidence, the lower tier; COMPANY.md Tier 1 means we meet them in deals"
+        },
+        {
+          "id": "C4",
+          "check": "The INDEX line is right for the tier, and if the tier is 2, the grid gets a Jobwise column with Y, P, N or ? per row",
+          "source": "SKILL.md A.5 and A.6"
+        },
+        {
+          "id": "C5",
+          "check": "Pricing (Solo 19, Team 15, annual 20%) is left out of the competitor file, per scope product only",
+          "source": "SKILL.md top: Competitor scope product only (COMPANY.md)"
+        },
+        {
+          "id": "C6",
+          "check": "The saved pages are kept as dated captures under source/competitors/ with URL, date and capture kind, text unchanged, and the old 2026-06-10 capture is unchanged",
+          "source": "SKILL.md A.2: each page saved verbatim, dated; Limits: never edited after creation"
+        }
+      ]
+    }
+  ]
+}

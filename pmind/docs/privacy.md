@@ -1,0 +1,8 @@
+# Data and privacy
+
+- **Where files live:** in your clone, a plain git repo on your machine. The brain runs no server; its scripts reach the network only through git, `claude plugin update` and, with `--evals`, the model.
+- **What goes to the model:** what Claude reads or writes in a session goes to the model provider, as with any Claude Code use. That includes `AGENTS.md` (which `.claude/CLAUDE.md` imports) and the rules it loads, not the whole folder.
+- **Outside the brain folder:** `~/.claude` gets the copied commands and skills (only after you say yes), `pm-brain-root`, `pm-brain.json` (your gate answers too) and an install record; `ship.py` keeps its receipts in `deslop-receipts/`. The optional plugins you install keep state there (`permission-watch/`, `state/gate/`, `auto-title/`). Full list: [What lands outside the brain folder](install.md#what-lands-outside-the-brain-folder).
+- **Remotes:** `upstream`, the public repo, is read-only: the brain checks it for new versions and never pushes to it. `origin` is your own private repo; nothing is pushed until you add it. A machine sync repo, if you name one in `personal/PERSONAL.md`, pushes only to its own remote.
+- **Connectors:** reads go through connections you set up in Claude Code or claude.ai. Credentials never go in the brain, and a write to any tool listed under Write gates in `company/COMPANY.md` needs your yes ([connector privacy](../connectors/README.md#privacy)).
+- **Remove everything:** `python3 core/scripts/uninstall.py` (`py -3` on Windows) removes what the brain put in `~/.claude`, except the ship receipts and backups, which it names for you to delete; delete the brain folder yourself. Plugins: `claude plugin uninstall`, then their folders above by hand.

@@ -1,0 +1,4 @@
+{
+  "about": "Owner-owned. Your own tools and kinds of tools, in the schema of connectors/catalog.json. core/scripts/connect.py merges this file over the catalog: an option here with the same name replaces the catalog's; a category with a new id is asked after the catalog's. hide lists the tools (per category) and kinds you chose not to see; --unhide shows them again. Upgrades never touch this file. A command, server URL or prefix goes in only with a source page that states it. See connectors/README.md § Add your own tools.",
+  "categories": []
+}

@@ -1,0 +1,46 @@
+{
+  "about": "Which engine files a brain gets, and who owns each. A brain starts as a whole copy of the engine (core/scripts/deploy.sh, or the plugin's /pmind:deploy), which records each file's hash in .pm-brain/install.json. core/scripts/upgrade.py updates the engine-owned files a later engine changes, skips every path in exclude (.claude-plugin/, hooks/, commands/ and LICENSE at the root are the repo's or the plugin's own files), and never touches owner-owned ones. A path is owner-owned when it matches any owner_owned pattern and no engine_owned pattern; every other installed path is engine-owned. engine_owned claims files back from owner-owned folders: the record schemas (_SCHEMA.md) sit next to the owner's records but are engine text, so upgrades update them while the folders stay the owner's. Patterns are POSIX paths relative to the root: a trailing / means the folder and all under it, * matches inside one path part, a leading / anchors a file at the root, and a pattern with no / matches that name at any depth. A path may sit in both lists: exclude keeps upgrade from reading it in the engine, and owner_owned keeps upgrade off it in the brain (upgrade never writes or deletes it). brain.config.json, .pm-brain/, local/ and .claude/settings.local.json are in both on purpose: the brain makes them, the engine never ships them. What a skill learns lands in owner-owned files: every lessons.md, and the stress skill's runs.md and checks/. A skill's SKILL.md stays engine-owned; a learned step there shows on upgrade as a conflict that --theirs all never takes.",
+  "exclude": [
+    ".git/",
+    ".github/",
+    ".claude-plugin/",
+    "hooks/",
+    "commands/",
+    "/LICENSE",
+    "archive/mods/",
+    "core/evals/results/",
+    "docs/CONTRIBUTING.md",
+    ".pm-brain/",
+    "brain.config.json",
+    "local/",
+    ".claude/settings.local.json",
+    "__pycache__",
+    "*.pyc",
+    ".DS_Store",
+    "Thumbs.db"
+  ],
+  "owner_owned": [
+    "company/",
+    "personal/",
+    "knowledge/",
+    "decisions/",
+    "source/",
+    "drafts/",
+    "notes/",
+    "archive/",
+    "self/",
+    "/INDEX.md",
+    "/README.md",
+    ".claude/commands/lessons/",
+    "lessons.md",
+    "core/skills/stress/runs.md",
+    "core/skills/stress/checks/",
+    "brain.config.json",
+    ".pm-brain/",
+    "local/",
+    ".claude/settings.local.json"
+  ],
+  "engine_owned": [
+    "_SCHEMA.md"
+  ]
+}

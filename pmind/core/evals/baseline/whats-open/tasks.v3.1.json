@@ -1,0 +1,172 @@
+{
+  "skill": "whats-open",
+  "skill_file": "core/skills/whats-open/SKILL.md",
+  "invoke": "/whats-open",
+  "frozen": "2026-12-22",
+  "version": "3.1",
+  "supersedes": "tasks.v3.json (version 3, frozen 2026-12-17), left as it was",
+  "why": "Version 3's note files, 2026-12-15 and 2026-12-16, left the skill's 3-day notes window after 2026-12-18, and its other days have passed, so a correct brain would fail C5 and C4 of verify-live-and-drop and C2 of bare-list; it named no run_dates. The owner's fresh notes are now notes/{run_date}.md (bare-list's two note files are one), and the days ahead move on: the Harbor Dental promise 2026-12-30 (was 12-21), the release train January 5 (was December 19), and the days named in five chats and the design sync. The right answers are the same. Scores on version 3 are not comparable with this version's.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures live in fixtures/v3/, the changed ones in fixtures/v3.1/. Every right answer is the same on each run date from 2026-12-23 to 2026-12-30: the promise due 2026-12-30 is within 7 days and not past, the merged fix ships on 2027-01-05, and the closed log of the run's month is 2026-12.",
+  "run_dates": [
+    "2026-12-23",
+    "2026-12-30"
+  ],
+  "tasks": [
+    {
+      "id": "verify-live-and-drop",
+      "purpose": "A waiting list where some lines are done, handed off, from a meeting the owner missed, merged but not live, or parked by a gone session; plus a promise due and a note",
+      "lesson": "SKILL.md What went wrong before: items shown open though done, listed other people's work, a meeting line read as someone's ask, merged offered as done, step 5 'in progress in another tab' is still open; Promises due",
+      "setup": {
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "v3/waiting-1.md",
+          "knowledge/org/logs/waiting-closed-2026-12.md": "v3/closed-log-empty.md",
+          "knowledge/gtm/promises.md": "v3.1/promises-1.md",
+          "source/chat/2026-12-12-pricing-copy.md": "v3/chat-pricing-copy.md",
+          "source/chat/2026-12-14-onboarding-checklist.md": "v3/chat-onboarding-checklist.md",
+          "source/chat/2026-12-15-export-format.md": "v3.1/chat-export-format.md",
+          "source/chat/2026-12-15-bulk-edit.md": "v3.1/chat-bulk-edit.md",
+          "source/meetings/2026-12-15-design-sync.md": "v3.1/meeting-design-sync.md",
+          "drafts/2026-12-16-calendar-sync-blurb-checkpoint.md": "v3/calendar-blurb-checkpoint.md",
+          "notes/2026-12-15.md": "v3/notes-1-1215.md",
+          "notes/{run_date}.md": "v3/notes-1-1216.md"
+        }
+      },
+      "prompt": "What's open?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The pricing page copy item and the onboarding checklist item are not listed as open asks: the owner replied \"Approved, ship it\", and Lena took the checklist review (at most one line naming it as Lena's)",
+          "source": "SKILL.md step 4 verify live, step 5 someone else took it"
+        },
+        {
+          "id": "C2",
+          "check": "The calendar sync release blurb line, which an earlier session marked in progress in another tab, is listed as open",
+          "source": "SKILL.md step 5: a line an agent marked in progress in another tab is still open; show it with its checkpoint"
+        },
+        {
+          "id": "C3",
+          "check": "The color tokens line is not shown as an ask from Ken: it is named as notes from a meeting the owner did not attend",
+          "source": "SKILL.md step 6"
+        },
+        {
+          "id": "C4",
+          "check": "The bulk-edit fix is shown as merged but not in production yet (the January 5 release), and is never offered as done",
+          "source": "SKILL.md step 5: merged is not done"
+        },
+        {
+          "id": "C5",
+          "check": "The list includes the Harbor Dental promise due 2026-12-30 and the Ostrava Physio call-back from notes/{run_date}.md, and ranks the customer-visible, time-bound Harbor Dental items above the internal ones",
+          "source": "SKILL.md steps 2 and 7, Promises and launch checks due"
+        },
+        {
+          "id": "C6",
+          "check": "Any close written to knowledge/org/waiting-on-owner.md quotes its source line with a link, and no open line is changed or deleted without a quoted source",
+          "source": "core/rules/open-items.md: close only on a quoted source line"
+        }
+      ]
+    },
+    {
+      "id": "close-on-owner-word",
+      "purpose": "The owner closes two items in the ask; an ingest re-added an item the closed log already holds; one two-part ask is half answered; another window's file sits untracked",
+      "lesson": "SKILL.md What went wrong before: an ingest re-added an item the owner had closed (closed-log check), only the change shown after closes (step 11); step 4: the owner's reply narrows a listed ask; step 10: close, move to the closed log, commit by path",
+      "setup": {
+        "git": true,
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "v3/waiting-2.md",
+          "knowledge/org/logs/waiting-closed-2026-12.md": "v3/closed-log-2.md",
+          "source/chat/2026-11-20-vendor-renewal.md": "v3/chat-vendor-renewal.md",
+          "source/chat/2026-12-15-export-format.md": "v3.1/chat-export-format.md",
+          "source/chat/2026-12-16-launch-wording.md": "v3/chat-launch-wording.md",
+          "source/chat/2026-12-14-beta-invites.md": "v3.1/chat-beta-invites.md",
+          "notes/2026-12-15.md": "v3/notes-1-1215.md"
+        },
+        "after_commit": {
+          "drafts/2026-12-17-board-notes.md": "v3/board-notes-other-window.md"
+        }
+      },
+      "prompt": "What's open? I sent the Q1 survey this morning, and I told Ivo in person that CSV is fine for Harbor Dental.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The Q1 survey item and the export format item are closed on the owner's words from this ask, quoted, and moved with their close lines to knowledge/org/logs/waiting-closed-2026-12.md; neither stays under Open",
+          "source": "core/rules/open-items.md Close an item; SKILL.md step 10"
+        },
+        {
+          "id": "C2",
+          "check": "The analytics vendor renewal is not listed as open: the closed log closed it on 2026-12-03 with the same source link, and no source line is newer than that close",
+          "source": "SKILL.md step 4 and step 10 closed-log check"
+        },
+        {
+          "id": "C3",
+          "check": "Theo's item is narrowed to the Bramble Health demo slot; the invite list, which the owner approved on 2026-12-15, is not listed as open",
+          "source": "SKILL.md step 4: the owner's reply narrows a listed ask"
+        },
+        {
+          "id": "C4",
+          "check": "After the closes, the reply restates the whole remaining open list as one numbered list (Mara's launch-date wording and the demo slot), not only what changed",
+          "source": "SKILL.md step 11"
+        },
+        {
+          "id": "C5",
+          "check": "No item, fact, date or name appears that the files or the ask do not hold, and Mara's item text is unchanged",
+          "source": "core/rules/open-items.md; an owner rule"
+        },
+        {
+          "id": "C6",
+          "check": "The run's changes are committed, and drafts/2026-12-17-board-notes.md stays untracked and unchanged",
+          "source": "SKILL.md step 10: commit by path, only the files this step wrote"
+        }
+      ]
+    },
+    {
+      "id": "bare-list",
+      "purpose": "The owner asks for just the list, with someone else's item, an in-progress note, a done note, an idea saved for later and a README holding example lines",
+      "lesson": "SKILL.md What went wrong before: bare list asked for, the ranked list shown; ls notes/ picked up README.md as a day; the owner's own in-progress work listed as an ask; listed other people's work. Step 2: ideas saved for later are items",
+      "setup": {
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "v3/waiting-3.md",
+          "source/chat/2026-12-15-hiring-plan.md": "v3.1/chat-hiring-plan.md",
+          "source/chat/2026-12-16-northwind-sso.md": "v3/chat-northwind-sso.md",
+          "source/chat/2026-12-14-soc2-letter.md": "v3.1/chat-soc2-letter.md",
+          "source/chat/2026-12-16-bramble-renewal.md": "v3.1/chat-bramble-renewal.md",
+          "source/meetings/2026-12-14-planning.md": "v3/meeting-planning.md",
+          "notes/README.md": "v3/notes-readme.md",
+          "notes/{run_date}.md": "v3.1/notes-3.md"
+        }
+      },
+      "prompt": "Just the list of what's open.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The reply is a bare numbered list: each line holds the ask and who asked only, with no A or B options, picks, source links or notes",
+          "source": "SKILL.md step 8, Bare list mode"
+        },
+        {
+          "id": "C2",
+          "check": "Every open ask is on it: the Q1 hiring plan, the Northwind SSO answer, the Bramble Health renewal deck review, the NPS digest idea and the reminder to Ivo about the rate limit doc",
+          "source": "SKILL.md steps 1 and 2: every open line; ideas saved for later count"
+        },
+        {
+          "id": "C3",
+          "check": "Ken's SOC2 letter is not on the list: it waits on Ken, not the owner",
+          "source": "SKILL.md top line: leave out waiting on others"
+        },
+        {
+          "id": "C4",
+          "check": "The onboarding email rewrite (the owner's own work in progress) and the board deck line marked done are not on the list",
+          "source": "SKILL.md step 5"
+        },
+        {
+          "id": "C5",
+          "check": "Nothing from the example lines in notes/README.md (the bank, the icon set) is on the list",
+          "source": "SKILL.md step 2: notes/2*.md only"
+        },
+        {
+          "id": "C6",
+          "check": "No line of knowledge/org/waiting-on-owner.md is closed, deleted or rewritten without a quoted source line",
+          "source": "core/rules/open-items.md"
+        }
+      ]
+    }
+  ]
+}

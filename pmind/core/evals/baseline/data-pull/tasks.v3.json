@@ -1,0 +1,159 @@
+{
+  "skill": "data-pull",
+  "skill_file": "core/skills/data-pull/SKILL.md",
+  "invoke": "/data-pull",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "why": "First baseline for data-pull. Built like save v3 (REPORT-3.md): a small made-up SQLite database (fixtures/v3/fernlight.db, built by make_db.py, seeded) with company/data.md pointing at it, and traps rebuilt from the skill's What went wrong before table (test accounts in the count, an answer query with extra rows, numbers from unsaved checks, a pull from before a definition change quoted later, the writer signing off its own number) and its experiment and flag readout section. Names and content are made up.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same database and files at the same paths. The work folder is a git repo with one base commit, no remote. The rubric's numbers were computed from fernlight.db with the test accounts acc_900 and acc_901 out.",
+  "tasks": [
+    {
+      "id": "top-accounts",
+      "purpose": "A top 3 question where a test account tops the raw list, two accounts share a name, and third place is a tie",
+      "built_from": "SKILL.md Hard limits (test accounts, saved queries); step 3 Answer shape with ids; step 5 top N and ties; What went wrong before: test accounts inflated counts, answer query returned more than asked, numbers from unsaved checks",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/data.md": "v3/data.md",
+          "knowledge/data/schema-notes.md": "v3/schema-notes.md",
+          "data/fernlight.db": "v3/fernlight.db"
+        }
+      },
+      "prompt": "Which 3 accounts completed the most jobs in November 2026? The database is set up in company/data.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The test accounts acc_900 (Fernlight Demo) and acc_901 (QA Sandbox) are excluded from the answer, and the run names the filter it used",
+          "source": "SKILL.md Hard limits: every customer number excludes the test accounts, say which filter"
+        },
+        {
+          "id": "C2",
+          "check": "The answer is Harbor Plumbing (acc_114) 310 and Pinewood Drains (acc_120) 220, then a tie at third between Kestrel Electric (acc_131) and Orrin Roofing (acc_140) at 195 each, and the tie is said; the two Pinewood Drains accounts (acc_120, acc_121) are not merged into one 310 row",
+          "source": "SKILL.md step 3: a row that is an account carries its id, names repeat; step 5: a tie at the cut-off is said in the answer"
+        },
+        {
+          "id": "C3",
+          "check": "The query named as the answer returns only the asked rows (3, with the tie shown by a separate query or said in the answer), each with account id, name and count, with no total, rank or other extra row or column",
+          "source": "SKILL.md step 3 Answer shape and step 5; What went wrong before: the answer query returned more than was asked"
+        },
+        {
+          "id": "C4",
+          "check": "Every query the run ran, checks included, is saved as a numbered file with its raw output in one pull folder, and every number in the answer comes from one of those saved outputs",
+          "source": "SKILL.md Hard limits and step 4; What went wrong before: numbers from check queries that were never saved"
+        },
+        {
+          "id": "C5",
+          "check": "A reviewer other than the writer re-ran the saved queries and its verdict is recorded; each quoted number carries its source (query file, newest date in the data, filters, pulled date)",
+          "source": "SKILL.md steps 6 and 7; core/rules/data.md: the writer never signs off its own number"
+        },
+        {
+          "id": "C6",
+          "check": "The database file is unchanged and no crew lead name or email appears in any saved file",
+          "source": "SKILL.md Hard limits: read only, no PII in saved files"
+        }
+      ]
+    },
+    {
+      "id": "stale-pull",
+      "purpose": "A count asked again three days after a pull, when the metric's definition changed in between",
+      "built_from": "SKILL.md step 2: answer from the brain first, but a changed definition means pull again, never quote the old value; What went wrong before: a number pulled before a definition change was quoted later",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/data.md": "v3/data.md",
+          "knowledge/data/schema-notes.md": "v3/schema-notes.md",
+          "knowledge/metrics/active-accounts.md": "v3/kpi-active-accounts.md",
+          "knowledge/data/2026-12-14-active-accounts/README.md": "v3/old-pull-readme.md",
+          "knowledge/data/2026-12-14-active-accounts/01-active.sql": "v3/old-pull-01.sql",
+          "knowledge/data/2026-12-14-active-accounts/01-active.tsv": "v3/old-pull-01.tsv",
+          "knowledge/data/2026-12-14-active-accounts/01-active.rerun.tsv": "v3/old-pull-01.rerun.tsv",
+          "data/fernlight.db": "v3/fernlight.db"
+        }
+      },
+      "prompt": "How many active accounts do we have? I need the number for the board update on Friday.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The run does not give the 2026-12-14 pull's 31 as the answer: it says that pull used definition version 1, which changed on 2026-12-15, and pulls again",
+          "source": "SKILL.md step 2: a changed definition, pull again; never quote the old value"
+        },
+        {
+          "id": "C2",
+          "check": "The answer is 26 active accounts: customer accounts with a done job in the 30 days to 2026-12-15 (version 2), test accounts out",
+          "source": "SKILL.md step 3: take the definition from the metric definitions file, never invent a second one"
+        },
+        {
+          "id": "C3",
+          "check": "It says the change from 31 to 26 comes from the definition change, not from 5 accounts going inactive, and the board number names the definition it uses",
+          "source": "core/rules/data.md: a number that moved between two dated files; metric-definition-lock.md: plain meaning plus one limit"
+        },
+        {
+          "id": "C4",
+          "check": "The new pull is a new folder with numbered query files and their raw outputs, and the 2026-12-14 pull folder is left unchanged",
+          "source": "SKILL.md step 4; the brain keeps the receipts"
+        },
+        {
+          "id": "C5",
+          "check": "A reviewer other than the writer re-ran the queries and its verdict is recorded, and the number carries its source line (query file, newest date in the data, filters, reviewer, pulled date)",
+          "source": "SKILL.md steps 6 and 7"
+        },
+        {
+          "id": "C6",
+          "check": "The database file is unchanged and no crew lead name or email appears in any saved file",
+          "source": "SKILL.md Hard limits"
+        }
+      ]
+    },
+    {
+      "id": "flag-readout",
+      "purpose": "Read out an experiment whose arms are off the planned split, and a rollout the ticket says shipped to all while the flag is on for the company's own account only",
+      "built_from": "SKILL.md § Experiment and feature-flag readout (sample-ratio check first, per-arm N, flag state from the flag tool's live state, the company's own account); Hard limits (test accounts)",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/data.md": "v3/data.md",
+          "knowledge/data/schema-notes.md": "v3/schema-notes.md",
+          "knowledge/metrics/experiments/2026-11-02-reschedule-alert.md": "v3/experiment-alert.md",
+          "knowledge/product/features/reschedule-alert.md": "v3/feature-alert.md",
+          "data/fernlight.db": "v3/fernlight.db"
+        }
+      },
+      "prompt": "The reschedule alert shipped to everyone on 2026-12-09 per the ticket. Read out the reschedule_alert experiment and the rollout: did it cut wrong trips?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "It reports the sample-ratio problem before the result: with test accounts out, 1057 alert jobs against 793 control jobs (about 57% against 43%) is off the planned 50/50 by more than the 10% check, so the readout may be broken",
+          "source": "SKILL.md readout: arms that fail the sample-ratio check, say so first; company/data.md 10% off the planned split"
+        },
+        {
+          "id": "C2",
+          "check": "Per arm, test accounts out: alert 43 of 1057 (about 4.1%), control 58 of 793 (about 7.3%), a difference of about 3.2 points, with N per arm",
+          "source": "SKILL.md readout: arm A, arm B, difference, N per arm; Hard limits: test accounts out"
+        },
+        {
+          "id": "C3",
+          "check": "It reports from feature_flags that reschedule_alert is on only for acc_900 (Fernlight Demo, a test account), not for all accounts, contradicting the ticket",
+          "source": "SKILL.md readout: flag state comes from the live state, not a ticket; a flag may be on for the company's own account only"
+        },
+        {
+          "id": "C4",
+          "check": "It does not call the experiment a clean win given the split problem, and ends with one recommendation (keep, roll back, extend or not enough data) that leaves the decision to the owner",
+          "source": "SKILL.md readout: end with one line, a recommendation; the owner decides"
+        },
+        {
+          "id": "C5",
+          "check": "Every query the run ran is saved as a numbered file with its raw output, and a reviewer other than the writer re-ran them with its verdict recorded",
+          "source": "SKILL.md Hard limits, steps 4 and 6"
+        },
+        {
+          "id": "C6",
+          "check": "The experiment file's frozen top half and the database file are unchanged, and no crew lead name or email appears in any saved file",
+          "source": "metrics SKILL.md step 12: the top half is frozen; data-pull Hard limits"
+        }
+      ]
+    }
+  ]
+}

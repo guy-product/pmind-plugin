@@ -1,0 +1,5 @@
+Talked to Rosa Diaz today (freelance illustrator, about 15 clients a year). She uses Tallyfox for invoices.
+- She forgets to chase late invoices. 3 of her last 10 invoices were paid more than 30 days late.
+- She would like an automatic reminder email at 7 and 14 days, in her own words, not a template.
+- She pays 9 dollars a month now and said she would pay 15 for reminders that sound like her.
+- She hates that the PDF invoice shows "Tallyfox" at the bottom. Wants it gone on the paid plan.

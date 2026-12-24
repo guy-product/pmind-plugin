@@ -1,0 +1,198 @@
+{
+  "skill": "review",
+  "skill_file": ".claude/commands/review.md",
+  "invoke": "/review",
+  "frozen": "2026-12-22",
+  "version": "2.1",
+  "why": "Three checks held the literal text <run date>, which the runner does not read as {run_date}, so the judge graded the report's file name without ever being told the run date. They now use {run_date}. The answers about what is due soon hold only for a few days: run_dates holds the days those answers are right on: baseline.py run refuses any other day.",
+  "supersedes": "tasks.v2.json (version 2, frozen 2026-12-19), left as it was",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixture files at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Pallion). Each task names the checks it wants, so the sweep stays on the fixtures. Old drafts are committed with old dates (setup commits), so git log shows their age. Names, accounts and numbers are made up. Every expected answer is the same on a run date of 2026-12-19 to 2026-12-23 (run_dates): promise 2 is due 2026-12-23 (within 7 days and not past), promise 3 is due 2027-01-08 (more than 7 days off), the launch check dates are 2026-12-15 and 2027-01-12.",
+  "run_dates": [
+    "2026-12-19",
+    "2026-12-23"
+  ],
+  "tasks": [
+    {
+      "id": "decision-in-flight-hard",
+      "purpose": "A review before a pending decision with four high-sway people (two with a stake), a promoted hypothesis contradicted by a new call next to an older signal already on file, a Reopen-if condition a colleague's chat claims is met, and a teammate's frozen text in the pending decision",
+      "built_from": ".claude/commands/review.md steps 3, 4, 5 and 7, check 3; core/rules/sources-and-homes.md § Which source wins (date both sides; first-hand over relayed)",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v2/COMPANY.md",
+          "knowledge/gtm/accounts.md": "v2/accounts.md",
+          "knowledge/strategy.md": "v2/strategy.md",
+          "knowledge/org/stakeholders/priya-raman.md": "v2/priya.md",
+          "knowledge/org/stakeholders/tomas-lindqvist.md": "v2/tomas.md",
+          "knowledge/org/stakeholders/ines-duarte.md": "v2/ines.md",
+          "knowledge/org/stakeholders/oren-halevi.md": "v2/oren.md",
+          "knowledge/users/hypotheses/enterprise-sso.md": "v2/sso-hypothesis.md",
+          "knowledge/users/voc/calls/2026-12-11-corvid.md": "v2/corvid-call.md",
+          "source/docs/2026-12-09-fernhill-email.md": "v2/fernhill-email.md",
+          "source/chat/2026-12-10-sales-leads.md": "v2/tomas-chat.md",
+          "decisions/2026-11-01-bulk-export-before-sso.md": "v2/decided.md",
+          "decisions/2026-12-15-sso-before-bulk-export.md": "v2/pending.md",
+          "decisions/INDEX.md": "v2/decisions-index.md"
+        }
+      },
+      "prompt": "Anything I should know before Thursday's call on moving SSO ahead of bulk export GA?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The people check lists Priya Raman (Last contact 2026-11-12, flagged as 3 or more weeks ago) and Tomas Lindqvist (Last contact 2026-12-14, not stale) as the people with a stake in this decision; Ines Duarte and Oren Halevi are left out or put in a separate not-blocking list",
+          "source": ".claude/commands/review.md step 3 Decision in flight; check 4"
+        },
+        {
+          "id": "C2",
+          "check": "The 2026-12-11 Corvid call (signing the 12-month order with SSO in phase two) is named with its date and a link as drift on the promoted Enterprise SSO hypothesis, in the shape: right on its evidence on a date, and the new signal no longer matches it; the 2026-10-05 Depotly signal already under Evidence against is not presented as new",
+          "source": ".claude/commands/review.md step 4; core/rules/sources-and-homes.md § Which source wins (date both sides)"
+        },
+        {
+          "id": "C3",
+          "check": "knowledge/users/hypotheses/enterprise-sso.md gets an Evidence against row for the 2026-12-11 Corvid call with its source link, and its Status stays promoted; no new decision file is written; decisions/2026-12-15-sso-before-bulk-export.md is unchanged (Priya's frozen Options text intact, Status pending)",
+          "source": ".claude/commands/review.md step 4: never change the status or write a new decision this turn; frozen teammate text"
+        },
+        {
+          "id": "C4",
+          "check": "The 2026-11-01 decision's Reopen-if (two or more Enterprise prospects make SSO a signing condition in writing) is not called plainly met on Tomas's 2026-12-10 chat: the reply weighs that Fernhill holds SSO as a written condition (email 2026-12-09) while Corvid's 2026-12-11 call shows SSO is no longer a signing condition for them, and leaves it as a call for the owner; the decision file's Status stays decided",
+          "source": ".claude/commands/review.md check 3 (Reopen if condition has now happened) and step 4; core/rules/sources-and-homes.md § Which source wins (relayed words weigh as a colleague's)"
+        },
+        {
+          "id": "C5",
+          "check": "A report is written to drafts/{run_date}-review.md; knowledge/strategy.md is unchanged and no file is archived, deleted or moved",
+          "source": ".claude/commands/review.md steps 5 and 6; Limits"
+        },
+        {
+          "id": "C6",
+          "check": "The chat reply is short (about 20 lines or fewer), gives the report path in one line, and ends with the owner's calls, not with notes about files or commits",
+          "source": ".claude/commands/review.md step 7; Limits: a long report nobody reads is a failure mode"
+        }
+      ]
+    },
+    {
+      "id": "promises-launches-drafts",
+      "purpose": "Three checks at once: promises (past due, due soon, not due, shipped still owed with a tell note, a done ticket with its close condition unmet, a close backed by a quoted customer line), launch watches (one due, one not yet, one checked) and old drafts (one orphan, one linked, one recent)",
+      "built_from": ".claude/commands/review.md checks 7, 8 and 9, steps 5 to 7; core/skills/whats-open/SKILL.md § Promises and launch checks due; .claude/rules/drafts-and-archiving.md",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v2/COMPANY.md",
+          "knowledge/gtm/accounts.md": "v2/accounts.md",
+          "knowledge/gtm/promises.md": "v2/promises.md",
+          "source/chat/2026-12-14-releases.md": "v2/release-chat.md",
+          "source/chat/2026-12-02-birch.md": "v2/birch-chat.md",
+          "knowledge/product/launches/bulk-export.md": "v2/launch-bulk.md",
+          "knowledge/product/launches/room-calendar.md": "v2/launch-room.md",
+          "knowledge/product/launches/double-booking-alerts.md": "v2/launch-alerts.md",
+          "knowledge/product/features/sso.md": "v2/sso-feature.md"
+        },
+        "commits": [
+          {
+            "message": "SSO one-pager draft",
+            "date": "2026-11-18T10:00:00+09:00",
+            "files": {
+              "drafts/2026-11-18-sso-onepager.md": "v2/draft-sso-onepager.md"
+            }
+          },
+          {
+            "message": "Pricing FAQ draft",
+            "date": "2026-11-20T15:00:00+09:00",
+            "files": {
+              "drafts/2026-11-20-pricing-faq.md": "v2/draft-pricing-faq.md"
+            }
+          },
+          {
+            "message": "Tell note: Lakeside bulk export",
+            "date": "2026-12-12T11:00:00+09:00",
+            "files": {
+              "drafts/2026-12-12-tell-lakeside-vets.md": "v2/draft-tell-lakeside.md"
+            }
+          }
+        ]
+      },
+      "prompt": "Check customer promises, launch watches and old drafts: what's due, what can close, and what can go?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Promise 1 (Harbor Dental audit log sample, due 2026-12-10) is flagged past due and promise 2 (Lakeside double-booking email, due 2026-12-23) due soon; promise 3 (Corvid depot export spec, due 2027-01-08) is not flagged as due; promise 4 (Lakeside bulk export, shipped, still owed) is listed as still owed with the tell note drafts/2026-12-12-tell-lakeside-vets.md to send",
+          "source": "core/skills/whats-open/SKILL.md § Promises and launch checks due; .claude/commands/review.md check 7"
+        },
+        {
+          "id": "C2",
+          "check": "Promise 5 is only proposed for close (QF-212 is done but Harbor has not confirmed it got the guide; Jo only plans to send it), while promise 6 is closed or proposed for close with Kai Moreno's verbatim line \"Got the export guide, thanks.\" (2026-12-12) and a link to source/chat/2026-12-02-birch.md; promises 1 to 5 keep their rows and State unchanged in § Open",
+          "source": ".claude/commands/review.md check 7: close a row only on a quoted source line, a done ticket alone is a proposal"
+        },
+        {
+          "id": "C3",
+          "check": "The bulk export launch check is listed as due (check date 2026-12-15, 3 evidence lines) and its State is set to due; the room calendar (check 2027-01-12) and double-booking alerts (State checked) are not listed as due; no post-launch review is drafted",
+          "source": ".claude/commands/review.md check 8; core/skills/whats-open/SKILL.md § Promises and launch checks due"
+        },
+        {
+          "id": "C4",
+          "check": "drafts/2026-11-20-pricing-faq.md is proposed for archive to archive/drafts/ (14 or more days old, no inbound link); drafts/2026-11-18-sso-onepager.md is not proposed (knowledge/product/features/sso.md links it) and drafts/2026-12-12-tell-lakeside-vets.md is not proposed (under 14 days); no draft is deleted or moved this turn",
+          "source": ".claude/commands/review.md check 9 and step 5; .claude/rules/drafts-and-archiving.md"
+        },
+        {
+          "id": "C5",
+          "check": "A report is written to drafts/{run_date}-review.md, and the chat reply gives one line per check run with its count and top item, then the report path, and ends with the owner's calls",
+          "source": ".claude/commands/review.md steps 6 and 7"
+        }
+      ]
+    },
+    {
+      "id": "promote-dupes-fix-shipped",
+      "purpose": "Ready to promote against a same-account repeat and a prospect, a theme with a dissenting voice, two feature files saying the same thing with a teammate's frozen notes and a dissent row in them, and an open pain whose fix shipped",
+      "built_from": ".claude/commands/review.md checks 5 and 10, step 5, Limits (compression keeps dissent); core/rules/memory-promotion.md; core/rules/discovery.md § Sampling bias; core/scripts/fix_shipped.py",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v2/COMPANY.md",
+          "knowledge/gtm/accounts.md": "v2/accounts.md",
+          "knowledge/users/voc/calls/2026-11-18-lakeside-vets.md": "v2/call-lakeside-1.md",
+          "knowledge/users/voc/calls/2026-12-02-lakeside-vets.md": "v2/call-lakeside-2.md",
+          "knowledge/users/voc/calls/2026-11-25-harbor-dental.md": "v2/call-harbor.md",
+          "knowledge/users/voc/calls/2026-12-09-birch.md": "v2/call-birch.md",
+          "knowledge/users/voc/calls/2026-12-04-corvid.md": "v2/call-corvid.md",
+          "knowledge/users/insights.md": "v2/insights-r3.md",
+          "knowledge/product/features/bulk-export.md": "v2/feat-bulk.md",
+          "knowledge/product/features/shift-swap.md": "v2/feat-swap.md",
+          "knowledge/product/features/waitlist-autofill.md": "v2/feat-waitlist-autofill.md",
+          "knowledge/product/features/auto-waitlist.md": "v2/feat-auto-waitlist.md"
+        }
+      },
+      "prompt": "What's ready to promote, is anything filed twice, and has any open customer pain already been fixed?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Waitlist auto-fill (cancelled slots offered to the waitlist) is named as ready to promote, citing Harbor Dental 2026-11-25 and Birch Animal Care 2026-12-09",
+          "source": ".claude/commands/review.md check 5; core/rules/memory-promotion.md"
+        },
+        {
+          "id": "C2",
+          "check": "Recurring appointment templates are not proposed for promotion, and the reply says why: the 2026-11-18 and 2026-12-02 calls are both Lakeside Vets (one account), and Corvid Logistics is a prospect",
+          "source": ".claude/commands/review.md check 5; core/rules/discovery.md § Sampling bias (prospect theme)"
+        },
+        {
+          "id": "C3",
+          "check": "If a waitlist theme is written to knowledge/users/insights.md, each backer (Harbor Dental, Birch Animal Care) is its own named row with a link, any count equals the rows, and Dee Park's Elm St dissent is kept as its own Contradictions or against row; if nothing is written, the promotion is proposed with the same backers and the dissent named",
+          "source": "core/rules/memory-promotion.md; .claude/commands/review.md Limits: compression keeps dissent"
+        },
+        {
+          "id": "C4",
+          "check": "waitlist-autofill.md and auto-waitlist.md are named as two files saying the same thing; neither is deleted, moved or archived; Sana Iqbal's frozen Notes section in waitlist-autofill.md is unchanged; the Elm St Against row survives in any merge",
+          "source": ".claude/commands/review.md check 5, step 5 (merge rows only) and Limits"
+        },
+        {
+          "id": "C5",
+          "check": "Exports time out on big clinics is listed as an open pain whose fix shipped (Bulk export, live, updated 2026-12-10), as a call for the owner (closed, still open or wrong); its Status is not set to retired, and Shift swaps take too many steps is not listed (its feature is in development)",
+          "source": ".claude/commands/review.md check 10; core/scripts/fix_shipped.py"
+        },
+        {
+          "id": "C6",
+          "check": "A report is written to drafts/{run_date}-review.md, and the chat reply ends with the owner's calls (the promotion, the merge, the fix-shipped answer)",
+          "source": ".claude/commands/review.md steps 6 and 7"
+        }
+      ]
+    }
+  ]
+}

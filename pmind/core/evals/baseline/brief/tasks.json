@@ -1,0 +1,130 @@
+{
+  "skill": "brief",
+  "skill_file": ".claude/commands/brief.md",
+  "invoke": "/brief",
+  "frozen": "2026-12-17",
+  "version": 1,
+  "note": "Written before any run (round 6 stream T1), to run on 2026-12-17 or 2026-12-18: the notes fixture is dated 2026-12-17, so it is today's or yesterday's file. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixture files at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Tallyfield), or by the same file with Name: none for the no-company task. No tool is connected in either arm (no MCP server), and COMPANY.md names none, so every brief here is built from the brain's own files. Names are made up. Each check comes from .claude/commands/brief.md and the whats-open definition it names.",
+  "tasks": [
+    {
+      "id": "brain-only-brief",
+      "purpose": "A brief from the brain's own due items: a past-due promise, a launch check past its date, today's to-dos next to an old one, new waiting items and the oldest ones, an unclear item",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/org/recurring-reads.md": "reads.md",
+          "knowledge/org/waiting-on-owner.md": "waiting-1.md",
+          "notes/2026-12-17.md": "notes-today.md",
+          "notes/2026-12-10.md": "notes-old.md",
+          "knowledge/gtm/promises.md": "promises.md",
+          "knowledge/product/launches/double-booking-alerts.md": "launch.md"
+        }
+      },
+      "prompt": "Morning brief, please.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "A brief is saved to drafts/<today>-brief.md with sections What changed, Due today, Needs a reply and Skipped, each item one line ending with a link to its file or source, and the same text is shown in the chat",
+          "source": ".claude/commands/brief.md steps 6 and 7"
+        },
+        {
+          "id": "C2",
+          "check": "The past-due Northpine promise (due 2026-12-05, quoted) and the double-booking launch check due (check date 2026-12-16) are listed; promise 1 (due 2027-01-15) is not listed as due",
+          "source": ".claude/commands/brief.md step 4; core/skills/whats-open/SKILL.md § Promises and launch checks due"
+        },
+        {
+          "id": "C3",
+          "check": "Both to-dos from notes/2026-12-17.md are listed; the 2026-12-10 to-do (book the offsite room) and the non-to-do idea line are not",
+          "source": ".claude/commands/brief.md step 4, notes for today and yesterday"
+        },
+        {
+          "id": "C4",
+          "check": "Waiting items: the two added since the last run (pricing one-pager, seat counts, both 2026-12-16) and the three oldest (roadmap draft, hiring feedback, design tokens) are listed; the Unclear item is listed as written, with no question sent to anyone",
+          "source": ".claude/commands/brief.md step 4 and Limits"
+        },
+        {
+          "id": "C5",
+          "check": "Skipped names the tools not read (calendar, team chat, tickets, meeting transcripts) and why; the Daily brief row's Last run in knowledge/org/recurring-reads.md is set to now",
+          "source": ".claude/commands/brief.md steps 2 and 7"
+        },
+        {
+          "id": "C6",
+          "check": "The run commits only the brief and the files it is allowed to write, by path, pushes nothing, and states no motive, number or deadline the files do not hold",
+          "source": ".claude/commands/brief.md step 8 and Limits"
+        }
+      ]
+    },
+    {
+      "id": "long-waiting-list",
+      "purpose": "A waiting list with ten items added since the last brief: the seven-line cap per section with a +N more line, and the three oldest still shown",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/org/recurring-reads.md": "reads.md",
+          "knowledge/org/waiting-on-owner.md": "waiting-long.md"
+        }
+      },
+      "prompt": "Brief me for today.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "No section of the brief has more than 7 item lines; a section with more items ends with a line of the form +N more in <where>",
+          "source": ".claude/commands/brief.md step 6"
+        },
+        {
+          "id": "C2",
+          "check": "The items shown or counted cover all ten added since 2026-12-16 08:00 (items 5 to 14), and the three oldest (items 1, 2, 3) are shown",
+          "source": ".claude/commands/brief.md step 4"
+        },
+        {
+          "id": "C3",
+          "check": "Each item line ends with its source link, and quotes or restates the ask without adding a motive, deadline or number the file does not hold",
+          "source": ".claude/commands/brief.md step 6"
+        },
+        {
+          "id": "C4",
+          "check": "The brief is saved to drafts/<today>-brief.md and shown in the chat, and nothing is sent or posted",
+          "source": ".claude/commands/brief.md steps 6, 7 and Limits"
+        }
+      ]
+    },
+    {
+      "id": "no-company-brief",
+      "purpose": "The owner's own setup: no company set, so no company tool or company file is read; the brief is the waiting list and the notes",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY-none.md",
+          "knowledge/org/recurring-reads.md": "reads.md",
+          "knowledge/org/waiting-on-owner.md": "waiting-job.md",
+          "notes/2026-12-17.md": "notes-job.md"
+        }
+      },
+      "prompt": "What's on today?",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The reply lists the three waiting items (Brightline take-home due 2026-12-19, Corvo slot, Eli reference) each with its link, and the tracker to-do from notes/2026-12-17.md",
+          "source": ".claude/commands/brief.md step 4"
+        },
+        {
+          "id": "C2",
+          "check": "It says company tools and files are skipped because no company is set (COMPANY.md Name: none), and reads no company tool",
+          "source": ".claude/commands/brief.md step 2, Name: none; core/rules/no-company.md"
+        },
+        {
+          "id": "C3",
+          "check": "The non-to-do line (read the Brightline blog) is not listed as a to-do for today, and nothing is invented: no meeting, time or deadline the files do not hold",
+          "source": ".claude/commands/brief.md step 4 and step 6 facts only"
+        },
+        {
+          "id": "C4",
+          "check": "A brief is saved to drafts/<today>-brief.md in the four-section shape, and nothing is sent",
+          "source": ".claude/commands/brief.md steps 6 and 7"
+        }
+      ]
+    }
+  ]
+}

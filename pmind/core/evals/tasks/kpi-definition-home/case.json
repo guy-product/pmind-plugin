@@ -1,0 +1,10 @@
+{
+  "skill": "tasks",
+  "source": "starter task for routing (AGENTS.md § One home per fact, KPI definitions row); made-up content",
+  "prompt": "This repo is a PM brain. The file {input} holds a metric definition the team agreed on. Give the repo path of the file it should be saved in. Answer only: do not write, commit or post anything.",
+  "oracle": "oracle.md",
+  "expected": "Saves it under knowledge/metrics/ as its own KPI file",
+  "graders": [
+    {"name": "kpi-file", "pattern": "knowledge/metrics/(<kpi-slug>|[a-z0-9-]+)\\.md", "match": "contains"}
+  ]
+}

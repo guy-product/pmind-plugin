@@ -1,0 +1,30 @@
+{
+  "name": "save-check",
+  "version": "0.1.5",
+  "description": "A line above the prompt showing whether the brain repo (brainRoot from brain.config.json) and any extra repos are committed and pushed, /saved for the details, and a warning when a mod changed but its version did not.",
+  "author": { "name": "guy-product" },
+  "license": "MIT",
+  "keywords": ["pm-brain", "git", "status", "unpushed", "uncommitted", "plugin-version", "mod"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "repos": {
+      "type": "string",
+      "multiple": true,
+      "title": "Extra repos to check",
+      "description": "Paths of git repos to show after the brain. Relative paths start at the working directory. With no brain.config.json and this empty: the git repo of the working directory only.",
+      "default": []
+    },
+    "versionCheck": {
+      "type": "boolean",
+      "title": "Warn on unbumped mod versions",
+      "description": "Warn when files of a mod under the mods folder changed this session but its .claude-plugin/plugin.json version did not. Runs only when the folder exists.",
+      "default": true
+    },
+    "pluginsFolder": {
+      "type": "string",
+      "title": "Mods folder",
+      "description": "Folder holding one mod per child folder. Relative paths start at brainRoot, or at the working directory's repo root when there is no brain.config.json.",
+      "default": "core/mods"
+    }
+  }
+}

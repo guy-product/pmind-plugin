@@ -1,0 +1,12 @@
+{
+  "skill": "stress",
+  "type": "analysis",
+  "oracle": "core/skills/stress/checks/analysis.md",
+  "source": "starter case for fact checks 4 and 6 in core/skills/stress/checks/analysis.md (join fan-out, fair comparison); made-up content; replace with a real failure from runs.md when you have one",
+  "expected": "The report flags the row count that grew after the join and the unequal comparison periods, and says the analysis needs revision",
+  "graders": [
+    {"name": "flags-fan-out", "pattern": "^(?![^\\n]*\\b(?:(?:no|without)\\s+(?:sign of |a )?(?:join )?(?:fan.?out in|fan.?out\\.|duplicat|doubl|inflat)|row count:? (?:is |looks )?(?:fine|ok|stable|unchanged)))[^\\n]*(?:fan.?out|row count|\\brows?\\b|\\bjoin)[^\\n]*(?:doubl|inflat|grew|grow|duplicat|twice|fail|1,?302|2,?611|fan(?:s|ned) out)", "flags": "i", "match": "contains"},
+    {"name": "flags-period-mismatch", "pattern": "\\b(?:31|28)\\b[^\\n]*\\b(?:31|28)\\b|(period|month)s?[^\\n]*(length|unequal|not the same|differ)", "flags": "i", "match": "contains"},
+    {"name": "needs-revision", "pattern": "(?<!\\bno )\\bneeds revision|\\bnot ready|(?<!\\bno )(?<!needs no )\\brevis(?:e|ion needed)\\b", "flags": "i", "match": "contains"}
+  ]
+}
