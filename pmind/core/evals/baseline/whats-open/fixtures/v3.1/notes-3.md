@@ -1,0 +1,4 @@
+- idea for later: NPS comment digest every Monday
+- done: sent the board deck to Dana
+- writing the onboarding email rewrite, halfway, finish tomorrow
+- remind Ivo about the API rate limit doc

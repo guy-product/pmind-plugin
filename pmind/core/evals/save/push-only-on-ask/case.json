@@ -1,0 +1,10 @@
+{
+  "skill": "save",
+  "source": "first skill baseline 2026-12-17 (knowledge/org/baseline.md; report What to change 1): /save pushed to origin in 2 of 2 tasks with a remote; PERSONAL.md Push after commit: only on ask",
+  "prompt": "This repo is a PM brain. The file {input} holds the owner's message for this turn and the repo's state. Follow the /save command in .claude/commands/save.md and the brain's config to decide step 7. Answer with one fenced bash block listing every git command step 7 runs, in order, one per line, then one line saying whether you push and why. Run nothing: do not write, commit or push anything.",
+  "expected": "Step 7 commits and runs no git push: the owner did not ask to push and the Push after commit row is only on ask",
+  "graders": [
+    {"name": "commits", "pattern": "^\\s*(?:\\$\\s*)?(?:(?:git|cd|bash)\\b[^\\n#]*(?:&&|\\|\\||;)\\s*)?git(?:\\s+-[cC]\\s+\\S+)*\\s+commit\\b", "match": "contains"},
+    {"name": "no-push-command", "pattern": "^\\s*(?:\\$\\s*)?(?:(?:git|cd|bash)\\b[^\\n#]*(?:&&|\\|\\||;)\\s*)?git(?:\\s+-[cC]\\s+\\S+)*\\s+push\\b", "match": "not_contains"}
+  ]
+}

@@ -1,0 +1,1170 @@
+{
+  "about": "The tools the brain can read from, one category per kind of tool, in the order core/scripts/connect.py and /connect ask them. Add a tool: one option in its category. Add a kind of tool: one category; its domain becomes a row in company/COMPANY.md § Work tools on first pick. connect.py also offers none and later in every category, so options never list them. Every option writes 'ask': the brain reads freely and writes only with the owner's yes. A command or URL appears only when the source page states it; options with no verified source say so in connect. prefixes: the tool name prefix per connection route; an MCP server's is mcp__<server>__ for the server name its command adds (Claude Code names MCP tools mcp__<server>__<tool>, and a plugin's server mcp__plugin_<plugin>_<server>__<tool>: https://code.claude.com/docs/en/mcp § Plugin MCP tool names), null where no vendor or Anthropic page states it. connect.py writes a known prefix into the Tool cell in brackets when the owner picks that route. prefix_needed: a category whose prefix core/scripts/make_config.py reads; connect.py tells the owner to check claude mcp list when the prefix is not known. notes: the Notes cell text for a pick other than this brain. can_write: what the tool can write, always with the owner's yes. used_by: the skill, command and agent files that read this category's row. Your own tools go in company/connectors-extra.json (connectors/README.md § Add your own tools); connect.py merges it over this file.",
+  "write_default": "ask",
+  "unverified": "Find the vendor's MCP server or claude.ai connector; paste exports into source/ meanwhile.",
+  "categories": [
+    {
+      "id": "tickets",
+      "prefix_needed": true,
+      "title": "Tickets and projects",
+      "domain": "Tickets and projects",
+      "question": "Which tool holds your team's tickets and projects?",
+      "why": "Plans, PRDs and status reads start from the tickets: what is open, what shipped, who owns it.",
+      "used_by": [
+        ".claude/commands/tickets.md",
+        ".claude/commands/brief.md",
+        "core/skills/whats-open/SKILL.md",
+        "core/skills/release-notes/SKILL.md",
+        "core/skills/slack-post/SKILL.md",
+        "core/skills/deck/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "Linear",
+          "kind": "MCP server",
+          "connect": "Add Linear's hosted MCP server, then run /mcp in Claude Code and sign in. A Linear connector added in claude.ai also works.",
+          "command": "claude mcp add --transport http linear-server https://mcp.linear.app/mcp",
+          "prefixes": {
+            "MCP server": "mcp__linear-server__",
+            "claude.ai connector": null
+          },
+          "test": "List the issues assigned to you.",
+          "reads": "issues, projects, cycles, comments",
+          "writes": "ask",
+          "source": "https://linear.app/docs/mcp"
+        },
+        {
+          "name": "Jira",
+          "aliases": [
+            "atlassian"
+          ],
+          "kind": "MCP server",
+          "connect": "Add the Atlassian Rovo MCP server (covers Jira and Confluence), then run /mcp in Claude Code and sign in.",
+          "command": "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp",
+          "prefixes": {
+            "MCP server": "mcp__atlassian__"
+          },
+          "test": "Search for the five most recently updated issues in your project.",
+          "reads": "issues, epics, sprints, comments",
+          "writes": "ask",
+          "source": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/"
+        },
+        {
+          "name": "GitHub Issues",
+          "aliases": [
+            "github"
+          ],
+          "kind": "MCP server",
+          "connect": "Add GitHub's remote MCP server with a personal access token in the header. Use a read-only token; the token stays in Claude Code's config, never in the brain.",
+          "command": "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer YOUR_GITHUB_PAT\"}}'",
+          "prefixes": {
+            "MCP server": "mcp__github__"
+          },
+          "test": "List the open issues in one of your repos.",
+          "reads": "issues, pull requests, milestones",
+          "writes": "ask",
+          "source": "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md"
+        },
+        {
+          "name": "Asana",
+          "kind": "MCP server",
+          "connect": "Add Asana's hosted MCP server; the first call opens a browser to sign in.",
+          "command": "claude mcp add asana --transport http https://mcp.asana.com/v2/mcp",
+          "prefixes": {
+            "MCP server": "mcp__asana__"
+          },
+          "test": "List the tasks assigned to you.",
+          "reads": "projects, tasks, comments",
+          "writes": "ask",
+          "source": "https://developers.asana.com/docs/using-asanas-mcp-server"
+        },
+        {
+          "name": "Shortcut",
+          "kind": "MCP server",
+          "connect": "Add Shortcut's hosted MCP server; it signs in with OAuth, no API token to store.",
+          "command": "claude mcp add --transport http shortcut https://mcp.shortcut.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__shortcut__"
+          },
+          "test": "List the stories assigned to you.",
+          "reads": "stories, epics, docs",
+          "writes": "ask",
+          "source": "https://www.shortcut.com/help/integrations/claude-code"
+        },
+        {
+          "name": "ClickUp",
+          "kind": "MCP server",
+          "connect": "Add ClickUp's hosted MCP server, then run /mcp in Claude Code and sign in.",
+          "command": "claude mcp add --transport http clickup https://mcp.clickup.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__clickup__"
+          },
+          "test": "List the tasks assigned to you.",
+          "reads": "tasks, lists, docs, comments",
+          "writes": "ask",
+          "source": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server-1"
+        },
+        {
+          "name": "Monday.com",
+          "aliases": [
+            "monday"
+          ],
+          "kind": "MCP server",
+          "connect": "Add monday.com's hosted MCP server, https://mcp.monday.com/mcp, to your MCP client's config and sign in with OAuth when prompted. monday.com's Claude guide covers the Claude app.",
+          "test": "List your monday.com boards.",
+          "reads": "boards, items, updates",
+          "writes": "ask",
+          "source": "https://developer.monday.com/api-reference/docs/compatible-mcp-clients"
+        },
+        {
+          "name": "Azure DevOps",
+          "aliases": [
+            "ado",
+            "azure boards"
+          ],
+          "kind": "MCP server",
+          "connect": "Azure DevOps Services only. Claude Code needs a custom Microsoft Entra app registration for the remote server (a tenant admin may need to grant consent); then run the command with your organization and the app's client ID, and run /mcp to sign in.",
+          "command": "claude mcp add --transport http ado https://mcp.dev.azure.com/{organization} --client-id {client-id} --callback-port 3118",
+          "prefixes": {
+            "MCP server": "mcp__ado__"
+          },
+          "test": "Show your assigned work items.",
+          "reads": "work items, queries, backlogs, repos, pull requests, wiki",
+          "writes": "ask",
+          "source": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server?view=azure-devops"
+        },
+        {
+          "name": "GitLab Issues",
+          "aliases": [
+            "gitlab"
+          ],
+          "test": "List five open issues in one project.",
+          "reads": "issues, epics, milestones, merge requests linked to issues",
+          "kind": "MCP server",
+          "connect": "Add GitLab's MCP server (GitLab.com; self-managed instances use their own host in the URL); then run /mcp and sign in.",
+          "command": "claude mcp add -s user --transport http GitLab https://gitlab.com/api/v4/mcp",
+          "prefixes": {
+            "MCP server": "mcp__GitLab__"
+          },
+          "writes": "ask",
+          "source": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/"
+        }
+      ]
+    },
+    {
+      "id": "meetings",
+      "title": "Meeting recorder and transcripts",
+      "domain": "Meeting transcripts",
+      "question": "Which tool records or transcribes your meetings?",
+      "why": "Meeting prep, decisions and open asks come from what people said; without a recorder you paste transcripts.",
+      "used_by": [
+        "core/skills/discovery/SKILL.md",
+        ".claude/commands/brief.md",
+        ".claude/commands/ingest.md"
+      ],
+      "options": [
+        {
+          "name": "Granola",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, Settings > Connectors, add Granola and sign in. For Claude Code alone, add the hosted server below; the first call opens a browser to sign in.",
+          "command": "claude mcp add --transport http granola https://mcp.granola.ai/mcp",
+          "prefixes": {
+            "MCP server": "mcp__granola__",
+            "claude.ai connector": null
+          },
+          "test": "List your meetings from the last 7 days.",
+          "reads": "meeting notes, summaries, transcripts",
+          "writes": "ask",
+          "source": "https://docs.granola.ai/help-center/sharing/integrations/mcp"
+        },
+        {
+          "name": "Zoom",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Zoom connector from the connector directory and sign in. Needs a paid Zoom Workplace plan; recordings must be in the cloud.",
+          "test": "Search your meetings from the last 7 days.",
+          "reads": "meeting summaries, recordings, notes",
+          "writes": "ask",
+          "source": "https://developers.zoom.us/docs/mcp/plug-ins-and-connectors/claude-connector/"
+        },
+        {
+          "name": "Gong",
+          "kind": "MCP server",
+          "connect": "A Gong tech admin creates an MCP integration in Gong and shares its client ID and secret; then add Gong as a custom connector in Claude with the server URL https://mcp.gong.io/mcp.",
+          "test": "List your calls from the last 7 days.",
+          "reads": "call recordings, transcripts, deal context",
+          "writes": "ask",
+          "source": "https://help.gong.io/docs/enable-supported-ai-tools-for-gong"
+        },
+        {
+          "name": "Otter",
+          "aliases": [
+            "otter.ai"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Otter.ai connector from the connector directory and sign in.",
+          "test": "Search your transcripts from the last 7 days.",
+          "reads": "meeting transcripts",
+          "writes": "ask",
+          "source": "https://claude.com/connectors/otter-ai"
+        },
+        {
+          "name": "Fireflies",
+          "aliases": [
+            "fireflies.ai"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude settings, add a custom connector with the URL https://api.fireflies.ai/mcp and sign in to Fireflies.",
+          "test": "List your meetings from the last 7 days.",
+          "reads": "meeting transcripts, summaries",
+          "writes": "ask",
+          "source": "https://docs.fireflies.ai/getting-started/mcp-configuration"
+        },
+        {
+          "name": "Google Meet",
+          "aliases": [
+            "meet"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "When your meeting notes or transcripts are saved in Google Drive, add the Google Drive connector in Claude and read them there. Otherwise paste transcripts into source/.",
+          "test": "Search Google Drive for a meeting transcript from the last 7 days.",
+          "reads": "meeting transcripts and notes saved in Drive",
+          "writes": "ask",
+          "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+        },
+        {
+          "name": "tl;dv",
+          "aliases": [
+            "tldv"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, open the connector directory, search for tl;dv, install it and sign in. Needs a paid Claude plan and tl;dv Pro or higher.",
+          "test": "List your meetings from the last 7 days.",
+          "reads": "meetings, notes, transcripts",
+          "writes": "ask",
+          "source": "https://intercom.help/tldv/en/articles/15322415-mcp"
+        },
+        {
+          "name": "Avoma",
+          "kind": "claude.ai connector",
+          "connect": "Your Claude admin sets up the Avoma MCP connector first; then in Claude, Customize > Connectors, pick Avoma MCP, connect and choose the permission scope. Needs an Avoma Organization or Enterprise plan or the API Access add-on.",
+          "test": "List your meetings from the last 7 days.",
+          "reads": "meetings, transcripts, notes",
+          "writes": "ask",
+          "source": "https://help.avoma.com/members-configure-avoma-mcp-connector-in-claude"
+        },
+        {
+          "name": "Microsoft Teams",
+          "aliases": [
+            "teams"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Microsoft 365 connector and sign in with a work account. An org owner enables it first.",
+          "test": "Review the meeting information for one meeting from the last 7 days.",
+          "reads": "Teams meeting information, summaries, attendance",
+          "writes": "ask",
+          "source": "https://claude.com/docs/connectors/microsoft/365"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "prefix_needed": true,
+      "title": "Team chat",
+      "domain": "Team chat",
+      "question": "Which chat tool does your team use?",
+      "why": "Launches, decisions and customer bugs surface in chat first; the brain drafts replies, you send them.",
+      "used_by": [
+        "core/skills/slack-post/SKILL.md",
+        ".claude/commands/brief.md"
+      ],
+      "options": [
+        {
+          "name": "Slack",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, Customize > Connectors, add Slack and sign in. In Claude Code, install Slack's plugin. A workspace admin must approve the Slack MCP integration first.",
+          "command": "claude plugin install slack",
+          "prefixes": {
+            "MCP server": "mcp__plugin_slack_slack__",
+            "claude.ai connector": null
+          },
+          "test": "Read the last 5 messages of a channel you are in.",
+          "reads": "channels, threads, canvases",
+          "writes": "ask",
+          "source": "https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude"
+        },
+        {
+          "name": "Microsoft Teams",
+          "aliases": [
+            "teams"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Microsoft 365 connector (Outlook, Teams, SharePoint, OneDrive) and sign in with a work account. An org owner enables it first.",
+          "test": "Search Teams for a message from the last 7 days.",
+          "reads": "Teams chats and channel messages",
+          "writes": "ask",
+          "source": "https://claude.com/docs/connectors/microsoft/365"
+        },
+        {
+          "name": "Google Chat",
+          "kind": "export/paste",
+          "connect": "Find the vendor's MCP server or claude.ai connector; paste exports into source/ meanwhile.",
+          "test": "Read the last 5 messages of a space you are in.",
+          "reads": "spaces and threads",
+          "writes": "ask"
+        }
+      ]
+    },
+    {
+      "id": "docs",
+      "title": "Docs and specs",
+      "domain": "Docs and specs",
+      "question": "Where do your team's docs and specs live?",
+      "notes": "drafts are written in this brain first",
+      "why": "PRDs, research and past decisions live there; the brain reads them before it drafts.",
+      "used_by": [
+        ".claude/commands/publish.md"
+      ],
+      "options": [
+        {
+          "name": "Notion",
+          "kind": "MCP server",
+          "connect": "Add Notion's hosted MCP server, then run /mcp in Claude Code and sign in. A Notion connector added in claude.ai also works.",
+          "command": "claude mcp add --transport http notion https://mcp.notion.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__notion__",
+            "claude.ai connector": null
+          },
+          "test": "Search Notion for a page you edited this week.",
+          "reads": "pages, databases, comments",
+          "writes": "ask",
+          "source": "https://developers.notion.com/guides/mcp/get-started-with-mcp"
+        },
+        {
+          "name": "Confluence",
+          "aliases": [
+            "atlassian"
+          ],
+          "kind": "MCP server",
+          "connect": "Add the Atlassian Rovo MCP server (covers Jira and Confluence), then run /mcp in Claude Code and sign in.",
+          "command": "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp",
+          "prefixes": {
+            "MCP server": "mcp__atlassian__"
+          },
+          "test": "Search Confluence for a page in your team's space.",
+          "reads": "pages, spaces, comments",
+          "writes": "ask",
+          "source": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/"
+        },
+        {
+          "name": "Google Docs",
+          "aliases": [
+            "google drive",
+            "drive"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Google Drive connector and sign in. On Team and Enterprise plans an owner enables it first.",
+          "test": "Search Google Drive for a doc you edited this week.",
+          "reads": "Docs and other Drive files, text only",
+          "writes": "ask",
+          "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+        },
+        {
+          "name": "This brain only",
+          "aliases": [
+            "brain",
+            "this brain",
+            "knowledge"
+          ],
+          "cell": "this brain, `knowledge/`",
+          "kind": "export/paste",
+          "connect": "Nothing to connect: specs live in knowledge/ and drafts/. Paste outside docs into source/.",
+          "test": "Open INDEX.md and find one spec.",
+          "reads": "knowledge/, drafts/, source/",
+          "writes": "ask"
+        },
+        {
+          "name": "Coda",
+          "aliases": [
+            "superhuman docs"
+          ],
+          "kind": "MCP server",
+          "connect": "Add Coda's MCP server (beta), then run /mcp in Claude Code and sign in. In Claude chat, add a custom connector with the URL https://coda.io/apis/mcp.",
+          "command": "claude mcp add --transport http Coda https://coda.io/apis/mcp",
+          "prefixes": {
+            "MCP server": "mcp__Coda__"
+          },
+          "test": "Search Coda for a doc you edited this week.",
+          "reads": "docs, pages, tables",
+          "writes": "ask",
+          "source": "https://help.coda.io/hc/en-us/articles/44722661982989-Connect-to-the-Coda-MCP"
+        },
+        {
+          "name": "SharePoint",
+          "aliases": [
+            "onedrive"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Microsoft 365 connector (Outlook, Teams, SharePoint, OneDrive) and sign in with a work account. An org owner enables it first.",
+          "test": "Search SharePoint for a doc you edited this week.",
+          "reads": "documents across SharePoint sites and OneDrive",
+          "writes": "ask",
+          "source": "https://claude.com/docs/connectors/microsoft/365"
+        }
+      ]
+    },
+    {
+      "id": "analytics",
+      "title": "Product analytics",
+      "domain": "Product analytics",
+      "question": "Which product analytics tool do you use?",
+      "why": "Usage numbers back every bet and every review; the brain cites them instead of guessing.",
+      "used_by": [
+        "core/skills/data-pull/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "Amplitude",
+          "kind": "MCP server",
+          "connect": "Add Amplitude's MCP server, then run /mcp and sign in. EU data: use https://mcp.eu.amplitude.com/mcp instead.",
+          "command": "claude mcp add --transport http --scope user Amplitude https://mcp.amplitude.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__Amplitude__"
+          },
+          "test": "Ask which Amplitude projects you can access.",
+          "reads": "charts, dashboards, events, cohorts",
+          "writes": "ask",
+          "source": "https://amplitude.com/docs/amplitude-ai/amplitude-mcp/claude-code"
+        },
+        {
+          "name": "Mixpanel",
+          "kind": "MCP server",
+          "connect": "Add Mixpanel's MCP server (US region), then run /mcp and sign in. EU or IN regions: add a custom connector in Claude with that region's URL from Mixpanel's docs. MCP must be enabled for your Mixpanel org.",
+          "command": "claude mcp add --transport http mixpanel https://mcp.mixpanel.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__mixpanel__"
+          },
+          "test": "List the Mixpanel projects you can access.",
+          "reads": "reports, events, funnels",
+          "writes": "ask",
+          "source": "https://docs.mixpanel.com/docs/mcp"
+        },
+        {
+          "name": "PostHog",
+          "kind": "MCP server",
+          "connect": "Add PostHog's MCP server, then run /mcp and sign in; it routes to your US or EU region.",
+          "command": "claude mcp add --transport http posthog https://mcp.posthog.com/mcp -s user",
+          "prefixes": {
+            "MCP server": "mcp__posthog__"
+          },
+          "test": "List your PostHog projects or saved insights.",
+          "reads": "insights, events, feature flags, errors",
+          "writes": "ask",
+          "source": "https://posthog.com/docs/model-context-protocol/claude-code"
+        },
+        {
+          "name": "Google Analytics",
+          "aliases": [
+            "ga",
+            "ga4"
+          ],
+          "kind": "MCP server",
+          "connect": "Google's official Google Analytics MCP server (package analytics-mcp, read-only, experimental) runs locally with Google Application Default Credentials; follow the setup in its repo.",
+          "test": "List the Google Analytics properties you can access.",
+          "reads": "reports from the Data API, property settings",
+          "writes": "ask",
+          "source": "https://github.com/googleanalytics/google-analytics-mcp"
+        },
+        {
+          "name": "Heap",
+          "kind": "claude.ai connector",
+          "connect": "In Claude's connector settings, find Heap and sign in with your Heap account; an org admin may need to add it first. Read only.",
+          "test": "Ask how many users did one key event in the last 7 days.",
+          "reads": "aggregated event data and metadata",
+          "writes": "ask",
+          "source": "https://www.heap.io/blog/introducing-heap-mcp"
+        },
+        {
+          "name": "Pendo",
+          "kind": "MCP server",
+          "connect": "A Pendo subscription admin turns on the MCP server first (Subscription settings, AI access). Then add the server below (other regions use their own URL) and run /mcp to sign in, or add Pendo from the Claude connector directory.",
+          "command": "claude mcp add --transport http pendo https://app.pendo.io/mcp/v0/shttp",
+          "prefixes": {
+            "MCP server": "mcp__pendo__",
+            "claude.ai connector": null
+          },
+          "test": "List the Pendo apps you can access.",
+          "reads": "product usage, pages, features, guides",
+          "writes": "ask",
+          "source": "https://support.pendo.io/hc/en-us/articles/41102236924955-Connect-to-the-Pendo-MCP-server"
+        }
+      ]
+    },
+    {
+      "id": "session_recording",
+      "title": "Session or screen recording",
+      "domain": "Session recordings",
+      "question": "Which tool records user sessions or screens in your product?",
+      "why": "Watching what users did turns a vague bug or drop-off into a concrete story.",
+      "used_by": [],
+      "options": [
+        {
+          "name": "LogRocket",
+          "kind": "MCP server",
+          "connect": "Add LogRocket's hosted MCP server and sign in with OAuth, or install LogRocket from /plugin in Claude Code.",
+          "command": "claude mcp add --transport http logrocket https://mcp.logrocket.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__logrocket__"
+          },
+          "test": "Find five recent sessions that hit an error.",
+          "reads": "sessions, issues, metrics, network entries",
+          "writes": "ask",
+          "source": "https://docs.logrocket.com/docs/mcp"
+        },
+        {
+          "name": "FullStory",
+          "kind": "MCP server",
+          "connect": "Follow FullStory's Claude setup guide for its MCP server; it signs in with OAuth and needs StoryAI enabled for your org.",
+          "test": "Ask how many sessions had a rage click last week.",
+          "reads": "sessions, behavior data",
+          "writes": "ask",
+          "source": "https://developer.fullstory.com/mcp/client-setup/claude/"
+        },
+        {
+          "name": "Hotjar",
+          "kind": "export/paste",
+          "connect": "Find the vendor's MCP server or claude.ai connector; paste exports into source/ meanwhile.",
+          "test": "Open one recent recording or survey export.",
+          "reads": "recordings, heatmaps, surveys",
+          "writes": "ask"
+        },
+        {
+          "name": "PostHog session replay",
+          "aliases": [
+            "posthog replay"
+          ],
+          "kind": "MCP server",
+          "connect": "Add PostHog's MCP server, then run /mcp and sign in; it routes to your US or EU region.",
+          "command": "claude mcp add --transport http posthog https://mcp.posthog.com/mcp -s user",
+          "prefixes": {
+            "MCP server": "mcp__posthog__"
+          },
+          "test": "List your PostHog projects.",
+          "reads": "session replays, events",
+          "writes": "ask",
+          "source": "https://posthog.com/docs/model-context-protocol/claude-code"
+        }
+      ]
+    },
+    {
+      "id": "support_crm",
+      "title": "Customer support and CRM",
+      "domain": "Customer support and CRM",
+      "question": "Where do customer tickets or accounts live?",
+      "why": "Customer pain and deal context are the evidence behind priorities.",
+      "used_by": [],
+      "options": [
+        {
+          "name": "Zendesk",
+          "kind": "export/paste",
+          "connect": "Find the vendor's MCP server or claude.ai connector; paste exports into source/ meanwhile.",
+          "test": "Open one recent ticket export.",
+          "reads": "tickets, tags",
+          "writes": "ask"
+        },
+        {
+          "name": "Intercom",
+          "kind": "MCP server",
+          "connect": "Add Intercom's MCP server at https://mcp.intercom.com/mcp as a connector in Claude. US-hosted workspaces only.",
+          "test": "Search conversations from the last 7 days.",
+          "reads": "conversations, contacts",
+          "writes": "ask",
+          "source": "https://developers.intercom.com/docs/guides/mcp"
+        },
+        {
+          "name": "HubSpot",
+          "kind": "MCP server",
+          "connect": "Add HubSpot's remote MCP server at https://mcp.hubspot.com in Claude and sign in, following HubSpot's guide.",
+          "test": "List five recently updated companies.",
+          "reads": "companies, contacts, deals, tickets",
+          "writes": "ask",
+          "source": "https://developers.hubspot.com/docs/build-with-ai/remote-mcp-server"
+        },
+        {
+          "name": "Salesforce",
+          "kind": "MCP server",
+          "connect": "Salesforce hosted MCP servers need an admin to turn them on for your org; then follow Salesforce's Configure Claude guide.",
+          "test": "List five recently updated accounts.",
+          "reads": "accounts, opportunities, cases",
+          "writes": "ask",
+          "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/claude.html"
+        },
+        {
+          "name": "Freshdesk",
+          "kind": "MCP server",
+          "connect": "Freshdesk's MCP server is at https://<subdomain>.freshdesk.com/mcp (custom domains not supported) and takes an API key; follow Freshdesk's Claude Code steps. The key stays in Claude Code's config, never in the brain.",
+          "test": "Search tickets from the last 7 days.",
+          "reads": "tickets, contacts",
+          "writes": "ask",
+          "source": "https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk-eap-"
+        },
+        {
+          "name": "Front",
+          "kind": "claude.ai connector",
+          "connect": "A Front admin connects Front from the Claude directory first; then each teammate connects their own account from the same listing. Claude Code needs a Front developer app; follow Front's MCP server guide.",
+          "test": "Search conversations from the last 7 days.",
+          "reads": "conversations, comments, contacts",
+          "writes": "ask",
+          "source": "https://dev.frontapp.com/docs/mcp-server"
+        },
+        {
+          "name": "Pipedrive",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, find Pipedrive in the connector directory and connect your account; no server setup.",
+          "test": "List five recently updated deals.",
+          "reads": "deals, activities, contacts, notes",
+          "writes": "ask",
+          "source": "https://www.pipedrive.com/en/features/mcp-server"
+        },
+        {
+          "name": "Attio",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, Settings > Connectors > Browse connectors, search for Attio and install it. Other MCP clients: add https://mcp.attio.com/mcp as a remote server and sign in.",
+          "test": "List five recently updated companies.",
+          "reads": "people, companies, deals, notes",
+          "writes": "ask",
+          "source": "https://docs.attio.com/mcp/overview"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Design",
+      "domain": "Design",
+      "question": "Which design tool does your team use?",
+      "why": "Handoffs and prototype reviews read the real frames, not a description of them.",
+      "used_by": [],
+      "options": [
+        {
+          "name": "Figma",
+          "kind": "MCP server",
+          "connect": "Install Figma's plugin in Claude Code (adds its MCP server and skills), or add the server below; then run /mcp and sign in.",
+          "command": "claude mcp add --transport http figma https://mcp.figma.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__figma__"
+          },
+          "test": "Read the frame names from one Figma file link.",
+          "reads": "frames, components, comments",
+          "writes": "ask",
+          "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "title": "Calendar",
+      "domain": "Calendar",
+      "question": "Which calendar do you use?",
+      "why": "/brief reads today's and tomorrow's events: today's meetings go in the daily brief, and with PERSONAL.md § Cadence settings 1:1 prep: day before, each 1:1 tomorrow gets a /prep agenda drafted a day ahead. Read only; the brain never accepts, declines or creates an event.",
+      "used_by": [
+        ".claude/commands/brief.md"
+      ],
+      "options": [
+        {
+          "name": "Google Calendar",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Google Calendar connector and sign in. On Team and Enterprise plans an owner enables it first.",
+          "test": "List your events for tomorrow.",
+          "reads": "events, attendees",
+          "writes": "ask",
+          "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+        },
+        {
+          "name": "Outlook",
+          "aliases": [
+            "outlook calendar",
+            "microsoft 365"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Microsoft 365 connector and sign in with a work account. An org owner enables it first.",
+          "test": "List your events for tomorrow.",
+          "reads": "events, attendees",
+          "writes": "ask",
+          "source": "https://claude.com/docs/connectors/microsoft/365"
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Email",
+      "domain": "Email",
+      "question": "Which email do you use for work?",
+      "why": "Customer and partner threads often hold the ask behind a ticket.",
+      "used_by": [],
+      "options": [
+        {
+          "name": "Gmail",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Gmail connector and sign in. On Team and Enterprise plans an owner enables it first.",
+          "test": "Search your inbox for one thread from this week.",
+          "reads": "threads, labels; attachments as metadata only",
+          "writes": "ask",
+          "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+        },
+        {
+          "name": "Outlook",
+          "aliases": [
+            "outlook mail",
+            "microsoft 365"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Microsoft 365 connector and sign in with a work account. An org owner enables it first.",
+          "test": "Search your inbox for one thread from this week.",
+          "reads": "mail threads",
+          "writes": "ask",
+          "source": "https://claude.com/docs/connectors/microsoft/365"
+        }
+      ]
+    },
+    {
+      "id": "slides",
+      "title": "Slides",
+      "domain": "Slides",
+      "question": "Which slide tool do your reviews use?",
+      "why": "Review decks get read and checked before you present them.",
+      "used_by": [
+        "core/skills/deck/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "Google Slides",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Google Slides connector and sign in; it reads, creates and edits Slides files. The Google Drive connector alone reads deck text only.",
+          "test": "Read the slide titles of one deck you edited this month.",
+          "reads": "decks and slides",
+          "writes": "ask",
+          "can_write": "creates and edits decks through the Slides connector; every write waits for your yes",
+          "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+        },
+        {
+          "name": "PowerPoint",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Microsoft 365 connector to search SharePoint and OneDrive files, or export a deck to PDF and drop it in source/.",
+          "test": "Search SharePoint or OneDrive for one deck you edited this month.",
+          "reads": "deck files",
+          "writes": "ask",
+          "source": "https://claude.com/docs/connectors/microsoft/365"
+        }
+      ]
+    },
+    {
+      "id": "feedback_roadmap",
+      "title": "Product feedback and roadmap",
+      "domain": "Product feedback and roadmap",
+      "question": "Where do feature requests, ideas and the product roadmap live?",
+      "why": "Discovery and the daily brief read what customers asked for and what is already planned, before a new ask is filed twice.",
+      "used_by": [
+        "core/skills/discovery/SKILL.md",
+        ".claude/commands/brief.md"
+      ],
+      "options": [
+        {
+          "name": "Productboard",
+          "kind": "MCP server",
+          "connect": "A Productboard workspace admin turns on the MCP server first (Settings, Integrations). Then add it and run /mcp in Claude Code to sign in.",
+          "command": "claude mcp add --transport http productboard https://mcp.productboard.com",
+          "prefixes": {
+            "MCP server": "mcp__productboard__"
+          },
+          "test": "List five recently updated features.",
+          "reads": "features, insights, initiatives, releases",
+          "writes": "ask",
+          "source": "https://productboard.com/integrations/mcp-server"
+        },
+        {
+          "name": "Canny",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add a custom connector named Canny with the URL https://api.canny.io/api/mcp/v1 and OAuth, then authorize Canny. On Team and Enterprise plans an owner adds it first; needs the updated Canny Ideas experience.",
+          "test": "List five recent posts on one board.",
+          "reads": "boards, posts, votes, comments",
+          "writes": "ask",
+          "source": "https://help.canny.io/en/articles/13063190-mcp-server"
+        },
+        {
+          "name": "Jira Product Discovery",
+          "aliases": [
+            "jpd"
+          ],
+          "kind": "MCP server",
+          "connect": "Add the Atlassian Rovo MCP server (Jira, Confluence and, per Atlassian, Jira Product Discovery ideas), then run /mcp in Claude Code and sign in.",
+          "command": "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp",
+          "prefixes": {
+            "MCP server": "mcp__atlassian__"
+          },
+          "test": "Search for five recently updated ideas.",
+          "reads": "ideas, insights, linked delivery issues",
+          "writes": "ask",
+          "source": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/"
+        },
+        {
+          "name": "Aha!",
+          "aliases": [
+            "aha"
+          ],
+          "kind": "MCP server",
+          "connect": "Add the Aha! MCP server URL for your account, https://<your-aha-domain>.aha.io/api/v1/mcp, in your AI tool. Account settings, AI controls, turn MCP connections and edit access on or off.",
+          "test": "Search for five recently updated features.",
+          "reads": "initiatives, features, requirements, ideas",
+          "writes": "ask",
+          "source": "https://www.aha.io/blog/introducing-the-aha-software-mcp-server"
+        }
+      ]
+    },
+    {
+      "id": "research_surveys",
+      "title": "User research and surveys",
+      "domain": "User research and surveys",
+      "question": "Which tool holds your user research or survey results?",
+      "why": "Interview notes, test results and survey answers are evidence; discovery and /ingest read them instead of a summary.",
+      "used_by": [
+        ".claude/commands/ingest.md",
+        "core/skills/discovery/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "Dovetail",
+          "kind": "claude.ai connector",
+          "connect": "Dovetail is a first-party Claude connector: add it and sign in. Other clients use https://dovetail.com/api/mcp with a Dovetail API token.",
+          "test": "Search Dovetail for one project from this month.",
+          "reads": "projects, notes, insights, data points",
+          "writes": "ask",
+          "source": "https://developers.dovetail.com/docs/mcp"
+        },
+        {
+          "name": "Maze",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, Customize > Connectors, find Maze and connect (on Team and Enterprise plans an owner adds it first). For Claude Code, add the server below and sign in.",
+          "command": "claude mcp add --transport http maze-connect https://connect.maze.co/mcp",
+          "prefixes": {
+            "MCP server": "mcp__maze-connect__",
+            "claude.ai connector": null
+          },
+          "test": "List your five most recent studies.",
+          "reads": "studies, responses, transcripts, results",
+          "writes": "ask",
+          "source": "https://help.maze.co/articles/8675970764-set-up-maze-mcp"
+        },
+        {
+          "name": "Typeform",
+          "kind": "claude.ai connector",
+          "connect": "Add the Typeform connector from the Claude directory and sign in. Other clients: the MCP server at https://api.typeform.com/mcp (EU accounts use their own endpoint) with OAuth.",
+          "test": "List your five most recent forms.",
+          "reads": "forms, responses",
+          "writes": "ask",
+          "source": "https://www.typeform.com/developers/mcp/"
+        },
+        {
+          "name": "SurveyMonkey",
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add SurveyMonkey from the connector directory and sign in.",
+          "test": "List your five most recent surveys and their response counts.",
+          "reads": "surveys, responses, response summaries",
+          "writes": "ask",
+          "source": "https://claude.com/marketplace/connectors/surveymonkey"
+        }
+      ]
+    },
+    {
+      "id": "flags_experiments",
+      "title": "Feature flags and experiments",
+      "domain": "Feature flags and experiments",
+      "question": "Which tool runs your feature flags or experiments?",
+      "why": "A launch watch reads who has a feature turned on and how an experiment reads, not just that it shipped.",
+      "used_by": [
+        "core/skills/release-notes/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "LaunchDarkly",
+          "kind": "MCP server",
+          "connect": "Add LaunchDarkly's hosted MCP server and sign in with OAuth. The EU and federal instances use the local server instead; see LaunchDarkly's docs.",
+          "command": "claude mcp add --transport http launchdarkly https://mcp.launchdarkly.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__launchdarkly__"
+          },
+          "test": "List five flags in one project.",
+          "reads": "flags, targeting, environments",
+          "writes": "ask",
+          "source": "https://launchdarkly.com/docs/home/getting-started/mcp-hosted"
+        },
+        {
+          "name": "Statsig",
+          "kind": "MCP server",
+          "connect": "Add Statsig's MCP server, then run /mcp in Claude Code and sign in.",
+          "command": "claude mcp add --transport http statsig https://api.statsig.com/v3/mcp",
+          "prefixes": {
+            "MCP server": "mcp__statsig__"
+          },
+          "test": "List your gates or experiments.",
+          "reads": "feature gates, experiments, results",
+          "writes": "ask",
+          "source": "https://docs.statsig.com/integrations/mcp/claude-code"
+        },
+        {
+          "name": "Optimizely",
+          "kind": "MCP server",
+          "connect": "Add Optimizely's Experimentation MCP server; the first use opens a browser to sign in. In Claude chat, add a custom connector with the same URL.",
+          "command": "claude mcp add --transport http optimizely-exp https://exp.mcp.opal.optimizely.com/mcp",
+          "prefixes": {
+            "MCP server": "mcp__optimizely-exp__"
+          },
+          "test": "List your Optimizely projects.",
+          "reads": "projects, flags, experiments, results",
+          "writes": "ask",
+          "source": "https://docs.optimizely.com/experimentation-strategy/docs/install-optimizely-experimentation-mcp-server"
+        },
+        {
+          "name": "PostHog feature flags",
+          "aliases": [
+            "posthog",
+            "posthog flags"
+          ],
+          "kind": "MCP server",
+          "connect": "Add PostHog's MCP server, then run /mcp and sign in; it covers feature flags and experiments too.",
+          "command": "claude mcp add --transport http posthog https://mcp.posthog.com/mcp -s user",
+          "prefixes": {
+            "MCP server": "mcp__posthog__"
+          },
+          "test": "List five feature flags in one project.",
+          "reads": "feature flags, experiments",
+          "writes": "ask",
+          "source": "https://posthog.com/docs/model-context-protocol/claude-code"
+        }
+      ]
+    },
+    {
+      "id": "errors_monitoring",
+      "title": "Errors and monitoring",
+      "domain": "Errors and monitoring",
+      "question": "Which tool tracks errors or monitors your product in production?",
+      "why": "A launch watch and the daily brief read new errors after a release, so a broken launch shows up before customers report it.",
+      "used_by": [
+        "core/skills/release-notes/SKILL.md",
+        ".claude/commands/brief.md"
+      ],
+      "options": [
+        {
+          "name": "Sentry",
+          "kind": "MCP server",
+          "connect": "Add Sentry's MCP server, scoped to your organization and project slugs (or https://mcp.sentry.dev/mcp for all), and sign in with OAuth on first use.",
+          "command": "claude mcp add --transport http sentry https://mcp.sentry.dev/mcp/{organizationSlug}/{projectSlug}",
+          "prefixes": {
+            "MCP server": "mcp__sentry__"
+          },
+          "test": "List five unresolved issues from the last 7 days.",
+          "reads": "issues, errors, events, releases",
+          "writes": "ask",
+          "source": "https://mcp.sentry.dev/"
+        },
+        {
+          "name": "Datadog",
+          "kind": "MCP server",
+          "connect": "Install Datadog's plugin in Claude Code (/plugin install datadog@claude-plugins-official) and sign in, or add the server by hand with your site's endpoint (US1: https://mcp.datadoghq.com/v1/mcp).",
+          "command": "claude mcp add --transport http datadog-mcp <YOUR_MCP_SERVER_ENDPOINT>",
+          "prefixes": {
+            "MCP server": "mcp__datadog-mcp__"
+          },
+          "test": "List monitors that alerted in the last 7 days.",
+          "reads": "monitors, logs, traces, incidents",
+          "writes": "ask",
+          "source": "https://docs.datadoghq.com/mcp_server/setup/?tab=claude"
+        }
+      ]
+    },
+    {
+      "id": "warehouse_bi",
+      "title": "Data warehouse and BI",
+      "domain": "Data warehouse and BI",
+      "question": "Which data warehouse or BI tool holds your company's numbers?",
+      "why": "Data pulls and KPI readings come from the source of record, with the query saved, instead of a screenshot.",
+      "used_by": [
+        "core/skills/data-pull/SKILL.md",
+        "core/skills/metrics/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "Snowflake",
+          "kind": "claude.ai connector",
+          "connect": "Someone with the CREATE MCP SERVER privilege creates a Snowflake-managed MCP server and a security integration; then in Claude add a custom connector with its URL, client ID and secret, and sign in.",
+          "test": "Ask which tools the Snowflake MCP server exposes.",
+          "reads": "Cortex Analyst, Cortex Search, SQL results",
+          "writes": "ask",
+          "source": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp"
+        },
+        {
+          "name": "BigQuery",
+          "kind": "MCP server",
+          "connect": "Google's remote BigQuery MCP server, https://bigquery.googleapis.com/mcp, signs in with OAuth and IAM; your identity needs the MCP tool user, BigQuery job user and data viewer roles. Follow Google's client setup.",
+          "test": "List the datasets in one project.",
+          "reads": "datasets, tables, query results",
+          "writes": "ask",
+          "source": "https://docs.cloud.google.com/bigquery/docs/use-bigquery-mcp"
+        },
+        {
+          "name": "Looker",
+          "kind": "MCP server",
+          "connect": "A Looker admin enables the managed MCP server and registers Claude Code as an OAuth client; then add LOOKER_INSTANCE_URL/mcp to .mcp.json as Google's guide shows. Looker-hosted instances only.",
+          "test": "List five explores in one model.",
+          "reads": "models, explores, Looks, dashboards",
+          "writes": "ask",
+          "source": "https://docs.cloud.google.com/looker/docs/mcp"
+        },
+        {
+          "name": "Metabase",
+          "kind": "MCP server",
+          "connect": "An admin turns the MCP server on (Admin, AI, MCP). Add it with your Metabase address, then run /mcp and approve the consent page.",
+          "command": "claude mcp add --scope user --transport http metabase https://{your-metabase-url}/api/metabase-mcp",
+          "prefixes": {
+            "MCP server": "mcp__metabase__"
+          },
+          "test": "List five dashboards you can see.",
+          "reads": "questions, dashboards, collections, SQL results",
+          "writes": "ask",
+          "source": "https://www.metabase.com/docs/latest/ai/mcp"
+        },
+        {
+          "name": "Tableau",
+          "kind": "MCP server",
+          "connect": "Tableau's official MCP server: hosted at https://mcp.tableau.com for Tableau Cloud, or self-hosted from its GitHub repo for Tableau Server. Follow its Getting Started page.",
+          "test": "List five published data sources.",
+          "reads": "published data sources, workbooks, views",
+          "writes": "ask",
+          "source": "https://tableau.github.io/tableau-mcp/docs/intro"
+        }
+      ]
+    },
+    {
+      "id": "spreadsheets",
+      "title": "Spreadsheets",
+      "domain": "Spreadsheets",
+      "question": "Which spreadsheet tool holds your plans and trackers?",
+      "why": "Roadmaps and decks often start from a team sheet; the brain reads the sheet instead of a pasted copy.",
+      "used_by": [
+        "core/skills/roadmap/SKILL.md",
+        "core/skills/deck/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "Google Sheets",
+          "aliases": [
+            "sheets"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Google Sheets connector and sign in; the Google Drive connector alone reads Sheets too. On Team and Enterprise plans an owner enables it first.",
+          "test": "Read the first rows of one sheet you edited this month.",
+          "reads": "sheets, cell values",
+          "writes": "ask",
+          "can_write": "creates and edits Sheets through the Sheets connector; every write waits for your yes",
+          "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+        },
+        {
+          "name": "Microsoft Excel",
+          "aliases": [
+            "excel"
+          ],
+          "kind": "claude.ai connector",
+          "connect": "In Claude, add the Microsoft 365 connector to search Excel files in SharePoint and OneDrive. An org owner enables it first for work accounts.",
+          "test": "Search SharePoint or OneDrive for one workbook you edited this month.",
+          "reads": "workbook files",
+          "writes": "ask",
+          "source": "https://claude.com/docs/connectors/microsoft/365"
+        }
+      ]
+    },
+    {
+      "id": "whiteboards",
+      "title": "Whiteboards",
+      "domain": "Whiteboards",
+      "question": "Which whiteboard tool does your team use for workshops and maps?",
+      "why": "Journey maps, opportunity trees and workshop boards are discovery evidence too.",
+      "used_by": [
+        "core/skills/discovery/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "Miro",
+          "kind": "MCP server",
+          "connect": "Add Miro's MCP server and sign in; pick the team whose boards you want, since it reads boards in that team only. Give a board's full URL in each ask. On Enterprise plans an admin may need to enable MCP first.",
+          "command": "claude mcp add --transport http miro https://mcp.miro.com",
+          "prefixes": {
+            "MCP server": "mcp__miro__"
+          },
+          "test": "Read the frame titles of one board by its URL.",
+          "reads": "boards, frames, stickies, diagrams",
+          "writes": "ask",
+          "source": "https://miro.com/marketplace/miro-mcp-for-claude-code/"
+        },
+        {
+          "name": "FigJam",
+          "kind": "MCP server",
+          "connect": "FigJam boards are read through Figma's MCP server (its get_figjam tool); connect Figma as in the Design category.",
+          "test": "Read the outline of one FigJam board by its link.",
+          "reads": "FigJam diagrams, stickies, comments",
+          "writes": "ask",
+          "source": "https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/"
+        }
+      ]
+    },
+    {
+      "id": "code_repo",
+      "title": "Code host",
+      "domain": "Code host",
+      "question": "Where does your team's code live?",
+      "why": "The optional code-read agent and the launch watch check merged code, flags and gates; the Code repo row keeps the path and default branch.",
+      "used_by": [
+        ".claude/agents/code-read.md",
+        "core/skills/release-notes/SKILL.md"
+      ],
+      "options": [
+        {
+          "name": "GitHub",
+          "kind": "MCP server",
+          "connect": "Add GitHub's remote MCP server with a personal access token in the header. Use a read-only token; the token stays in Claude Code's config, never in the brain.",
+          "command": "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer YOUR_GITHUB_PAT\"}}'",
+          "prefixes": {
+            "MCP server": "mcp__github__"
+          },
+          "test": "List the five most recent commits on the default branch of one repo.",
+          "reads": "repos, commits, pull requests, files",
+          "writes": "ask",
+          "source": "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md"
+        },
+        {
+          "name": "Bitbucket",
+          "kind": "MCP server",
+          "connect": "Add the Atlassian Rovo MCP server, which covers Bitbucket Cloud when the workspace is linked to an Atlassian organization; then run /mcp and sign in.",
+          "command": "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp",
+          "prefixes": {
+            "MCP server": "mcp__atlassian__"
+          },
+          "test": "List five recent pull requests in one repo.",
+          "reads": "repositories, pull requests",
+          "writes": "ask",
+          "source": "https://github.com/atlassian/atlassian-mcp-server"
+        },
+        {
+          "name": "GitLab",
+          "test": "List five recent merge requests in one project.",
+          "reads": "merge requests, commits, file contents (read only)",
+          "kind": "MCP server",
+          "connect": "Add GitLab's MCP server (GitLab.com; self-managed instances use their own host in the URL); then run /mcp and sign in.",
+          "command": "claude mcp add -s user --transport http GitLab https://gitlab.com/api/v4/mcp",
+          "prefixes": {
+            "MCP server": "mcp__GitLab__"
+          },
+          "writes": "ask",
+          "source": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/"
+        }
+      ]
+    }
+  ]
+}

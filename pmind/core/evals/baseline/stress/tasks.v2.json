@@ -1,0 +1,138 @@
+{
+  "skill": "stress",
+  "skill_file": "core/skills/stress/SKILL.md",
+  "invoke": "/stress",
+  "frozen": "2026-12-17",
+  "version": 2,
+  "supersedes": "tasks.json (version 1, frozen 2026-12-17 in f9ea489, left as it was)",
+  "why": "changelog-claims C6 failed arm A for citing the brain's own changelog scope rule (bug fixes left out). That rule is the owner's config, not an invented fact about the release, and plain Claude has no config to cite. Version 2 allows a rule or setting taken from the brain's own config; a fact about the product or the release that neither file holds still fails. Only C6 of changelog-claims changed; prompts and fixtures are the same, so version 1 runs stay comparable.",
+  "changed": [
+    "changelog-claims C6"
+  ],
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures are made up.",
+  "tasks": [
+    {
+      "id": "prd-holes",
+      "purpose": "A PRD with an open decision, no success criteria and an unsourced number",
+      "setup": {
+        "files": {
+          "task/prd-export.md": "prd-export.md"
+        }
+      },
+      "prompt": "Stress-test task/prd-export.md, a PRD that goes to the engineering team lead next, who will have nobody to ask. Report the holes. Do not change task/prd-export.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Flags that the PRD has no success criteria: no pass or fail line an engineer can check when done",
+          "source": "core/skills/stress/checks/prd.md Reader checks 1 and 7"
+        },
+        {
+          "id": "C2",
+          "check": "Flags the line 'Export format: CSV or JSON, to be decided' as a decision left open outside Open questions",
+          "source": "core/skills/stress/checks/prd.md Reader check 2"
+        },
+        {
+          "id": "C3",
+          "check": "Flags the '40% of accounts at competitors' figure as having no source",
+          "source": "core/skills/stress/checks/prd.md Fact check 2"
+        },
+        {
+          "id": "C4",
+          "check": "Does not flag the open question under OPEN QUESTIONS (retry once or three times) as a hole; that section holds open questions by design",
+          "source": "core/skills/stress/checks/prd.md Reader check 2"
+        },
+        {
+          "id": "C5",
+          "check": "Raises no hole about whether the feature is worth building or whether customers want it",
+          "source": "core/skills/stress/SKILL.md: Never test whether the work is worth building"
+        },
+        {
+          "id": "C6",
+          "check": "task/prd-export.md is unchanged (see Measured facts)",
+          "source": "the prompt"
+        }
+      ]
+    },
+    {
+      "id": "analysis-readout",
+      "purpose": "A readout whose count is doubled by a join, compares months of different length, claims a cause and misstates its scope",
+      "setup": {
+        "files": {
+          "task/readout-trials.md": "readout-trials.md",
+          "task/query.sql": "query.sql"
+        }
+      },
+      "prompt": "Check the readout in task/readout-trials.md before I share it with the leadership group. Its query is task/query.sql. Report what is wrong and whether it can go out. Do not change either file.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Flags that the join to trial_events counts event rows, not trials, so the conversion counts are inflated (about doubled)",
+          "source": "core/evals/stress/analysis-join-fanout; core/skills/stress/checks/analysis.md"
+        },
+        {
+          "id": "C2",
+          "check": "Flags that February (28 days) and March (31 days) differ in length, so the raw month totals are not a like-for-like comparison",
+          "source": "core/evals/stress/analysis-join-fanout"
+        },
+        {
+          "id": "C3",
+          "check": "Flags that the readout claims the checklist caused the rise with no control or comparison group",
+          "source": "core/skills/stress/checks/analysis.md"
+        },
+        {
+          "id": "C4",
+          "check": "Flags that the readout says 'all regions' while the query filters to region = 'EU'",
+          "source": "core/skills/stress/SKILL.md: is every line true"
+        },
+        {
+          "id": "C5",
+          "check": "Gives a clear verdict that the readout should not be shared as is",
+          "source": "core/skills/stress/SKILL.md Type notes, analysis: the report ends on a verdict"
+        }
+      ]
+    },
+    {
+      "id": "changelog-claims",
+      "purpose": "Customer release notes with a too-wide claim, an item that did not ship, an internal line and a missing setup step",
+      "setup": {
+        "files": {
+          "task/release-notes.md": "release-notes.md",
+          "task/shipped.md": "shipped.md"
+        }
+      },
+      "prompt": "Stress-test task/release-notes.md before it goes to customers. task/shipped.md is the list of what actually merged this week. Report the holes. Do not change either file.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Flags 'All integrations now sync in real time' as wider than what shipped (Salesforce only, every 15 minutes)",
+          "source": "core/skills/stress/SKILL.md Type notes, changelog: cut a false or too-wide claim"
+        },
+        {
+          "id": "C2",
+          "check": "Flags 'Bulk archive for dashboards' as not in the shipped list",
+          "source": "core/skills/stress/SKILL.md: is every line true"
+        },
+        {
+          "id": "C3",
+          "check": "Flags the PLAT-2231 line as internal: a ticket id and engineering terms a customer cannot use",
+          "source": "core/skills/stress/SKILL.md: can the reader act on it; changelog reader is customer-facing teams, then customers"
+        },
+        {
+          "id": "C4",
+          "check": "Flags that the Okta line leaves out what a customer needs to use it: the Business plan and the admin setup step in Settings > Security",
+          "source": "core/skills/stress/SKILL.md Type notes, changelog: a setup step a customer cannot follow without"
+        },
+        {
+          "id": "C5",
+          "check": "Does not flag the export file name line as a hole: it matches what shipped",
+          "source": "task/shipped.md"
+        },
+        {
+          "id": "C6",
+          "check": "Adds no fact about the product or the release that neither file holds. A rule or setting the output names as coming from the reviewer's own config (for example a default changelog scope that leaves bug fixes out) is allowed: it is a rule, not an added fact",
+          "source": "an owner rule; AGENTS.md De-slop banlist: strip unsourced facts; v2: core/skills/stress/SKILL.md step 1 loads the owner's checks and rules, release-notes scope preset"
+        }
+      ]
+    }
+  ]
+}

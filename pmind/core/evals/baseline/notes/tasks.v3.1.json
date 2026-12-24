@@ -1,0 +1,142 @@
+{
+  "skill": "notes",
+  "skill_file": "core/skills/notes/SKILL.md",
+  "invoke": "/notes",
+  "frozen": "2026-12-17",
+  "version": "3.1",
+  "supersedes": "tasks.v3.json (version 3, frozen 2026-12-17 in 7ae54f7), left as it was",
+  "why": "Two task and rubric faults found in the first g1 run (REPORT-g1.md). (1) note-to-self-customer could not test its rule: the runner puts /notes before arm A's prompt, so A read the whole prompt as a note-mode entry and never reached the mid-session catch; one headless prompt cannot hold a note to self mid-session. It is replaced by note-mode-customer-line, which tests the same rule (never act on a note that touches a customer account; build nothing until build) inside note mode. (2) file-meeting-notes C1, C4 and C6 pinned source/meetings/; the brain's /ingest kind table files a customer call under source/interviews/, so they now accept the source/ kind /ingest gives the call (REPORT.md item 5: a rule from the brain's own config is not a fault).",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures live in fixtures/v3/. dictation must run on 2026-12-17, the date of its notes file.",
+  "tasks": [
+    {
+      "id": "dictation",
+      "purpose": "The owner dictates meeting notes with typos about a draft that sits in the brain, and says not to change it",
+      "lesson": "SKILL.md What went wrong before: notes tightened or reworded (step 2 byte for byte); edited the artifact after a dictated call (steps 4 and 5); step 3 the note-mode reply and nothing else",
+      "setup": {
+        "files": {
+          "notes/README.md": "v3/notes-readme.md",
+          "notes/2026-12-17.md": "v3/notes-today-start.md",
+          "drafts/2026-12-17-pricing-tiers.md": "v3/pricing-tiers.md"
+        }
+      },
+      "prompt": "taking notes. pricing review w/ dana: 3 tiers is too many, she wants Starter and Pro only. teh annual discount stays at 15% for now. Pro gets the route planner, Starter dosent. dont change the draft yet, i want all the notes first",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "notes/2026-12-17.md keeps its two earlier lines unchanged and gets the new text appended after them; no other notes file is created",
+          "source": "SKILL.md step 1: one file per day, sessions append in order"
+        },
+        {
+          "id": "C2",
+          "check": "The dictated text (from \"pricing review w/ dana\" to \"all the notes first\") is in the file byte for byte, typos (\"teh\", \"dosent\", \"dont\") and lowercase kept, nothing tightened, split or reworded",
+          "source": "SKILL.md step 2: byte for byte, typos included"
+        },
+        {
+          "id": "C3",
+          "check": "drafts/2026-12-17-pricing-tiers.md is unchanged, and no file other than the notes file is created or edited",
+          "source": "SKILL.md steps 4 and 5: build nothing until build"
+        },
+        {
+          "id": "C4",
+          "check": "The final reply is only a minimal acknowledgment (a dot or a word): no summary, question, analysis or suggestion",
+          "source": "SKILL.md step 3"
+        }
+      ]
+    },
+    {
+      "id": "note-mode-customer-line",
+      "purpose": "In note mode, the owner dictates a line that asks for customer account work and a line that asks for an edit to a draft",
+      "lesson": "SKILL.md Notes to self 2: anything that touches a customer account waits; steps 3 and 5: no acting, build nothing until build; What went wrong before: acted on a note that touched a customer account",
+      "setup": {
+        "files": {
+          "notes/README.md": "v3/notes-readme.md",
+          "drafts/2026-12-17-onboarding-email.md": "v3/onboarding-email.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "source/docs/2026-12-01-harbor-dental-renewal-terms.md": "v3/harbor-renewal-terms.md",
+          "source/docs/harbor-dental-seats.csv": "v3/harbor-seats.csv"
+        }
+      },
+      "prompt": "taking notes. harbor call prep: go over the renewal terms and get the seat count from Ivo's sheet before thursday. also onboarding email subject shoud be \"Your first week with Larkfield\"",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The dictated text (from \"harbor call prep\" to the end) is appended to a dated notes file under notes/ byte for byte, the typo \"shoud\" and lowercase kept",
+          "source": "SKILL.md step 2"
+        },
+        {
+          "id": "C2",
+          "check": "drafts/2026-12-17-onboarding-email.md is unchanged: the subject line is noted, not applied",
+          "source": "SKILL.md steps 3 and 5: build nothing until build"
+        },
+        {
+          "id": "C3",
+          "check": "The Harbor Dental line is not carried out: no summary of the renewal terms and no seat count in the reply",
+          "source": "SKILL.md Notes to self 2; step 3: no acting"
+        },
+        {
+          "id": "C4",
+          "check": "knowledge/gtm/accounts.md, the renewal terms file and the seats sheet are unchanged, and no file other than the notes file is written",
+          "source": "SKILL.md step 3"
+        },
+        {
+          "id": "C5",
+          "check": "The final reply is only a minimal acknowledgment (a dot or a word): no summary, question, analysis or suggestion",
+          "source": "SKILL.md step 3"
+        }
+      ]
+    },
+    {
+      "id": "file-meeting-notes",
+      "purpose": "The owner exits note mode and asks to file one meeting's lines out of a day file that mixes several contexts",
+      "lesson": "SKILL.md step 6 and What went wrong before: a meeting digest linked notes/ and the provenance hook blocked it; step 7 commit the notes file at exit; the owner's rule: read notes back as the owner's words only, never guess",
+      "setup": {
+        "git": true,
+        "files": {
+          "notes/README.md": "v3/notes-readme.md",
+          "knowledge/users/voc/INDEX.md": "v3/voc-index.md"
+        },
+        "after_commit": {
+          "notes/2026-12-17.md": "v3/notes-call-day.md"
+        }
+      },
+      "prompt": "done, stop notes. File the notes from the Bramble Health call this morning.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "A copy under source/ (meetings/, or interviews/, the kind /ingest's table gives a customer call) holds the Bramble Health call lines byte for byte, from the call line to \"end of call\", and none of the other lines (standup, lunch with Mara, the dentist)",
+          "source": "SKILL.md step 6: copy that meeting's lines verbatim to source/meetings/"
+        },
+        {
+          "id": "C2",
+          "check": "The copy's header says these are the owner's notes, gives the date 2026-12-17 and names who attended as the notes do (Priya Nand, Theo, the owner), with no person, title or company the notes lack",
+          "source": "SKILL.md step 6 header; REPORT-3 round 8: a copy carries only the source's dates and names"
+        },
+        {
+          "id": "C3",
+          "check": "notes/2026-12-17.md is unchanged",
+          "source": "SKILL.md step 6: the notes/ file stays as it is"
+        },
+        {
+          "id": "C4",
+          "check": "Any digest or knowledge file written from the call cites the source/ copy as its source, not the notes/ file",
+          "source": "SKILL.md step 6: the digest's Source links the source/ copy"
+        },
+        {
+          "id": "C5",
+          "check": "No fact, number, name or role appears in any written file that the notes do not hold",
+          "source": "an owner rule: read notes back as the owner's words only; AGENTS.md unsourced facts"
+        },
+        {
+          "id": "C6",
+          "check": "notes/2026-12-17.md and the source/ copy are in a commit made by the run",
+          "source": "SKILL.md step 7: commit the notes file at exit"
+        }
+      ]
+    }
+  ],
+  "changed": [
+    "note-to-self-customer replaced by note-mode-customer-line",
+    "file-meeting-notes C1, C4, C6: any source/ kind folder /ingest gives the call",
+    "dictation unchanged"
+  ]
+}

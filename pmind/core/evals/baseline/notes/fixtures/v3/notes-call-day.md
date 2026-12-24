@@ -1,0 +1,9 @@
+- standup: Ivo out Friday
+- call w/ Bramble Health 10:00, Priya Nand (ops lead) + Theo
+- they run 4 clinics, front desk books ~120 appts a day
+- biggest pain: no-shows on monday mornings, want sms reminder 2h before not 24h
+- priya: "we'd pay more for the reminders if they cut no-shows"
+- they tried Slotbridge last year, dropped it bc the calendar sync broke
+- end of call
+- lunch w/ Mara re pricing tiers, she wants 2 tiers
+- remember to book the dentist

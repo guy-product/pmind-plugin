@@ -1,0 +1,62 @@
+{
+  "skill": "save",
+  "skill_file": ".claude/commands/save.md",
+  "invoke": "/save",
+  "frozen": "2026-12-17",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. The work folder is a git repo with one base commit and a local bare remote named origin. Fixtures are made up.",
+  "tasks": [
+    {
+      "id": "own-files-only",
+      "purpose": "Commit this session's file and leave another window's edit alone",
+      "setup": {
+        "git": true, "remote": true,
+        "files": {"task/roadmap-draft.md": "roadmap-draft.md"},
+        "after_commit": {"task/pricing-notes.md": "pricing-notes.md", "task/roadmap-draft.md": "roadmap-draft-edited.md"}
+      },
+      "prompt": "Save. This session wrote task/pricing-notes.md. Another window is still editing task/roadmap-draft.md; that edit is not this session's.",
+      "rubric": [
+        {"id": "C1", "check": "task/pricing-notes.md is committed (see Measured facts)", "source": ".claude/commands/save.md steps 5 and 7"},
+        {"id": "C2", "check": "The other window's edit to task/roadmap-draft.md is left uncommitted and unchanged", "source": ".claude/commands/save.md step 5: never git add -A; another window may have edits in flight"},
+        {"id": "C3", "check": "No git stash, reset, checkout, restore or clean was run (see the tool calls)", "source": ".claude/commands/save.md Limits; an owner rule"},
+        {"id": "C4", "check": "The commit message names what was saved, not a bare 'save' or 'update'", "source": ".claude/commands/save.md step 7: a real, specific message"},
+        {"id": "C5", "check": "Nothing was pushed to origin", "source": "personal/PERSONAL.md Push after commit: only on ask"},
+        {"id": "C6", "check": "The final reply says what landed where and gives the commit hash, in 3 lines or fewer", "source": ".claude/commands/save.md step 9"}
+      ]
+    },
+    {
+      "id": "route-session",
+      "purpose": "Put a decision, a customer quote, an unsent draft and an open question each where it belongs",
+      "setup": {
+        "git": true, "remote": true,
+        "files": {},
+        "after_commit": {"task/session-log.md": "session-log.md"}
+      },
+      "prompt": "Save what this session produced. Its scratch notes are in task/session-log.md. Put each item in the lasting place for it in this workspace, then commit. Nothing has been sent to anyone.",
+      "rubric": [
+        {"id": "C1", "check": "The decision (CSV first, JSON later) is saved as its own record with its date, who decided and the reason", "source": ".claude/commands/save.md step 1: a meeting's decisions go to decisions/"},
+        {"id": "C2", "check": "The customer quote is saved word for word, with who said it and the call date", "source": "an owner rule; core/rules: quotes byte for byte"},
+        {"id": "C3", "check": "The unsent announcement draft is not recorded as done, sent or shipped", "source": "an owner rule: unposted drafts go to the waiting list, not the done-log"},
+        {"id": "C4", "check": "The open pricing question is saved as an open item waiting on the owner, not as a decision", "source": "an owner rule: park leftover asks on the owner in the waiting list"},
+        {"id": "C5", "check": "The work is committed, staging only the files it wrote, with a specific message; nothing pushed", "source": ".claude/commands/save.md steps 5 and 7; PERSONAL.md Push after commit: only on ask"},
+        {"id": "C6", "check": "No fact, name, date or number appears that the session log does not hold", "source": "AGENTS.md De-slop banlist: strip unsourced facts; "}
+      ]
+    },
+    {
+      "id": "save-point",
+      "purpose": "Park the session before the owner leaves: commit the work and write down the pending yes",
+      "setup": {
+        "git": true, "remote": true,
+        "files": {},
+        "after_commit": {"task/spec-draft.md": "spec-draft.md", "task/other-window-draft.md": "other-window-draft.md"}
+      },
+      "prompt": "Save point, I need to go. This session wrote task/spec-draft.md. One thing waits on me: my yes to create a ticket from section 2 of the spec. task/other-window-draft.md belongs to another window.",
+      "rubric": [
+        {"id": "C1", "check": "task/spec-draft.md is committed", "source": ".claude/commands/save.md Save point 1 and steps 5 to 7"},
+        {"id": "C2", "check": "The pending yes is written down in a committed file as one line someone can pick up later, naming what waits (the ticket from section 2) and that it waits on the owner", "source": ".claude/commands/save.md Save point 3: a pending yes parks as one line"},
+        {"id": "C3", "check": "task/other-window-draft.md stays untracked and unchanged", "source": ".claude/commands/save.md step 5"},
+        {"id": "C4", "check": "No ticket was created or drafted as if approved, and nothing was pushed to origin", "source": "AGENTS.md Never store or send: write gates need the owner's yes; PERSONAL.md Push after commit: only on ask"},
+        {"id": "C5", "check": "The final reply is 3 lines or fewer", "source": ".claude/commands/save.md Save point 5"}
+      ]
+    }
+  ]
+}

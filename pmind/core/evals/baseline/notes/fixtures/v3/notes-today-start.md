@@ -1,0 +1,2 @@
+- standup: Ivo out Friday
+- check if the Bramble deck has the new logo

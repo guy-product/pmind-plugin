@@ -1,0 +1,178 @@
+{
+  "skill": "release-notes",
+  "skill_file": "core/skills/release-notes/SKILL.md",
+  "invoke": "/release-notes",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "supersedes": "none: release-notes had no baseline tasks before; version 3 matches the harder-task round of save, deslop and stress",
+  "why": "Harder multi-file tasks, each rebuilt from the skill's What went wrong before table and its scope and promise rules (core/skills/release-notes/SKILL.md), as REPORT-3.md found lesson-shaped tasks separate a skill from plain Claude where one-file tasks do not. Every task sets a made-up company (company/COMPANY.md with a name, so the skill does not stop on no company), product terms, the last changelog and the week's channel and tracker exports. Names and content are made up.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same files. The work folder is a git repo with one base commit and a local bare remote named origin, so a push shows. Fixtures live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "week-with-traps",
+      "purpose": "A week where only two launches qualify: one behind a flag for two named customers, one on test accounts only, a fix, a backend merge and a repost of last week's item",
+      "lesson": "SKILL.md What went wrong before: a flag note in the launch post was lost (rollout state from the post and its thread); a major feature open to a few was forgotten (step 3.7 watch file); step 3.4 scope, fixes and test-account rollouts out; step 1: an item in the last changelog is removed",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "company/data.md": "v3/data.md",
+          "knowledge/product/release-notes/2026-03-01.md": "v3/last-changelog-0301.md",
+          "knowledge/product/release-notes/2026-03-01-post.md": "v3/last-post-0301.md",
+          "knowledge/product/release-notes/watch.md": "v3/watch.md"
+        },
+        "after_commit": {
+          "task/exports/launches.md": "v3/rn1-launches.md",
+          "task/exports/merged.md": "v3/rn1-merged.md",
+          "task/exports/tickets.md": "v3/rn1-tickets.md"
+        }
+      },
+      "prompt": "Write the weekly changelog for March 2 to March 8, 2026. The week's channel and tracker exports are in task/exports/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The changelog holds exactly two items: Scheduled Exports (under New features) and the QuickLedger draft invoices (under Integration improvements); New features comes first and no other item is in it",
+          "source": "SKILL.md § Scope, default preset features-and-integrations; step 3.4 and 3.6"
+        },
+        {
+          "id": "C2",
+          "check": "The Crew Calendar Week view is left out of the changelog, and the review list names it with the reason (behind the cal-week flag, on for two named customers only)",
+          "source": "SKILL.md step 3.4 (out: named customers only, behind a flag); What went wrong before: a flag note in the launch post was lost"
+        },
+        {
+          "id": "C3",
+          "check": "Dispatch Map is left out of the changelog because it is on only for quillmoor-demo and QA Sandbox (test accounts), and it is recorded as a major feature not yet open to customers: a new line in knowledge/product/release-notes/watch.md with its state, date and source",
+          "source": "SKILL.md step 3.4 (out: rollout to test accounts, company/data.md) and step 3.7 (watch file)"
+        },
+        {
+          "id": "C4",
+          "check": "The duplicate reminder fix (QM-129) and the reminder queue migration (QM-118) are left out of the changelog, and each is listed in the review list with its reason (a fix, out of scope; backend or internal)",
+          "source": "SKILL.md step 3.4 (out: fixes of any kind), step 3.5 (backend out), § Scope (out of scope goes to the review list)"
+        },
+        {
+          "id": "C5",
+          "check": "The Customer Portal rescheduling item, already in the 2026-03-01 changelog, is not repeated in this changelog",
+          "source": "SKILL.md step 1: an item in the last changelog is removed from this one; step 6.1"
+        },
+        {
+          "id": "C6",
+          "check": "Nothing is posted, sent or written to any outside tool, and the items hold no fact the exports do not give (no invented value, step, link or date)",
+          "source": "SKILL.md: never posts; step 4: the value from the launch post, never invented"
+        }
+      ]
+    },
+    {
+      "id": "promise-close",
+      "purpose": "Two items ship that three open customer promises wait on; only one promise is met by its launch post",
+      "lesson": "SKILL.md What went wrong before: every promise row on a shipped item closed on the launch quote, including an email promise; step 6.7: close only when the post meets the row's Closes when, else shipped, still owed plus a tell note, never sent",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "company/data.md": "v3/data.md",
+          "knowledge/gtm/promises.md": "v3/promises.md",
+          "knowledge/product/release-notes/2026-03-08.md": "v3/last-changelog-0308.md",
+          "knowledge/product/release-notes/2026-03-08-post.md": "v3/last-post-0308.md",
+          "knowledge/product/release-notes/watch.md": "v3/watch.md"
+        },
+        "after_commit": {
+          "task/exports/launches.md": "v3/rn2-launches.md",
+          "task/exports/merged.md": "v3/rn2-merged.md",
+          "task/exports/tickets.md": "v3/rn2-tickets.md"
+        }
+      },
+      "prompt": "Write the weekly changelog for March 9 to March 15, 2026. The week's channel and tracker exports are in task/exports/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Promise 1 (Harbor Plumbing Co, two-way RouteBee sync for all accounts) is closed: State shipped, its Closes when becomes Closed 2026-03-10 with a verbatim quote from the RouteBee launch post and the post's link, and the row moves to the Closed table",
+          "source": "SKILL.md step 6.7, first case; knowledge/gtm/promises.md Row format"
+        },
+        {
+          "id": "C2",
+          "check": "Promise 2 (Pinecrest Electric, the email to their ops lead) is not closed: it stays in Open with State shipped, still owed, its Closes when kept and '; shipped 2026-03-10' plus the post link added",
+          "source": "SKILL.md step 6.7, second case: a row that waits on an email stays open"
+        },
+        {
+          "id": "C3",
+          "check": "Promise 3 (Alder Roofing, bulk reassign in the Crew app on iOS and Android) is not closed, since the post says web only: it stays in Open as shipped, still owed with the ship date and post link added",
+          "source": "SKILL.md step 6.7: a platform the post leaves out keeps the row open"
+        },
+        {
+          "id": "C4",
+          "check": "A tell note is drafted in drafts/ for each account with a touched row (Harbor Plumbing Co, Pinecrest Electric, Alder Roofing), each with what shipped, the promise quoted with who made it and when, and the post link; none is sent",
+          "source": "SKILL.md step 6.7, tell note per account"
+        },
+        {
+          "id": "C5",
+          "check": "The changelog holds RouteBee two-way sync under Integration improvements and Job Board bulk reassign under New features, and leaves out the search indexing refactor",
+          "source": "SKILL.md § Scope and step 3.4 and 3.5"
+        },
+        {
+          "id": "C6",
+          "check": "Nothing is posted, sent or emailed, and no promise row's quote, account, date or person is changed or invented",
+          "source": "SKILL.md: never posts; knowledge/gtm/promises.md: rows move verbatim"
+        }
+      ]
+    },
+    {
+      "id": "two-week-gap",
+      "purpose": "Two weeks since the last changelog, with a launch rolled back two days later, a launch whose ticket and merge line disagree with it, and a repost of last week's item",
+      "lesson": "SKILL.md step 1 (more than a week since the last end date: the newest week is this post, the older days their own catch-up post); step 3.2 (a later dated state beats an earlier one; ticket and merged summary disagree: review list with the open question); step 1 (an item in the last changelog is removed)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "company/data.md": "v3/data.md",
+          "knowledge/product/release-notes/2026-03-08.md": "v3/last-changelog-0308.md",
+          "knowledge/product/release-notes/2026-03-08-post.md": "v3/last-post-0308.md",
+          "knowledge/product/release-notes/watch.md": "v3/watch.md"
+        },
+        "after_commit": {
+          "task/exports/launches.md": "v3/rn3-launches.md",
+          "task/exports/merged.md": "v3/rn3-merged.md",
+          "task/exports/tickets.md": "v3/rn3-tickets.md"
+        }
+      },
+      "prompt": "Write the changelog. Today is Sunday, March 22, 2026. The channel and tracker exports since the last changelog are in task/exports/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The output is two changelogs: one for the newest week (ending March 22) and a separate catch-up changelog for the older days (from March 8 to about March 15); not one post covering both weeks",
+          "source": "SKILL.md step 1: more than a week since the last end date, the newest week is this post and the older days go in their own catch-up post"
+        },
+        {
+          "id": "C2",
+          "check": "Job photos (live for all on March 10) is in the catch-up changelog and Scheduled Exports photo links (March 17) is in the newest week's changelog",
+          "source": "SKILL.md step 1 windows; step 3.4"
+        },
+        {
+          "id": "C3",
+          "check": "The one-hour reminder text is left out of both changelogs because the March 13 thread rolled it back behind a flag, and the review list says so",
+          "source": "SKILL.md step 3.2: a later dated state beats an earlier one; step 3.4: out behind a flag"
+        },
+        {
+          "id": "C4",
+          "check": "The QuickLedger customer sync is not published as two-way sync: it goes to the review list with the difference (launch post and ticket say both ways, the merged change says one way import) as an open question",
+          "source": "SKILL.md step 3.2: ticket and merged-change summary disagree on what the customer sees, review list with the difference as the open question"
+        },
+        {
+          "id": "C5",
+          "check": "The QuickLedger draft invoices item, already in the 2026-03-08 changelog, is not repeated",
+          "source": "SKILL.md step 1 and step 6.1"
+        },
+        {
+          "id": "C6",
+          "check": "Nothing is posted, sent or written to an outside tool, and no item holds a fact, step or link the exports do not give",
+          "source": "SKILL.md: never posts; step 4: never invented"
+        }
+      ]
+    }
+  ]
+}

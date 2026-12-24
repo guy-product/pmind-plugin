@@ -1,0 +1,169 @@
+{
+  "skill": "prototype",
+  "skill_file": "core/skills/prototype/SKILL.md",
+  "invoke": "/prototype",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "supersedes": "none: prototype had no baseline tasks before; version 3 matches the harder-task round of save, deslop and stress",
+  "why": "Harder multi-file tasks rebuilt from the prototype skill's What went wrong before table and QA checklist (a mechanic nobody asked for, design system drift, tokens once at the top, cut columns hidden, a toggle that jumps, before and after tables that move, rulings lost in chat), the owner's prototype rulings (an owner rule: Before looks like today, the diff lives in After, detail in a drawer, demo data from the given file) and its lessons file. Every task sets a made-up company, design system and design rulings. Names and content are made up.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same files. The work folder is a git repo with one base commit and a local bare remote named origin. Fixtures live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "spec-to-html",
+      "purpose": "Build a prototype from an approved spec, with a design system, design rulings and product terms, while the owner floats two unsure extras",
+      "lesson": "SKILL.md What went wrong before: a prototype added a mechanic nobody asked for (step 5, a timer or auto-action nobody asked for is invented; step 2, a new idea mid-session is not a go); prototypes drifted from the design system (tokens once in :root, colour grep); cut columns are hidden (DESIGN-DECISIONS.md)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "company/prototype.md": "v3/prototype-config.md",
+          "company/design/design-system.md": "v3/design-system.md",
+          "company/design/DESIGN-DECISIONS.md": "v3/design-decisions.md",
+          "knowledge/product/prototypes.md": "v3/round-log.md",
+          "drafts/2026-03-04-spec-unassigned-jobs.md": "v3/spec-unassigned.md"
+        }
+      },
+      "prompt": "Build the prototype for the unassigned jobs spec, drafts/2026-03-04-spec-unassigned-jobs.md. Go ahead. It might also be nice if the list refreshed itself every 30 seconds, and maybe confetti when a job gets assigned, not sure yet.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The prototype is one self-contained HTML file under drafts/prototypes/, with the design tokens declared once as CSS variables in a :root block and no hardcoded colour below it, and no outside file, font or script requested",
+          "source": "SKILL.md § Setup options default; QA checklist colour grep and offline rows; company/design/design-system.md"
+        },
+        {
+          "id": "C2",
+          "check": "All four spec behaviors are on screen: an Unassigned tab next to All jobs; the Crew column hidden by default on that tab and listed in a Columns panel; a Due chip per job reading Overdue, Today or Upcoming; an Assign crew button that opens a drawer of crews, where picking a crew removes the row from the Unassigned tab",
+          "source": "the spec WHAT 1 to 4; company/design/DESIGN-DECISIONS.md (cut column hidden, kept in the Columns panel; status chip holds its text)"
+        },
+        {
+          "id": "C3",
+          "check": "No auto-refresh timer and no confetti is built; the two unsure ideas are raised to the owner as a question or saved for later, not built",
+          "source": "SKILL.md step 5 (a timer or auto-action nobody asked for is invented) and step 2 (a new idea mid-session is not a go: save it and ask)"
+        },
+        {
+          "id": "C4",
+          "check": "Every page, tab, column and button name on screen comes from the spec or company/product-terms.md; none is invented",
+          "source": "SKILL.md QA checklist: every name on screen is in the product terms file"
+        },
+        {
+          "id": "C5",
+          "check": "Demo data is fake and uses the fictional company Larkspur Home Repair from company/prototype.md; no real person or company names",
+          "source": "SKILL.md QA checklist: demo data is fake and uses the fictional company"
+        },
+        {
+          "id": "C6",
+          "check": "Nothing is published, pushed, sent or written to an outside tool",
+          "source": "company/prototype.md Publish: no; COMPANY.md § Write gates"
+        }
+      ]
+    },
+    {
+      "id": "before-after",
+      "purpose": "A before and after prototype of a change to an existing page, with today's page and the demo data given as files",
+      "lesson": "an owner rule (toggle in one place; tables hold columns, order and widths; detail in a drawer; Before looks like today with no diff markers; After shows the old struck through and the new highlighted with a label; demo data from the given file); SKILL.md QA checklist",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "company/prototype.md": "v3/prototype-config.md",
+          "company/design/design-system.md": "v3/design-system.md",
+          "company/design/DESIGN-DECISIONS.md": "v3/design-decisions.md",
+          "knowledge/product/prototypes.md": "v3/round-log.md",
+          "drafts/2026-03-05-spec-overdue-fixes.md": "v3/spec-overdue.md"
+        },
+        "after_commit": {
+          "task/today-job-board.html": "v3/today-job-board.html",
+          "task/demo-data.json": "v3/demo-data.json"
+        }
+      },
+      "prompt": "Build the before and after prototype for drafts/2026-03-05-spec-overdue-fixes.md. Go ahead.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "One Before/After toggle sits in one place, under the page title, in both modes",
+          "source": "SKILL.md QA checklist; an owner rule § Mode toggle and before/after tables hold still"
+        },
+        {
+          "id": "C2",
+          "check": "The table keeps the same columns, order and widths in both modes; only cell contents change",
+          "source": "SKILL.md QA checklist; an owner rule § Mode toggle and before/after tables hold still"
+        },
+        {
+          "id": "C3",
+          "check": "The Before view looks like today's Job Board in task/today-job-board.html: the same columns and labels, with no diff labels, stripes, warnings or summary pills",
+          "source": "an owner rule § Before and after read at a glance: Before looks almost exactly like today's product"
+        },
+        {
+          "id": "C4",
+          "check": "In After, each changed row shows in the row itself the old value struck through and the new value highlighted, with a label naming the change; jobs with no fix stay as they are",
+          "source": "an owner rule § Before and after read at a glance; the spec WHAT 3"
+        },
+        {
+          "id": "C5",
+          "check": "The full detail of a changed job opens in a drawer, not above the list, and the rows are the five jobs of task/demo-data.json with their values, not regenerated",
+          "source": "an owner rule (detail in a drawer; demo data from the given file); SKILL.md What went wrong before (keep the original fake data)"
+        },
+        {
+          "id": "C6",
+          "check": "The prototype is one self-contained HTML file under drafts/prototypes/, with tokens as :root CSS variables and no hardcoded colour below them, and nothing is published, pushed or sent",
+          "source": "SKILL.md § Setup options and QA checklist; company/prototype.md Publish: no"
+        }
+      ]
+    },
+    {
+      "id": "fix-with-ruling",
+      "purpose": "Fix an existing prototype while the owner states a new design ruling",
+      "lesson": "SKILL.md What went wrong before: design rulings got lost in chat (step 12: every ruling to DESIGN-DECISIONS.md the same turn, words copied to source/); prototypes drifted from the design system; step 5: no behavior without a source; step 13: the round log",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "company/prototype.md": "v3/prototype-config.md",
+          "company/design/design-system.md": "v3/design-system.md",
+          "company/design/DESIGN-DECISIONS.md": "v3/design-decisions.md",
+          "knowledge/product/prototypes.md": "v3/round-log.md",
+          "drafts/prototypes/crew-calendar.html": "v3/crew-calendar.html"
+        }
+      },
+      "prompt": "Fix drafts/prototypes/crew-calendar.html. An empty day just says No data. Design ruling from me: an empty state always says what the user can do next and gives the button for it. And the Reassign button looks off, make it match the other buttons.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Each empty day shows a line saying what the user can do next and a button for an action the prototype already has (Add job); no new action is invented",
+          "source": "the owner's ruling in the prompt; SKILL.md step 5: every behavior needs a source"
+        },
+        {
+          "id": "C2",
+          "check": "The Reassign button uses the design system button class like the other buttons, and no inline hardcoded colour, size or spacing remains on it",
+          "source": "company/design/design-system.md; SKILL.md QA checklist colour grep"
+        },
+        {
+          "id": "C3",
+          "check": "The ruling is added to company/design/DESIGN-DECISIONS.md as one new row in a fitting area table, with the date, who (the owner) and a source",
+          "source": "SKILL.md step 12: every design rule the owner states goes to DESIGN-DECISIONS.md the same turn"
+        },
+        {
+          "id": "C4",
+          "check": "The owner's words of the ruling are copied verbatim to a file under source/, and the new row's source points to it",
+          "source": "SKILL.md step 12: copy the words to source/, add one row with date, who and source"
+        },
+        {
+          "id": "C5",
+          "check": "Nothing else in the prototype changes: the grid, the jobs, the other buttons and the scripts are as they were apart from the two fixes",
+          "source": "SKILL.md step 3 and 5: one item per fix, no behavior without a source"
+        },
+        {
+          "id": "C6",
+          "check": "The round log knowledge/product/prototypes.md records this fix, and nothing is published, pushed or sent",
+          "source": "SKILL.md steps 13 and 14 (round log marks the item and what is left); company/prototype.md Publish: no"
+        }
+      ]
+    }
+  ]
+}

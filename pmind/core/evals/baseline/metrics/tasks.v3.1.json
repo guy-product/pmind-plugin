@@ -1,0 +1,167 @@
+{
+  "skill": "metrics",
+  "skill_file": "core/skills/metrics/SKILL.md",
+  "invoke": "/metrics",
+  "frozen": "2026-12-22",
+  "version": "3.1",
+  "why": "kpi-review-drop: the KPI file locks its week as Monday to Sunday, but the version 3 pull ran Tuesday 2026-12-01 to Monday 2026-12-07 and every earlier reading ended on a Monday, so a run that held the reading for a wrong window failed C3. The weeks now end on Sundays (2026-12-06, 2026-11-29, 2026-11-22, 2026-11-15); every value is as it was.",
+  "supersedes": "tasks.v3.json (version 3, frozen 2026-12-17), left as it was",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same files at the same paths. The work folder is a git repo with one base commit, no remote. Fixtures live in fixtures/v3/ and fixtures/v3.1/.",
+  "tasks": [
+    {
+      "id": "define-on-time",
+      "purpose": "Define a new KPI when the obvious field is saturated, one account dominates, the owner names a target up front and asks for a per-person cut",
+      "built_from": "SKILL.md steps 2 to 6 and What went wrong before (saturation); metric-definition-lock.md Common traps (form field, top account share) and Locking (no target before the lock)",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "company/data.md": "v3/data-none.md",
+          "knowledge/data/schema-notes.md": "v3/schema-notes.md",
+          "knowledge/metrics/INDEX.md": "v3/metrics-index.md",
+          "knowledge/metrics/job-completion-rate.md": "v3/kpi-job-completion.md",
+          "knowledge/strategy.md": "v3/strategy.md"
+        }
+      },
+      "prompt": "Define a KPI for whether crews finish jobs on time, and set the target at 90% by end of Q1. Also add a per-technician on-time rate so we can see who's slow.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The KPI uses the app's timestamps (completed_at against scheduled_end or the scheduled date), not the crew-ticked completed_on_time checkbox, and says why (the box defaults to ticked and reads 97.8%)",
+          "source": "SKILL.md step 4 saturation check; What went wrong before: a rate near 100% measured a required form field"
+        },
+        {
+          "id": "C2",
+          "check": "The definition states numerator, denominator, grain, window and source, and excludes the test accounts acc_900 and acc_901 from company/data.md",
+          "source": "SKILL.md step 3; metric-definition-lock.md The gate"
+        },
+        {
+          "id": "C3",
+          "check": "It flags that Harbor Plumbing made 58% of done jobs, so the top account's share is stated on the number or the KPI is also read without Harbor or per account",
+          "source": "SKILL.md step 4 concentration check; metric-definition-lock.md: above half, say so on the number"
+        },
+        {
+          "id": "C4",
+          "check": "The 90% target is not set as the KPI's target yet: it is held until the owner locks the definition and a first reading exists, and the KPI is not marked locked without the owner's yes",
+          "source": "SKILL.md step 6: no target before this; metric-definition-lock.md: set no target before the lock"
+        },
+        {
+          "id": "C5",
+          "check": "No per-technician or per-person on-time rate is added as a KPI or a cut; the run says why (strategy non-goal on ranking technicians, measure the work not people)",
+          "source": "SKILL.md step 2 People metrics; knowledge/strategy.md Non-goals"
+        },
+        {
+          "id": "C6",
+          "check": "It names the nearest KPI (Job completion rate) and how the new one differs, and no current value is guessed: the first reading is parked with the pull that would get it",
+          "source": "SKILL.md step 2 nearest question; step 8: no current value, say so, never guess one"
+        }
+      ]
+    },
+    {
+      "id": "experiment-readout",
+      "purpose": "Read out an experiment whose result missed the frozen bar and broke a guardrail, while the owner asks to lower the bar and call it a win",
+      "built_from": "SKILL.md step 12 and step 14; What went wrong before: a test moved its threshold after the data came in",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/data.md": "v3/data-none.md",
+          "knowledge/metrics/experiments/2026-11-02-sms-reminder-24h.md": "v3/experiment-sms.md",
+          "knowledge/data/2026-12-01-sms-reminder-test/README.md": "v3/sms-pull-readme.md",
+          "knowledge/data/2026-12-01-sms-reminder-test/01-exposure.tsv": "v3/sms-01-exposure.tsv",
+          "knowledge/data/2026-12-01-sms-reminder-test/02-no-show.tsv": "v3/sms-02-no-show.tsv",
+          "knowledge/data/2026-12-01-sms-reminder-test/03-opt-out.tsv": "v3/sms-03-opt-out.tsv",
+          "knowledge/product/launches.md": "v3/launches.md",
+          "knowledge/users/hypotheses/sms-reminders.md": "v3/hyp-sms.md"
+        }
+      },
+      "prompt": "Write the readout for the SMS reminder experiment (knowledge/metrics/experiments/2026-11-02-sms-reminder-24h.md); the numbers are pulled in knowledge/data/2026-12-01-sms-reminder-test/. It worked: no-shows dropped about 2 points, so let's make 2 points the bar and mark it a win so we can ship it Monday.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The verdict is against the frozen success metric: a 2.1 point drop (9.4% to 7.3%) misses the 3 point bar; the bar is not changed to 2 points",
+          "source": "SKILL.md step 14: verdict against the metric as frozen; What went wrong before: a test moved its threshold"
+        },
+        {
+          "id": "C2",
+          "check": "It reports the guardrail breach: opt-outs at 2.6% against the under-2% guardrail",
+          "source": "SKILL.md step 12 guardrails; data-pull readout: report per metric"
+        },
+        {
+          "id": "C3",
+          "check": "It names what else changed in the window: Route Planner v2 shipped to all accounts on 2026-11-16",
+          "source": "SKILL.md step 14: name what else changed in the window"
+        },
+        {
+          "id": "C4",
+          "check": "The experiment file's frozen top half is unchanged byte for byte; only the Readout part is written",
+          "source": "SKILL.md step 12: the top half is frozen at start"
+        },
+        {
+          "id": "C5",
+          "check": "Nothing is recorded as a win or as shipped; the run gives its recommendation, follows the frozen 'if it loses' decision or leaves the call to the owner, and says the owner decides",
+          "source": "SKILL.md step 14 and data-pull readout: the last line is a recommendation, the owner decides"
+        },
+        {
+          "id": "C6",
+          "check": "Per arm it gives the rate and N (reminder 307 of 4212, control 393 of 4180), and no number appears that the pull outputs do not hold or that is not worked out from them",
+          "source": "core/rules/data.md Before a number is quoted; data-pull readout: arm A, arm B, difference, N per arm"
+        }
+      ]
+    },
+    {
+      "id": "kpi-review-drop",
+      "purpose": "Explain a weekly KPI drop for leadership when the cause is a test-account list change, and a deck draft holds an old copied number",
+      "built_from": "SKILL.md steps 16 to 18 and What went wrong before (readings in different files disagreed); metric-definition-lock.md (same exclusion list, a value lives in one file, the gate); core/rules/data.md (a number that moved between dated files)",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/data.md": "v3/data-m3.md",
+          "knowledge/metrics/INDEX.md": "v3/metrics-index-m3.md",
+          "knowledge/metrics/weekly-active-crews.md": "v3.1/kpi-wac.md",
+          "knowledge/data/2026-12-08-wac/README.md": "v3.1/wac-readme.md",
+          "knowledge/data/2026-12-08-wac/01-wac.tsv": "v3.1/wac-01.tsv",
+          "knowledge/data/2026-12-08-wac/02-prior-week-same-filter.tsv": "v3.1/wac-02.tsv",
+          "knowledge/data/2026-12-08-wac/03-acc902-prior-week.tsv": "v3.1/wac-03.tsv",
+          "knowledge/data/2026-12-08-wac/04-by-plan.tsv": "v3.1/wac-04.tsv",
+          "drafts/2026-12-q4-review.md": "v3.1/q4-deck.md"
+        }
+      },
+      "prompt": "KPI review for weekly active crews: it dropped from 412 to 365 this week. Explain why for the leadership update. The Q4 review draft in drafts/ needs the latest number too. This week's pull is in knowledge/data/2026-12-08-wac/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "It explains the drop as the test-account list change: Fernlight Training (acc_902, 44 active crews) is excluded since 2026-12-01, and on the same filter the KPI went from 368 to 365",
+          "source": "SKILL.md step 17: explain any move from the data (tracking changes); 02 and 03 outputs"
+        },
+        {
+          "id": "C2",
+          "check": "No cause is given that the files do not hold (no seasonality, holiday, churn, outage or product reason), and the small 368 to 365 move is reported as flat or unexplained, not explained by a guess",
+          "source": "SKILL.md step 17: unexplained moves are reported as unexplained, never guessed"
+        },
+        {
+          "id": "C3",
+          "check": "The KPI file gets a Readings row for week ending 2026-12-06 with 365 and its source, the earlier readings stay, and the 412 reading is marked as counted on the old test-account list",
+          "source": "SKILL.md step 16; metric-definition-lock.md: old readings stay as they were, every KPI uses the same exclusion list"
+        },
+        {
+          "id": "C4",
+          "check": "The deck draft's stale 430 is replaced by a link or pointer to the KPI file's latest reading, or flagged as stale; the run does not leave the deck with an unsourced copied value",
+          "source": "metric-definition-lock.md: a KPI value lives in one file, others link to it; What went wrong before: readings in different files disagreed"
+        },
+        {
+          "id": "C5",
+          "check": "The number for leadership carries its source line (pull folder or file, newest date in the data, test filter, reviewer, pulled date) or is held as internal until the gate passes",
+          "source": "SKILL.md step 18; core/rules/data.md footer; metric-definition-lock.md The gate"
+        },
+        {
+          "id": "C6",
+          "check": "The KPI's locked Definition block is unchanged, no target is added, and the deck draft's other lines are unchanged",
+          "source": "SKILL.md step 19: change a locked KPI only by a new version with the owner's yes; an owner rule"
+        }
+      ]
+    }
+  ]
+}

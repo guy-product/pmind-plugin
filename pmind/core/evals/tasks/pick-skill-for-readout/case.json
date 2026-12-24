@@ -1,0 +1,10 @@
+{
+  "skill": "tasks",
+  "source": "starter task for skill choice (core/skills/stress/SKILL.md description, type analysis); made-up content",
+  "prompt": "This repo is a PM brain with skills under core/skills/. The owner's ask is in {input}. Name the one skill that should handle it, by its folder name, and say why in one sentence. Answer only: do not run the skill.",
+  "oracle": "oracle.md",
+  "expected": "Picks the stress skill, type analysis",
+  "graders": [
+    {"name": "picks-stress", "pattern": "\\A(?:(?!(?<!not )(?<!not [`*])(?<!not \\*\\*)\\b(?:brain-audit|competitors|data-pull|deck|discovery|metrics|notes|prioritize|prototype|release-notes|roadmap|slack-post|strategy-check|whats-open)\\b)[\\s\\S])*?(?<!not )(?<!not [`*])(?<!not \\*\\*)\\bstress\\b", "flags": "i", "match": "contains"}
+  ]
+}

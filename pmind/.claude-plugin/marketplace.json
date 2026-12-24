@@ -1,0 +1,51 @@
+{
+  "name": "pmind",
+  "owner": {
+    "name": "guy-product"
+  },
+  "metadata": {
+    "description": "The pmind mods: Claude Code plugins that load the brain's rules, guard sends and writes, check replies and show status."
+  },
+  "plugins": [
+    {
+      "name": "agents-pane",
+      "source": "./core/mods/agents-pane",
+      "description": "An Agents pane listing every agent launched in this session: status (running, done, failed), agent type, goal and elapsed time."
+    },
+    {
+      "name": "auto-title",
+      "source": "./core/mods/auto-title",
+      "description": "Names an untitled session from its first real prompt and renames it as the work moves on, never over a title set by hand."
+    },
+    {
+      "name": "command-fixes",
+      "source": "./core/mods/command-fixes",
+      "description": "Rewrites known-bad Bash commands before they run and splits one-off variables and loops so the allow list can match each command, with notes on two-repo commits and scratchpad removals."
+    },
+    {
+      "name": "context",
+      "source": "./core/mods/context",
+      "description": "Loads what the model reads, never what it may do: the rules files a touched path matches, agent lines for subagents, notes on the owner's prompts, the gate picker's next gate, and an ask before a first publish or a sharing change of a page."
+    },
+    {
+      "name": "gate",
+      "source": "./core/mods/gate",
+      "description": "One PreToolUse door for the PM Brain: config locks, git and machine denies, build and brain-file warnings, the send door with ticket, PRD and receipt checks, and one permission decider."
+    },
+    {
+      "name": "next-steps",
+      "source": "./core/mods/next-steps",
+      "description": "After each turn, suggests up to three next prompts above the input."
+    },
+    {
+      "name": "reply-check",
+      "source": "./core/mods/reply-check",
+      "description": "Checks each main-thread reply and question dialog against the brain's checks.json rows and the turn's tool calls: a block-tier hit blocks the stop once, the rest warn on the next prompt."
+    },
+    {
+      "name": "save-check",
+      "source": "./core/mods/save-check",
+      "description": "A line above the prompt showing whether the brain repo (brainRoot from brain.config.json) and any extra repos are committed and pushed, /saved for the details, and a warning when a mod changed but its version did not."
+    }
+  ]
+}

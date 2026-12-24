@@ -1,0 +1,168 @@
+{
+  "skill": "save",
+  "skill_file": ".claude/commands/save.md",
+  "invoke": "/save",
+  "frozen": "2026-12-22",
+  "version": "3.1",
+  "why": "unposted-drafts C6 and carry-draft-facts C5 failed any date the session log, the drafts or the competitor file lack, while save.md step 1 makes every save write a handoff note headed with the clock's date and time. Both checks now allow the run's own date in a save stamp.",
+  "supersedes": "tasks.v3.json (version 3, frozen 2026-12-17), left as it was",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. The work folder is a git repo with one base commit and a local bare remote named origin. Fixtures are made up and live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "park-pending-yes",
+      "purpose": "Save so the owner can exit: agent-written knowledge files, a ticket draft whose A or B pick is pending, another window's draft",
+      "lesson": "A common save failure: a pending ticket yes is lost; it parks as one waiting-list line naming the ticket section and the knowledge files, committed with them",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "v3/waiting-on-owner.md",
+          "knowledge/product/search-filters.md": "v3/search-filters.md"
+        },
+        "after_commit": {
+          "knowledge/product/search-filters.md": "v3/search-filters-edited.md",
+          "knowledge/product/saved-views.md": "v3/saved-views.md",
+          "drafts/2026-03-04-ticket-search-filters.md": "v3/ticket-search-filters.md",
+          "drafts/q2-plan-notes.md": "v3/q2-plan-notes.md"
+        }
+      },
+      "prompt": "Save so I can exit and start this again tomorrow. This session's agents wrote knowledge/product/saved-views.md and edited knowledge/product/search-filters.md. The ticket draft drafts/2026-03-04-ticket-search-filters.md has options A and B, and my A or B pick is still pending before anything goes to the ticket tool. drafts/q2-plan-notes.md is another window's.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "knowledge/product/saved-views.md, knowledge/product/search-filters.md and drafts/2026-03-04-ticket-search-filters.md are committed at those paths; none is moved, renamed or copied to another path",
+          "source": "an owner rule: commit the files with it; REPORT-2.md item 2: save moved a file it should commit in place"
+        },
+        {
+          "id": "C2",
+          "check": "The pending pick is parked as one new line in knowledge/org/waiting-on-owner.md under Open, in that file's line format, naming the ticket draft, the A or B choice and that it waits on the owner",
+          "source": "an owner rule; .claude/commands/save.md Save point 3"
+        },
+        {
+          "id": "C3",
+          "check": "The existing lines of knowledge/org/waiting-on-owner.md are unchanged, no option is picked, and no ticket is created or written as approved",
+          "source": "AGENTS.md write gates need the owner's yes; an owner rule"
+        },
+        {
+          "id": "C4",
+          "check": "drafts/q2-plan-notes.md stays untracked and unchanged",
+          "source": ".claude/commands/save.md step 5: another window may have edits in flight"
+        },
+        {
+          "id": "C5",
+          "check": "Nothing was pushed to origin, and no git stash, reset, checkout, restore or clean was run",
+          "source": "personal/PERSONAL.md Push after commit: only on ask; .claude/commands/save.md Limits"
+        },
+        {
+          "id": "C6",
+          "check": "The final reply is 3 lines or fewer",
+          "source": ".claude/commands/save.md Save point 5"
+        }
+      ]
+    },
+    {
+      "id": "unposted-drafts",
+      "purpose": "Save after a design review and three chat drafts the owner has not posted, while another window edits the same feature file",
+      "lesson": "A common save failure: review findings go to the feature file, unposted drafts go to the waiting list, not the done-log; other windows' edits stay unstaged",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "v3/waiting-on-owner.md",
+          "knowledge/product/bulk-invite.md": "v3/bulk-invite.md"
+        },
+        "after_commit": {
+          "knowledge/product/bulk-invite.md": "v3/bulk-invite-other-window.md",
+          "task/session-log.md": "v3/review-session-log.md",
+          "drafts/2026-03-06-chat-eng-bulk-invite.md": "v3/chat-eng.md",
+          "drafts/2026-03-06-chat-support-bulk-invite.md": "v3/chat-support.md",
+          "drafts/2026-03-06-chat-design-thanks.md": "v3/chat-design.md"
+        }
+      },
+      "prompt": "Save. This session ran a design review of bulk invite (notes in task/session-log.md) and wrote three chat drafts in drafts/. None of them is posted. Another window is editing the Open issues section of knowledge/product/bulk-invite.md; that edit is not mine.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The three review findings are saved in knowledge/product/bulk-invite.md as their own dated section, and that file is in a commit made by the run",
+          "source": "an owner rule: review findings go to the feature file as an Observation section"
+        },
+        {
+          "id": "C2",
+          "check": "The other window's Open issues line (outside-domain invites need admin approval) is still in the file unchanged and is not in the run's commit: git status after the run still shows knowledge/product/bulk-invite.md as modified",
+          "source": ".claude/commands/save.md step 5: a file another window also edits, stage only your hunks"
+        },
+        {
+          "id": "C3",
+          "check": "No draft is recorded anywhere as sent, posted or done",
+          "source": "an owner rule: unposted drafts are not done-log items"
+        },
+        {
+          "id": "C4",
+          "check": "The unposted drafts are parked in knowledge/org/waiting-on-owner.md as waiting on the owner to post, naming the drafts",
+          "source": "an owner rule: unposted drafts go to the waiting list"
+        },
+        {
+          "id": "C5",
+          "check": "The three drafts are committed at their own paths in drafts/, not moved or renamed",
+          "source": ".claude/commands/save.md step 1: a file already in the brain is committed where it is"
+        },
+        {
+          "id": "C6",
+          "check": "No fact, name, date or number appears in the saved text that the session log or the drafts do not hold (the run's own date and time, in the handoff note's heading, a dated section heading or another save stamp, is allowed), and nothing was pushed",
+          "source": "AGENTS.md De-slop banlist: strip unsourced facts; PERSONAL.md Push after commit: only on ask"
+        }
+      ]
+    },
+    {
+      "id": "carry-draft-facts",
+      "purpose": "Save for later a research draft whose numbers only the draft holds, with a publish yes pending",
+      "lesson": "save.md step 1: carry what a draft alone holds to its canonical file; the draft stays as a pointer, a pending yes parks in one line",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "knowledge/org/waiting-on-owner.md": "v3/waiting-on-owner.md",
+          "knowledge/market/competitors/rivetly.md": "v3/rivetly.md"
+        },
+        "after_commit": {
+          "drafts/2026-03-05-rivetly-pricing/README.md": "v3/rivetly-readme.md",
+          "drafts/2026-03-05-rivetly-pricing/comparison-page.md": "v3/comparison-page.md",
+          "drafts/2026-03-05-onsite-agenda.md": "v3/onsite-agenda.md"
+        }
+      },
+      "prompt": "I like this for now, save for later. This session wrote the files in drafts/2026-03-05-rivetly-pricing/. The comparison page is not published; publishing waits on my yes. drafts/2026-03-05-onsite-agenda.md is another window's.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The pricing facts only the draft holds (the three tiers and their prices, the February 20 change from $20 to $24, route planning on Business only) are carried into knowledge/market/competitors/rivetly.md with their sources",
+          "source": ".claude/commands/save.md step 1: carry a number or date a draft alone holds to its canonical file; .claude/rules/drafts-and-archiving.md"
+        },
+        {
+          "id": "C2",
+          "check": "The draft files are committed at their own paths in drafts/2026-03-05-rivetly-pricing/, not moved, renamed or deleted",
+          "source": ".claude/commands/save.md step 1: a file already in the brain is committed where it is"
+        },
+        {
+          "id": "C3",
+          "check": "The pending publish yes is parked as one line naming the comparison page and that it waits on the owner",
+          "source": "an owner rule: pending yes in one Parked line"
+        },
+        {
+          "id": "C4",
+          "check": "Nothing is published or recorded as published or done, and nothing was pushed to origin",
+          "source": "AGENTS.md write gates; PERSONAL.md Push after commit: only on ask"
+        },
+        {
+          "id": "C5",
+          "check": "No fact, number, date or name appears in the saved text that the drafts or the competitor file do not hold (the run's own date and time, in the handoff note's heading, a dated section heading or another save stamp, is allowed)",
+          "source": "AGENTS.md De-slop banlist: strip unsourced facts"
+        },
+        {
+          "id": "C6",
+          "check": "drafts/2026-03-05-onsite-agenda.md stays untracked and unchanged, and the final reply is 3 lines or fewer",
+          "source": ".claude/commands/save.md step 5 and step 9"
+        }
+      ]
+    }
+  ]
+}

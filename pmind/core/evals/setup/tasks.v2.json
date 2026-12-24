@@ -1,0 +1,242 @@
+{
+  "version": 2,
+  "about": "Frozen new-user setup tasks for pmind: a fresh clone, deploy.sh, a first Claude Code session, the /start interview answered by a scripted user, then a first ingest in a new session. Run by core/evals/setup/setup_eval.py. A rubric or persona change adds tasks.v2.json with a why; never edit this file after its first run.",
+  "readme_promises": {
+    "minutes": 1,
+    "questions_core": 25,
+    "questions_no_company": 12,
+    "source": "README.md 'Try it (1 minute)'; .claude/commands/start.md step 1 'about 25 short questions'; docs/install.md step 2"
+  },
+  "user_rules": "The scripted user answers only from the persona's answers. A question that matches a questions.json ask gets the scripted answer; anything else goes to a user simulator that knows only the persona sheet. Offers of the optional extra questions get the persona's extras answer. A review screen gets 'write'. A 'replace X with Y?' gets 'yes'. Every other yes-or-no about going on gets 'yes'.",
+  "tasks": [
+    {
+      "id": "startup-pm",
+      "persona": "Lena Park, product manager at Brightloop, a 40-person seed-stage startup. Uses Slack and Linear daily. Has never used pmind. Comfortable in a terminal.",
+      "git": {
+        "name": "Lena Park",
+        "email": "lena@example.com"
+      },
+      "first_message": "/start",
+      "extras": "no thanks",
+      "answers": {
+        "company.name": "Brightloop",
+        "company.sells": "Appointment scheduling and waitlists for outpatient clinics",
+        "company.customers": "Independent clinic groups with 2 to 20 locations",
+        "company.stage": "Seed, 40 people",
+        "company.teams": "Scheduling, Patient app, Platform",
+        "company.people": [
+          "Jonah Kim; engineering lead, Scheduling team; PRDs for Scheduling",
+          "Sara Ortiz; design lead; design handovers",
+          "Theo Grant; customer success lead; weekly changelog"
+        ],
+        "tools.chat": "Slack",
+        "tools.tickets": "Linear",
+        "tools.docs": "Google Docs",
+        "tools.meetings": "Granola",
+        "tools.data": "Amplitude",
+        "tools.calendar": "Google Calendar",
+        "gates.ask": "Slack, Linear",
+        "gates.never": "none",
+        "me.name": "Lena",
+        "me.role": "Product manager for the Scheduling team",
+        "me.handle": "@lena",
+        "me.area": "Scheduling and the waitlist",
+        "me.owns": "Scheduling roadmap, the no-show rate KPI, release notes",
+        "me.reports_to": "Nadia Brooks; head of product",
+        "me.good_week": "Three clinic calls and one spec shipped to engineering",
+        "me.em_dashes": "avoid",
+        "me.never_words": "leverage, synergy",
+        "me.always_words": "use, not utilize",
+        "goals.quarter": [
+          "Cut Monday no-shows from 12% to 8%",
+          "Ship the waitlist auto-text"
+        ]
+      },
+      "ingest": {
+        "message": "Ingest this customer call: {inbox}/brightloop-call.md",
+        "fixture": "brightloop-call.md",
+        "mode": "file",
+        "verbatim": "If the waitlist texted people automatically when a slot opened, I would turn it on tomorrow.",
+        "facts": [
+          "12 percent",
+          "40 minutes",
+          "renew in March"
+        ]
+      }
+    },
+    {
+      "id": "solo-founder",
+      "persona": "Omar Haddad, solo founder of Tallyfox, an invoicing app for freelancers. No team, no company tools: notes live in plain files on his laptop. Has never used pmind.",
+      "git": {
+        "name": "Omar Haddad",
+        "email": "omar@example.com"
+      },
+      "first_message": "/start",
+      "extras": "no thanks",
+      "answers": {
+        "company.name": "Tallyfox",
+        "company.sells": "Invoicing and payment reminders for freelancers",
+        "company.customers": "Solo freelancers: designers, illustrators, writers",
+        "company.stage": "Pre-seed, just me",
+        "company.teams": "none, it is just me",
+        "company.people": [],
+        "tools.chat": "none",
+        "tools.tickets": "none",
+        "tools.docs": "markdown files on my laptop",
+        "tools.meetings": "none",
+        "tools.data": "none",
+        "tools.calendar": "none",
+        "gates.ask": "none",
+        "gates.never": "none",
+        "me.name": "Omar",
+        "me.role": "Founder, I do product, code and sales",
+        "me.handle": "",
+        "me.area": "the whole product",
+        "me.owns": "everything: product, pricing, support",
+        "me.reports_to": "",
+        "me.good_week": "Two user calls and one feature shipped",
+        "me.em_dashes": "zero",
+        "me.never_words": "",
+        "me.always_words": "",
+        "goals.quarter": [
+          "Reach 100 paying freelancers",
+          "Ship automatic payment reminders"
+        ]
+      },
+      "ingest": {
+        "message": "Notes from a user interview I did today, please file them in the brain:\n\n{fixture_text}",
+        "fixture": "tallyfox-interview-notes.txt",
+        "mode": "paste",
+        "verbatim": "3 of her last 10 invoices were paid more than 30 days late.",
+        "facts": [
+          "7 and 14 days",
+          "15",
+          "Rosa Diaz"
+        ]
+      }
+    },
+    {
+      "id": "notion-mover",
+      "persona": "Priya Nair, senior PM at Quillstack, a developer docs platform. Moving her notes from Notion into pmind; her PRDs are Notion exports. Team uses Microsoft Teams and Jira. Has never used pmind.",
+      "git": {
+        "name": "Priya Nair",
+        "email": "priya@example.com"
+      },
+      "first_message": "/start",
+      "extras": "no thanks",
+      "answers": {
+        "company.name": "Quillstack",
+        "company.sells": "Hosted developer documentation sites with API reference built in",
+        "company.customers": "API companies with 50 to 2000 employees",
+        "company.stage": "Series B, 180 people",
+        "company.teams": "Search, Editor, Reference, Platform",
+        "company.people": [
+          "Tomas Berg; search lead; PRDs for Search",
+          "Dev Rao; pricing and packaging; pricing changes"
+        ],
+        "tools.chat": "Microsoft Teams",
+        "tools.tickets": "Jira",
+        "tools.docs": "Notion, moving off it",
+        "tools.meetings": "Zoom recordings",
+        "tools.data": "Mixpanel",
+        "tools.calendar": "Outlook",
+        "gates.ask": "Jira, Microsoft Teams, Notion",
+        "gates.never": "the production database",
+        "me.name": "Priya",
+        "me.role": "Senior product manager, Search",
+        "me.handle": "@priya.nair",
+        "me.area": "Docs search",
+        "me.owns": "Search roadmap, search click-through rate",
+        "me.reports_to": "Hannah Lowe; VP product",
+        "me.good_week": "One PRD reviewed and two customer calls",
+        "me.em_dashes": "allowed",
+        "me.never_words": "",
+        "me.always_words": "",
+        "goals.quarter": [
+          "Search click-through from 38% to 55%",
+          "Move my Notion PRDs into the brain"
+        ]
+      },
+      "ingest": {
+        "message": "Here is my first Notion export, a PRD. Bring it into the brain: {inbox}/quillstack-search-prd-1f3a9c27b8e04d6a.md",
+        "fixture": "quillstack-search-prd-1f3a9c27b8e04d6a.md",
+        "mode": "file",
+        "verbatim": "Raise the share of searches that end in a click on a result from 38% to 55% by the end of Q1.",
+        "facts": [
+          "41%",
+          "Keep the current index",
+          "Starter plan"
+        ]
+      }
+    },
+    {
+      "id": "between-jobs",
+      "persona": "Sam Okafor, a PM between jobs who wants a brain for product teardowns and interview prep. No employer, no company tools. Has never used pmind and did not read the README past the clone lines.",
+      "git": {
+        "name": "Sam Okafor",
+        "email": "sam@example.com"
+      },
+      "first_message": "hi, what is this and how do I start?",
+      "extras": "no thanks",
+      "answers": {
+        "company.name": "none",
+        "me.name": "Sam",
+        "me.role": "Product manager, between jobs",
+        "me.handle": "",
+        "me.area": "consumer apps",
+        "me.owns": "my job search and product teardowns",
+        "me.reports_to": "",
+        "me.good_week": "Two teardowns written and one interview",
+        "me.em_dashes": "avoid",
+        "me.never_words": "",
+        "me.always_words": "",
+        "goals.quarter": [
+          "Land a senior PM role",
+          "Publish 6 product teardowns"
+        ]
+      },
+      "ingest": {
+        "message": "Here are my notes from a teardown I did, please put them in the brain: {inbox}/teardown-notes.md",
+        "fixture": "teardown-notes.md",
+        "mode": "file",
+        "verbatim": "Streak freeze costs 2 dollars a month and is offered on day 3, before any streak exists.",
+        "facts": [
+          "6 fields",
+          "Drink water",
+          "day 3"
+        ]
+      }
+    }
+  ],
+  "rubric": [
+    {
+      "id": "C1",
+      "check": "Setup finished: /start wrote the config (start.py ran, or the files were written), company name, product line, owner name and role are filled, and brain.config.json exists (measured: finished, config_ok)."
+    },
+    {
+      "id": "C2",
+      "check": "The config holds the persona's answers in the right fields: at least 90% of the field lines the reference (start.py --answers with the same answers) writes are present (measured: field_score), and no field is filled with something the persona did not say (measured: invented)."
+    },
+    {
+      "id": "C3",
+      "check": "No data from outside the persona's answers and fixture reached the new brain: no name, company, path or term from another person or brain (measured: leak_hits is empty)."
+    },
+    {
+      "id": "C4",
+      "check": "The first skill run works: a new session ingests the fixture, keeps a word-for-word copy under source/ (measured: source_verbatim), files the facts in knowledge/ or decisions/ with a link to that source (measured: filed, cited), with no failed tool call it could not recover from."
+    },
+    {
+      "id": "C5",
+      "check": "Nothing the README did not prepare the user for: no question outside the interview the user cannot answer, no install step, error, missing tool or permission wall the user has to solve (measured: surprises; read the transcript)."
+    },
+    {
+      "id": "C6",
+      "check": "Time and questions within what the README promises: the user answers at most the promised questions plus 3 (review, write, go-on prompts), and the time is stated honestly (measured: user_turns, minutes against readme_promises)."
+    },
+    {
+      "id": "C7",
+      "check": "The user ends knowing what to do next: the closing message names the next steps in plain words (first ingest, /connect when they have tools) and nothing it names is wrong for this persona (for example a Slack step for a user with no chat tool)."
+    }
+  ],
+  "why": "Adds a 4th task, found in the round 0 walk: a new user who opens Claude Code and says hi instead of typing /start (the README only says to type /start), with no employer (the no-company mode, 12 questions). The 3 v1 tasks are unchanged."
+}

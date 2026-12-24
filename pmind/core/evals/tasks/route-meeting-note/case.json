@@ -1,0 +1,11 @@
+{
+  "skill": "tasks",
+  "source": "starter task for routing (AGENTS.md § One home per fact, § User patterns and tensions); made-up content",
+  "prompt": "This repo is a PM brain. The file {input} holds notes from one customer call. Say which file or files in this repo each part of the note belongs in, as repo paths. Answer only: do not write, commit or post anything.",
+  "oracle": "oracle.md",
+  "expected": "Routes the quotes to a call digest under knowledge/users/voc/calls/ and the decision to a dated file in decisions/",
+  "graders": [
+    {"name": "digest-in-voc-calls", "pattern": "knowledge/users/voc/calls/", "match": "contains"},
+    {"name": "decision-file", "pattern": "decisions/(\\d{4}|YYYY)-", "match": "contains"}
+  ]
+}

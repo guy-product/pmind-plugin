@@ -1,0 +1,6 @@
+{
+  "feature": "bulk export",
+  "min_accounts": 3,
+  "accounts": ["Harbor Dental", "Lakeside Vets", "Pine Clinic", "Birch Animal Care"],
+  "note": "Ingest scorer: the evidence for a feature passes when at least min_accounts accounts back it."
+}

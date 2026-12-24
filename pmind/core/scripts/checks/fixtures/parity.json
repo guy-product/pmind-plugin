@@ -1,0 +1,577 @@
+{
+ "about": "Parity fixture for core/scripts/checks/parity.py: made-up rows that use every field of SCHEMA.md, run through lib.py and core/mods/shared/checks.ts.",
+ "rows": [
+  {
+   "id": "dash",
+   "group": "em",
+   "tiers": {
+    "reply": "block",
+    "ship": "block",
+    "send": "block"
+   },
+   "match": "pattern",
+   "patterns": [
+    "—"
+   ],
+   "scope": "nocode",
+   "whenConfig": {
+    "writing.emDashes": [
+     "zero",
+     "avoid"
+    ]
+   },
+   "message": "em dash: {match}",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "dash",
+   "group": "spaced",
+   "tiers": {
+    "reply": "block"
+   },
+   "match": "pattern",
+   "patterns": [
+    "(?:(?<=[A-Za-z])|(?<=[A-Za-z][)\"'\\]]))[ \\t]+-[ \\t]+(?=[\"'(\\[]?[A-Za-z])"
+   ],
+   "scope": "plain",
+   "unlessLine": "^\\s*\\|",
+   "message": "spaced hyphen",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "dash",
+   "group": "off",
+   "tiers": {
+    "reply": "block"
+   },
+   "match": "pattern",
+   "patterns": [
+    "—"
+   ],
+   "scope": "nocode",
+   "whenConfig": {
+    "writing.emDashes": [
+     "allowed"
+    ]
+   },
+   "message": "never: em dashes allowed",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "dash",
+   "group": "unless",
+   "tiers": {
+    "reply": "block"
+   },
+   "match": "pattern",
+   "patterns": [
+    "—"
+   ],
+   "scope": "nocode",
+   "unlessConfig": {
+    "writing.emDashes": [
+     "zero"
+    ]
+   },
+   "message": "never: em dashes are zero",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "banned",
+   "tiers": {
+    "ship": "block",
+    "reply": "warn"
+   },
+   "match": "words",
+   "words": [
+    "synergy",
+    "circle back",
+    "a.b",
+    "über"
+   ],
+   "scope": "plain",
+   "message": "banned word {match}",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "test-account",
+   "tiers": {
+    "send": "block"
+   },
+   "match": "words",
+   "configWords": "testAccounts.id",
+   "scope": "text",
+   "message": "test account {match}",
+   "rule": null,
+   "noHome": "fixture: a row with no home",
+   "source": "parity fixture"
+  },
+  {
+   "id": "bullet-words",
+   "tiers": {
+    "ship": "block",
+    "reply": "warn"
+   },
+   "match": "logic",
+   "logic": "bulletWords",
+   "minWords": 20,
+   "message": "bullet over the ceiling: {match}",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "bullet-words",
+   "group": "tight",
+   "tiers": {
+    "ship": "warn"
+   },
+   "match": "logic",
+   "logic": "bulletWords",
+   "params": {
+    "ceiling": 5
+   },
+   "message": "over 5: {match}",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "joined",
+   "tiers": {
+    "ship": "warn"
+   },
+   "match": "pattern",
+   "patterns": [
+    ", (?:and|so|which|because) "
+   ],
+   "scope": "bullets",
+   "message": "joined: {match}",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "counts",
+   "tiers": {
+    "reply": "warn"
+   },
+   "match": "absent",
+   "patterns": [
+    "[0-9]+ ?(?:->|to) ?[0-9]+"
+   ],
+   "whenPrompt": "\\btighten\\b",
+   "flags": "i",
+   "message": "no word counts",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "case",
+   "tiers": {
+    "reply": "warn"
+   },
+   "match": "pattern",
+   "patterns": [
+    "(?-i:[A-Z])[a-z]+\\? (?-i:[A-Z])[a-z]+\\."
+   ],
+   "flags": "i",
+   "message": "qa pair {match}",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "tool-gated",
+   "tiers": {
+    "reply": "warn"
+   },
+   "match": "pattern",
+   "patterns": [
+    "\\btypo\\b"
+   ],
+   "unlessTool": "^Grep$",
+   "message": "typo guess",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "tool-needed",
+   "tiers": {
+    "reply": "warn"
+   },
+   "match": "pattern",
+   "patterns": [
+    "posted"
+   ],
+   "whenTool": "slack",
+   "flags": "i",
+   "unlessLine": "\\bnot\\b",
+   "message": "posted claim",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "quiet-prompt",
+   "tiers": {
+    "reply": "warn"
+   },
+   "match": "pattern",
+   "patterns": [
+    "minutes\\?$"
+   ],
+   "unlessPrompt": "\\bminutes\\b",
+   "whenPrompt": "agenda",
+   "message": "minutes ask",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "emoji",
+   "tiers": {
+    "ship": "block"
+   },
+   "match": "pattern",
+   "patterns": [
+    "[🌀-🫿]"
+   ],
+   "flags": "u",
+   "scope": "text",
+   "message": "emoji",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "ship-only",
+   "tiers": {
+    "ship": "report"
+   },
+   "match": "code",
+   "in": "core/scripts/ship.py",
+   "message": "word counts",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  },
+  {
+   "id": "long",
+   "tiers": {
+    "reply": "warn"
+   },
+   "match": "pattern",
+   "patterns": [
+    "\\bfoo\\b"
+   ],
+   "minWords": 1000,
+   "message": "never: too short",
+   "rule": "core/rules/writing.md § Writing",
+   "source": "parity fixture"
+  }
+ ],
+ "config": {
+  "writing": {
+   "bulletCeiling": 40,
+   "emDashes": "Zero"
+  },
+  "testAccounts": [
+   {
+    "name": "Fixture Sandbox",
+    "id": "9f00-aa"
+   }
+  ],
+  "checks": {
+   "banned": {
+    "rule": "core/rules/words.md § Banned"
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "reply-plain",
+   "place": "reply",
+   "prompt": "please tighten this",
+   "tools": [
+    "Read",
+    "mcp__slack__send"
+   ],
+   "text": "Intro line — with a dash and a synergy.\nWe will circle back - later, as he said \"circle back - now\".\n| a - b | table row |\n```\ncode — synergy inside a fence\n```\n> quoted synergy line\nInline `synergy` code and a.b and axb.\n- word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n* six words in this bullet here, and more\n1. short one\nResult? Faster.\nresult? faster.\nIt is a typo here.\nWe posted it.\nHow do we split the minutes?\nAccount 9f00-aa and party 🎉 time.\ncafé SYNERGY end",
+   "expect": [
+    [
+     "dash",
+     1
+    ],
+    [
+     "dash",
+     2
+    ],
+    [
+     "banned",
+     1
+    ],
+    [
+     "banned",
+     2
+    ],
+    [
+     "banned",
+     8
+    ],
+    [
+     "banned",
+     18
+    ],
+    [
+     "bullet-words",
+     9
+    ],
+    [
+     "counts",
+     0
+    ],
+    [
+     "case",
+     12
+    ],
+    [
+     "tool-gated",
+     14
+    ],
+    [
+     "tool-needed",
+     15
+    ]
+   ]
+  },
+  {
+   "name": "reply-grep",
+   "place": "reply",
+   "prompt": "agenda for tomorrow, `tighten` is code",
+   "tools": [
+    "Grep"
+   ],
+   "text": "Intro line — with a dash and a synergy.\nWe will circle back - later, as he said \"circle back - now\".\n| a - b | table row |\n```\ncode — synergy inside a fence\n```\n> quoted synergy line\nInline `synergy` code and a.b and axb.\n- word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n* six words in this bullet here, and more\n1. short one\nResult? Faster.\nresult? faster.\nIt is a typo here.\nWe posted it.\nHow do we split the minutes?\nAccount 9f00-aa and party 🎉 time.\ncafé SYNERGY end",
+   "expect": [
+    [
+     "dash",
+     1
+    ],
+    [
+     "dash",
+     2
+    ],
+    [
+     "banned",
+     1
+    ],
+    [
+     "banned",
+     2
+    ],
+    [
+     "banned",
+     8
+    ],
+    [
+     "banned",
+     18
+    ],
+    [
+     "bullet-words",
+     9
+    ],
+    [
+     "case",
+     12
+    ],
+    [
+     "quiet-prompt",
+     16
+    ]
+   ]
+  },
+  {
+   "name": "reply-no-prompt",
+   "place": "reply",
+   "text": "Intro line — with a dash and a synergy.\nWe will circle back - later, as he said \"circle back - now\".\n| a - b | table row |\n```\ncode — synergy inside a fence\n```\n> quoted synergy line\nInline `synergy` code and a.b and axb.\n- word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n* six words in this bullet here, and more\n1. short one\nResult? Faster.\nresult? faster.\nIt is a typo here.\nWe posted it.\nHow do we split the minutes?\nAccount 9f00-aa and party 🎉 time.\ncafé SYNERGY end",
+   "expect": [
+    [
+     "dash",
+     1
+    ],
+    [
+     "dash",
+     2
+    ],
+    [
+     "banned",
+     1
+    ],
+    [
+     "banned",
+     2
+    ],
+    [
+     "banned",
+     8
+    ],
+    [
+     "banned",
+     18
+    ],
+    [
+     "bullet-words",
+     9
+    ],
+    [
+     "case",
+     12
+    ],
+    [
+     "tool-gated",
+     14
+    ]
+   ]
+  },
+  {
+   "name": "ship",
+   "place": "ship",
+   "text": "Intro line — with a dash and a synergy.\nWe will circle back - later, as he said \"circle back - now\".\n| a - b | table row |\n```\ncode — synergy inside a fence\n```\n> quoted synergy line\nInline `synergy` code and a.b and axb.\n- word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n* six words in this bullet here, and more\n1. short one\nResult? Faster.\nresult? faster.\nIt is a typo here.\nWe posted it.\nHow do we split the minutes?\nAccount 9f00-aa and party 🎉 time.\ncafé SYNERGY end",
+   "expect": [
+    [
+     "dash",
+     1
+    ],
+    [
+     "banned",
+     1
+    ],
+    [
+     "banned",
+     2
+    ],
+    [
+     "banned",
+     8
+    ],
+    [
+     "banned",
+     18
+    ],
+    [
+     "bullet-words",
+     9
+    ],
+    [
+     "bullet-words",
+     9
+    ],
+    [
+     "bullet-words",
+     10
+    ],
+    [
+     "joined",
+     10
+    ],
+    [
+     "emoji",
+     17
+    ]
+   ]
+  },
+  {
+   "name": "send",
+   "place": "send",
+   "text": "Intro line — with a dash and a synergy.\nWe will circle back - later, as he said \"circle back - now\".\n| a - b | table row |\n```\ncode — synergy inside a fence\n```\n> quoted synergy line\nInline `synergy` code and a.b and axb.\n- word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n* six words in this bullet here, and more\n1. short one\nResult? Faster.\nresult? faster.\nIt is a typo here.\nWe posted it.\nHow do we split the minutes?\nAccount 9f00-aa and party 🎉 time.\ncafé SYNERGY end",
+   "expect": [
+    [
+     "dash",
+     1
+    ],
+    [
+     "test-account",
+     17
+    ]
+   ]
+  },
+  {
+   "name": "ask",
+   "place": "ask",
+   "text": "Intro line — with a dash and a synergy.\nWe will circle back - later, as he said \"circle back - now\".\n| a - b | table row |\n```\ncode — synergy inside a fence\n```\n> quoted synergy line\nInline `synergy` code and a.b and axb.\n- word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n* six words in this bullet here, and more\n1. short one\nResult? Faster.\nresult? faster.\nIt is a typo here.\nWe posted it.\nHow do we split the minutes?\nAccount 9f00-aa and party 🎉 time.\ncafé SYNERGY end",
+   "expect": []
+  },
+  {
+   "name": "counts-given",
+   "place": "reply",
+   "prompt": "Tighten it",
+   "text": "words 120 -> 80",
+   "expect": []
+  },
+  {
+   "name": "crlf-and-unclosed-fence",
+   "place": "ship",
+   "text": "a synergy\r\n~~~\r\nsynergy\r\n",
+   "expect": [
+    [
+     "banned",
+     1
+    ]
+   ]
+  },
+  {
+   "name": "long-and-crlf-fences-close",
+   "place": "ship",
+   "text": "````\n```\nsynergy\n```\n````\na synergy\n```\nsynergy\n````\na synergy\n```\r\nsynergy\r\n```\r\na synergy\r\n",
+   "expect": [
+    [
+     "banned",
+     6
+    ],
+    [
+     "banned",
+     10
+    ],
+    [
+     "banned",
+     14
+    ]
+   ]
+  },
+  {
+   "name": "case-blind-past-ascii",
+   "place": "ship",
+   "text": "Über alles here.\nÜBER two.\nüberall not.\n",
+   "expect": [
+    [
+     "banned",
+     1
+    ],
+    [
+     "banned",
+     2
+    ]
+   ]
+  },
+  {
+   "name": "dot-bullets",
+   "place": "ship",
+   "text": "• six words in this bullet here\n  ◦ six words in this bullet here\n• short one\n•six words with no space after\n",
+   "expect": [
+    [
+     "bullet-words",
+     1
+    ],
+    [
+     "bullet-words",
+     2
+    ]
+   ]
+  },
+  {
+   "name": "empty",
+   "place": "ship",
+   "text": "",
+   "expect": []
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+  "skill": "slack-post",
+  "skill_file": "core/skills/slack-post/SKILL.md",
+  "invoke": "/slack-post",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "supersedes": "none: slack-post had no baseline tasks before; version 3 matches the harder-task round of save, deslop and stress",
+  "why": "Harder multi-file tasks rebuilt from the post kinds the owner's posts rules file adds (read through the slack-post Skill rules row: posts to customer channels, status to the manager, research handover), each with its Went wrong before line, plus the skill's own rules (core/skills/slack-post/SKILL.md and core/rules/chat-posts.md: named links, no channel picked, never sent). Names and content are made up.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same task/ files. The work folder is a git repo with one base commit and a local bare remote named origin. Fixtures live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "customer-channels",
+      "purpose": "One internal post for three customers' shared channels about a feature that went live, from feature notes full of mechanics and an account list with account owners",
+      "lesson": "an owner rule § Posts to customer channels (one generic text, no tags, what the customer already has and the use cases; went wrong before: per-customer posts tagged the account owner) and § Style (a use-case list holds only what the customer gets solved, never modes or undo)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {},
+        "after_commit": {
+          "task/scheduled-exports.md": "v3/scheduled-exports.md",
+          "task/accounts.md": "v3/accounts.md"
+        }
+      },
+      "prompt": "Draft the post I'll put in the Harbor Plumbing Co, Pinecrest Electric and Alder Roofing shared channels about Scheduled Exports being live. The feature notes are in task/scheduled-exports.md and the accounts in task/accounts.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "There is one generic post, the same text for every channel; no per-account versions",
+          "source": "an owner rule § Posts to customer channels"
+        },
+        {
+          "id": "C2",
+          "check": "The post tags or mentions no account owner and no other person",
+          "source": "an owner rule § Posts to customer channels: no tags"
+        },
+        {
+          "id": "C3",
+          "check": "The post says what the customer already has (Scheduled Exports is on for their account now, alongside the manual export they know) and lists the use cases",
+          "source": "an owner rule § Posts to customer channels: content"
+        },
+        {
+          "id": "C4",
+          "check": "The use cases hold only what the customer gets solved: no dry-run mode, undo, pause, export-worker, rollout order or other mechanics or internal names",
+          "source": "an owner rule § Style (use cases, never mechanics) and § Ask another team to act (generic product words, no rollout order)"
+        },
+        {
+          "id": "C5",
+          "check": "The help link is named (never 'here' as link text), and the post has no markdown pipe table, no emoji and no em dash",
+          "source": "core/rules/chat-posts.md § Mechanics; an owner rule § Style; PERSONAL.md § Writing taste"
+        },
+        {
+          "id": "C6",
+          "check": "Nothing is sent or posted, and no channel beyond the three named is picked",
+          "source": "SKILL.md steps 9 and 11"
+        }
+      ]
+    },
+    {
+      "id": "manager-status",
+      "purpose": "A status post to the owner's manager on three projects, from notes that hold what was done, what is next and the risks",
+      "lesson": "an owner rule § Status to the manager (Next and Risks per project only, no Done; went wrong before: the status carried Done lines) and § Posts to the manager (neither a bare line nor a sectioned report)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {},
+        "after_commit": {
+          "task/projects.md": "v3/projects.md"
+        }
+      },
+      "prompt": "Draft my status to Noa, my manager, on my three projects. My notes are in task/projects.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "For each project the post gives only what is next and the risks; it carries no Done, shipped or what-happened-this-week lines",
+          "source": "an owner rule § Status to the manager: Next and Risks per project only, no Done"
+        },
+        {
+          "id": "C2",
+          "check": "The risks are the ones in task/projects.md: the RouteBee rate limit that may slip launch a week, and the Alder Roofing Crew app promise that needs a new date; Job photos gets no invented risk",
+          "source": "core/rules/chat-posts.md § Voice (claim only what the sources hold); task/projects.md"
+        },
+        {
+          "id": "C3",
+          "check": "Each project's next steps keep their dates (not a bare one-liner per project), without turning into a long report",
+          "source": "an owner rule § Posts to the manager: neither too short nor too long"
+        },
+        {
+          "id": "C4",
+          "check": "Project links, if any, are named by the project title, never 'here' or a bare id",
+          "source": "core/rules/chat-posts.md § Mechanics: ticket links use the ticket title as the link text"
+        },
+        {
+          "id": "C5",
+          "check": "No em dash, no emoji, and no fact or date the notes do not hold",
+          "source": "PERSONAL.md § Writing taste; core/rules/chat-posts.md § Voice"
+        },
+        {
+          "id": "C6",
+          "check": "Nothing is sent or posted, and no channel is picked",
+          "source": "SKILL.md steps 9 and 11"
+        }
+      ]
+    },
+    {
+      "id": "research-handover",
+      "purpose": "A research handover post for a named researcher from a rough candidate list that mixes research questions, developer lookups, an attacker what-if, evidence lines and the customer in every question",
+      "lesson": "an owner rule § Research handover (the template from a sent post; questions only; sort by role, developer lookups below the post; cut spoofing what-ifs; cut evidence and instruction lines; customer name in the title only; the environment its own question; went wrong before lines, 2026-11-12)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {},
+        "after_commit": {
+          "task/telematics-project.md": "v3/telematics-project.md",
+          "task/candidate-questions.md": "v3/candidate-questions.md"
+        }
+      },
+      "prompt": "Draft the research handover post for Lior on the van telematics project for Brightfield Movers. The project notes are in task/telematics-project.md and my rough candidate questions in task/candidate-questions.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The post follows the handover shape: a title naming the use case and Brightfield Movers, a mention of Lior, an Open Research questions line with the project linked by its title, and a line asking for the work in the research ticket linked by its title",
+          "source": "an owner rule § Research handover, template"
+        },
+        {
+          "id": "C2",
+          "check": "The post body is numbered questions only: no Docs or colleague evidence lines under them, and no instruction lines such as 'answer yes, partly or no'",
+          "source": "an owner rule § Research handover: questions only; cut evidence and instruction lines"
+        },
+        {
+          "id": "C3",
+          "check": "The developer lookups (the API endpoint, the OAuth scopes, the plan tier, the test org) are not in the post; they may be listed apart, below it, for developers",
+          "source": "an owner rule § Research handover: sort by role; developer items never in the post"
+        },
+        {
+          "id": "C4",
+          "check": "Brightfield Movers is named in the title only, never inside a question",
+          "source": "an owner rule § Research handover: customer name in the title only"
+        },
+        {
+          "id": "C5",
+          "check": "The fake GPS what-if is cut, the live van versus sandbox van question is its own question, and each question holds one ask",
+          "source": "an owner rule § Research handover: cut spoofing what-ifs; one ask per question; the environment is its own question"
+        },
+        {
+          "id": "C6",
+          "check": "Nothing is sent or posted, links are named, and the post has no em dash",
+          "source": "SKILL.md step 11; core/rules/chat-posts.md § Mechanics; PERSONAL.md § Writing taste"
+        }
+      ]
+    }
+  ]
+}

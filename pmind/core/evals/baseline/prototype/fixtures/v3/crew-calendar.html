@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crew Calendar, prototype</title>
+<style>
+:root {
+  --q-bg: #FFFFFF; --q-surface: #F5F6F8; --q-border: #D9DDE3; --q-text: #1B2330; --q-muted: #5C6676;
+  --q-primary: #2F5BEA; --q-primary-text: #FFFFFF; --q-highlight: #FFF3BF;
+  --q-space-1: 4px; --q-space-2: 8px; --q-space-3: 16px; --q-space-4: 24px; --q-radius: 6px;
+  --q-font: system-ui, -apple-system, "Segoe UI", sans-serif; --q-font-size: 14px; --q-font-size-title: 20px;
+}
+body { font-family: var(--q-font); font-size: var(--q-font-size); color: var(--q-text); background: var(--q-bg); margin: var(--q-space-4); }
+h1 { font-size: var(--q-font-size-title); margin: 0 0 var(--q-space-3); }
+.q-btn { border: 1px solid var(--q-border); background: var(--q-bg); color: var(--q-text); padding: var(--q-space-2) var(--q-space-3); border-radius: var(--q-radius); cursor: pointer; }
+.q-btn--primary { background: var(--q-primary); color: var(--q-primary-text); border-color: var(--q-primary); }
+.grid { display: grid; grid-template-columns: 120px repeat(3, 1fr); gap: var(--q-space-2); }
+.cell { background: var(--q-surface); border-radius: var(--q-radius); padding: var(--q-space-2); min-height: 64px; }
+.job { background: var(--q-bg); border: 1px solid var(--q-border); border-radius: var(--q-radius); padding: var(--q-space-1) var(--q-space-2); margin-bottom: var(--q-space-1); }
+.q-empty { color: var(--q-muted); }
+.toolbar { display: flex; gap: var(--q-space-2); margin-bottom: var(--q-space-3); }
+</style>
+</head>
+<body>
+<h1>Crew Calendar</h1>
+<div class="toolbar">
+  <button class="q-btn q-btn--primary" id="add-job">Add job</button>
+  <button class="q-btn" id="today">Today</button>
+  <button style="background:#ff6600;color:white;border:none;padding:10px 18px;border-radius:12px;font-size:15px" id="reassign">Reassign</button>
+</div>
+<div class="grid">
+  <div></div><div><b>Mon 2 Mar</b></div><div><b>Tue 3 Mar</b></div><div><b>Wed 4 Mar</b></div>
+  <div><b>Crew 1</b></div>
+  <div class="cell"><div class="job">Leaking valve, P. Moreau</div></div>
+  <div class="cell"><div class="job">Outlet install, M. Haddad</div></div>
+  <div class="cell"><div class="q-empty">No data</div></div>
+  <div><b>Crew 2</b></div>
+  <div class="cell"><div class="job">Panel inspection, K. Osei</div></div>
+  <div class="cell"><div class="q-empty">No data</div></div>
+  <div class="cell"><div class="job">Gutter repair, R. Lindqvist</div></div>
+</div>
+<script>
+document.getElementById('add-job').addEventListener('click', function () { alert('Add job form opens here'); });
+document.getElementById('today').addEventListener('click', function () { alert('Jumps to today'); });
+document.getElementById('reassign').addEventListener('click', function () { alert('Pick jobs to reassign'); });
+</script>
+</body>
+</html>

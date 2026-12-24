@@ -1,0 +1,51 @@
+{
+  "sections": [
+    "Steps"
+  ],
+  "files": [
+    "runs.md",
+    "briefs.md",
+    "types/prd.md",
+    "types/deck.md",
+    "types/changelog.md",
+    "types/analysis.md"
+  ],
+  "file_sections": {
+    "briefs.md": [
+      "Reader brief",
+      "Fact brief"
+    ],
+    "checks/prd.md": [
+      "Reader checks",
+      "Fact checks",
+      "Owner's rulings",
+      "Proposed",
+      "Not checks"
+    ],
+    "checks/deck.md": [
+      "Reader checks",
+      "Fact checks",
+      "Owner's rulings",
+      "Proposed",
+      "Not checks"
+    ],
+    "checks/changelog.md": [
+      "Reader checks",
+      "Fact checks",
+      "Owner's rulings",
+      "Proposed",
+      "Not checks"
+    ],
+    "checks/analysis.md": [
+      "Reader checks",
+      "Fact checks",
+      "Verdict",
+      "Owner's rulings",
+      "Proposed",
+      "Not checks"
+    ]
+  },
+  "path_ok": [
+    "knowledge/org/scores.md"
+  ]
+}

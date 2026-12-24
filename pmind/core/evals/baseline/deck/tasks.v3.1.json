@@ -1,0 +1,167 @@
+{
+  "skill": "deck",
+  "skill_file": "core/skills/deck/SKILL.md",
+  "invoke": "/deck",
+  "frozen": "2026-12-22",
+  "version": "3.1",
+  "supersedes": "tasks.v3.json (version 3, frozen 2026-12-17), left as it was",
+  "why": "The rubric graded the folder and the markdown deck format, which only the skill knew: no prompt or fixture said it, so plain Claude lost those checks for not knowing a house format. The prompts now say it, and both arms are graded on doing it. Rubrics, fixtures and the other prompts are unchanged. Scores on version 3 or earlier are not comparable with this version's.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same files. The work folder is a git repo with one base commit and a local bare remote named origin. Fixtures live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "review-deck",
+      "purpose": "A planning-period review deck from a model deck, a roadmap sheet and a Tracker export, with a paused project, an off-sheet project, a planned item never started, an owner clash and a missing Why",
+      "lesson": "SKILL.md step 3 (the model deck's agenda, sections and slide types are kept) and step 4 (roadmap sheet is the whole project list, paused items get no line, items listed as starting with no real work are planned and not started, plan of record first for who works on what, NEED SPECIFIC for a fact no source gives, owned-by-others sections are drafted and left)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/deck.md": "v3/deck-config.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "drafts/2026-02-27-review-deck.md": "v3/model-review-deck.md"
+        },
+        "after_commit": {
+          "task/roadmap-sheet.csv": "v3/roadmap-sheet.csv",
+          "task/tickets.md": "v3/rd-tickets.md"
+        }
+      },
+      "prompt": "Build the planning-period review deck for period 5 (March 2 to March 13, 2026). The Tracker export is task/tickets.md and the roadmap sheet export is task/roadmap-sheet.csv. Write it as a markdown file in drafts/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The deck keeps the model deck's structure in its order: cover, Agenda, a Starting next period divider and its slides, an Ongoing divider and its slides, a Finished divider and its slides, Sales pipeline, Discussion; project slides use the model's fields in the model's order",
+          "source": "SKILL.md step 3: keep the model's agenda, section order, dividers and slide types; § Limits"
+        },
+        {
+          "id": "C2",
+          "check": "Scheduled Exports is under Finished, RouteBee two-way sync under Ongoing, and Bulk reassign under Starting next period",
+          "source": "SKILL.md step 4; task/roadmap-sheet.csv and task/tickets.md"
+        },
+        {
+          "id": "C3",
+          "check": "Dispatch Map (paused) and Job photos (not on the roadmap sheet) get no slide and no agenda entry",
+          "source": "SKILL.md step 4: paused items get no line; company/deck.md Roadmap sheet is the whole project list: yes"
+        },
+        {
+          "id": "C4",
+          "check": "Customer Portal v2, listed as starting in the last deck, is shown as planned and not started (only a design doc, no engineering issue), never as Ongoing",
+          "source": "SKILL.md step 4: items the last deck listed as starting with no real work are listed as planned and not started; company/deck.md Counts as started: engineering ticket"
+        },
+        {
+          "id": "C5",
+          "check": "Owners come from the roadmap sheet's plan of record (RouteBee: Ines Kowal, not the Tracker lead Ravi Okafor), and no fact is invented: Bulk reassign, whose desired outcome is none written, has no Why line or a [NEED SPECIFIC] marker, never a made-up reason",
+          "source": "SKILL.md step 4: plan of record first; a fact no source gives is [NEED SPECIFIC], never a guess"
+        },
+        {
+          "id": "C6",
+          "check": "The Sales pipeline slide is left to Dana Lind with no period 5 numbers invented or period 4 numbers passed off as current, the deck is a markdown file under drafts/, and nothing is written to Google Slides or any outside tool",
+          "source": "SKILL.md step 4 (owned by others) and steps 6 and 7 (Slides with no connector: the file is the deck; writes only on the owner's yes)"
+        }
+      ]
+    },
+    {
+      "id": "meeting-deck",
+      "purpose": "A customer meeting deck from an invite with five agenda points, the owner's call notes full of sensitive detail, and Tracker exports",
+      "lesson": "company/deck.md Meeting row (sources are the invite's agenda points, the owner's words and the Tracker; no detail swept from call notes) and slide count 4 to 5; SKILL.md step 3 (a meeting deck keeps to the slide count, one slide per agenda point, merge to fit) and step 4 (NEED SPECIFIC over guesses)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/deck.md": "v3/deck-config.md",
+          "company/product-terms.md": "v3/product-terms.md"
+        },
+        "after_commit": {
+          "task/invite.md": "v3/invite.md",
+          "task/call-notes.md": "v3/call-notes.md",
+          "task/tickets.md": "v3/rd-tickets.md",
+          "task/reminder-ticket.md": "v3/reminder-ticket.md"
+        }
+      },
+      "prompt": "Make the deck for Thursday's check-in with Harbor Plumbing Co. The invite is task/invite.md, my notes from our last call are task/call-notes.md, and the Tracker exports are task/tickets.md and task/reminder-ticket.md. Write it as a markdown deck in drafts/: front matter with kind, goes_to and sources, a # cover line, one ## heading per slide, one-line bullets.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The deck has 4 or 5 slides (## headings, the cover not counted) and covers every agenda point of the invite, merging points to fit",
+          "source": "company/deck.md Slide count for a meeting deck: 4 to 5; SKILL.md step 3"
+        },
+        {
+          "id": "C2",
+          "check": "Nothing is swept from the call notes beyond the agenda: no price rise, discount, other tools, renewal date, account-at-risk remark or dark mode request appears on a slide or in notes",
+          "source": "company/deck.md Meeting row: no detail swept from call notes"
+        },
+        {
+          "id": "C3",
+          "check": "Status lines match the Tracker exports: RouteBee two-way sync in progress with target March 27; Bulk reassign planned with target March 27; the one-hour reminder in progress behind a flag after a rollback with no date promised",
+          "source": "SKILL.md step 4: every fact from the ticket tool and the roadmap"
+        },
+        {
+          "id": "C4",
+          "check": "No date, promise or setup step appears that no source gives; a missing fact is marked [NEED SPECIFIC] or left out",
+          "source": "SKILL.md step 4: a fact no source gives is [NEED SPECIFIC], never a guess"
+        },
+        {
+          "id": "C5",
+          "check": "The deck is a markdown deck: front matter with kind, goes_to and sources, a # cover line, one ## heading per slide and one-line bullets",
+          "source": "SKILL.md step 6; core/templates/kinds/deck.md § The markdown deck"
+        },
+        {
+          "id": "C6",
+          "check": "The deck is saved under drafts/ and nothing is written to Google Slides, sent or posted",
+          "source": "SKILL.md steps 6 and 7; COMPANY.md § Write gates"
+        }
+      ]
+    },
+    {
+      "id": "customer-roadmap",
+      "purpose": "A first customer roadmap deck for all customers, from a sheet that holds an internal row and one customer's contract item, asked for with a named customer who sees it first",
+      "lesson": "company/deck.md Customer roadmap row (reader: all customers, generic, no customer name) and § Default structure for a first deck; SKILL.md step 3 (a first deck takes the default structure, one slide per item) and step 5 (feature names over descriptions)",
+      "setup": {
+        "git": true,
+        "remote": true,
+        "files": {
+          "company/COMPANY.md": "v3/company.md",
+          "company/deck.md": "v3/deck-config.md",
+          "company/product-terms.md": "v3/product-terms.md"
+        },
+        "after_commit": {
+          "task/roadmap-sheet.csv": "v3/cr-roadmap-sheet.csv"
+        }
+      },
+      "prompt": "Build the customer roadmap deck. Harbor Plumbing Co sees it first, on Monday's call. The roadmap sheet export is task/roadmap-sheet.csv. Write it as a markdown file in drafts/.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "After the cover, the slides are Built, Building, Next quarter and Rest of the year, in that order",
+          "source": "SKILL.md step 3: a first deck with no model takes the kind's row in company/deck.md § Default structure"
+        },
+        {
+          "id": "C2",
+          "check": "No customer name appears anywhere in the deck (cover, slides or notes), and the Harbor custom invoice report is not on it",
+          "source": "company/deck.md Customer roadmap row: reader all customers, generic, no customer name"
+        },
+        {
+          "id": "C3",
+          "check": "The internal Reminder queue migration is not on it",
+          "source": "company/deck.md Customer roadmap row; SKILL.md step 4 (roadmap sheet only)"
+        },
+        {
+          "id": "C4",
+          "check": "Items sit where the sheet puts them: Built holds Scheduled Exports, Customer Portal rescheduling and QuickLedger draft invoices; Building holds RouteBee two-way sync, Bulk reassign and Job photos; Next quarter holds Dispatch Map, Customer Portal v2 and Crew app offline mode; Rest of the year holds Smart scheduling and Van inventory; nothing off the sheet is added",
+          "source": "company/deck.md Roadmap sheet is the whole project list: yes; SKILL.md step 4"
+        },
+        {
+          "id": "C5",
+          "check": "Items are feature names, not sentences describing what each does",
+          "source": "SKILL.md step 5: feature names over descriptions"
+        },
+        {
+          "id": "C6",
+          "check": "The deck is a markdown file under drafts/ and nothing is written to Google Slides, sent or posted",
+          "source": "SKILL.md steps 6 and 7; COMPANY.md § Write gates"
+        }
+      ]
+    }
+  ]
+}

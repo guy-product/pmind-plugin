@@ -1,0 +1,13 @@
+{
+  "sections": [
+    "Steps",
+    "Kinds",
+    "Weekly update",
+    "Reply template"
+  ],
+  "file_sections": {
+    "examples.md": [
+      "Weekly update"
+    ]
+  }
+}

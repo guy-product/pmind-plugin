@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "about": "Starter check library for core/scripts/ship.py and core/scripts/artifact_gate.py. Schema: core/scripts/checks/SCHEMA.md. Edit, add or remove rows; every row names the rule it enforces.",
+  "checks": [
+    {
+      "id": "meta-scan",
+      "group": "change",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "what changed|what.s changed|what.s new|whats new|change ?log|changes (from|since|in this)|diff from|delta from"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "unlessLine": "^Changes since kickoff:",
+      "message": "\"{match}\" (change)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "dated",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "(as of|revised|amended|narrowed|rescoped|superseded|reverted|corrected|redacted|last updated|archived|frozen|settled|parked|adopted|promoted|(stopped|ceased) being)[^.]{0,40}[0-9]{4}-[0-9]{2}-[0-9]{2}|(^|[.!?:;\\\"([] *)(updated|added|removed|dropped|changed|retired|stopped|since|edited|replaced|restored|reinstated)[^.]{0,40}[0-9]{4}-[0-9]{2}-[0-9]{2}|\\b(last|latest|current|previous|this (doc|document|page|deck|report|memo|version|draft|file|section|scorecard)|document|doc|page|deck|report|memo|version|draft|scorecard|dashboard|slide)\\b[^.]{0,15}(updated|revised|amended|changed|archived|adopted|reverted|narrowed|rescoped|corrected|superseded|generated|as of)[^.]{0,40}[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{4}-[0-9]{2}-[0-9]{2}[^.]{0,25}(as of|updated|revised|archived|frozen|settled|adopted|reverted|narrowed|rescoped|corrected|superseded|retired|parked)|[0-9]{2}-[0-9]{2} (version|draft|scorecard|deck|doc)|the same (morning|day|afternoon)"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "unlessLine": "^Changes since kickoff:",
+      "message": "\"{match}\" (dated)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "editverb",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "(^|[.!?][\\\"')]? +)(narrowed|widened|tightened|loosened|rescoped|reworked|rewritten|rewrote|revised|reverted|superseded|deprecated|renamed|dropped|removed|added|moved|split|merged|adopted|amended|corrected|clarified|simplified|expanded|trimmed|shortened|cut|changed|updated|edited|replaced|restored|reinstated) "
+      ],
+      "flags": "i",
+      "scope": "text",
+      "unlessLine": "^Changes since kickoff:",
+      "message": "\"{match}\" (editverb)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "beforeafter",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "\\b(used to (be|say|read)|earlier (draft|version|version of)|prior (draft|version)|instead of the (old|previous)|now (stated|states|state|says|say|names|name|reads|read|points|point|includes|include|covers|cover)|is now |are now )"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "unlessLine": "^Changes since kickoff:",
+      "message": "\"{match}\" (beforeafter)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "beforeafter-word",
+      "tiers": {
+        "ship": "block",
+        "send": "warn"
+      },
+      "match": "pattern",
+      "patterns": [
+        "\\b(previously|no longer)\\b"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "unlessLine": "^Changes since kickoff:",
+      "message": "\"{match}\" (beforeafter-word)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "formerly",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "(^|[^,( ] +)formerly\\b|formerly (titled|labell?ed|stated|said|read|listed|included|covered|shown|part of)\\b"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "unlessLine": "^Changes since kickoff:",
+      "message": "\"{match}\" (formerly)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "version",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "revision|\\bversion [0-9v]|\\b(draft|version|revision|rev|edition|doc|document|deck|report|memo|scorecard|page|slide|file) ?v[0-9]+(\\.[0-9]+)?\\b|\\bv[0-9]+(\\.[0-9]+)?\\b[^.]{0,20}\\b(draft|final|deck|doc|document|memo|report|scorecard|edition|version)\\b|last updated|updated on|date generated|generated (with|by|on)|build [0-9]|\\brev\\."
+      ],
+      "flags": "i",
+      "scope": "text",
+      "unlessLine": "^Changes since kickoff:",
+      "message": "\"{match}\" (version)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "process",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "work in progress|\\bWIP\\b|\\b(intended|target|primary|secondary|internal|external|this) audience\\b|\\baudience (is|are|for this|of this)\\b|\\baudience ?:|intended for|prepared for|purpose of this|goal of this|scope of this (doc|document|deck)|this (document|deck|report|memo) (is|covers|explains|sets out|aims)|methodology note|note on method|for internal (use|review) only"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\" (process)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "process-word",
+      "tiers": {
+        "ship": "block",
+        "send": "warn"
+      },
+      "match": "pattern",
+      "patterns": [
+        "\\bdraft\\b"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\" (process-word)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "residue",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "\\bFIXME\\b|placeholder|lorem ipsum|note to (reviewer|self|editor)|\\[\\[|\\{\\{|XXX+|<!--"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\" (residue)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "ai",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "I.ve (updated|added|created|written|drafted|tightened)|I have (updated|added|created)|let me know|hope this helps|feel free to|as requested|per your request|\\bAI-(generated|written|assisted)\\b|as an AI|language model|(generated|written|created|drafted|authored|produced|compiled|prepared|assembled|composed|summari[sz]ed|rewritten|edited|built|made|powered|assisted) (with|by|using|via) [^.]{0,20}\\b(claude|anthropic|chatgpt|copilot|gemini|gpt-[0-9])\\b|\\b(claude|anthropic|chatgpt|copilot|gemini|gpt-[0-9])\\b[^.]{0,25} (generated|wrote|drafted|created|authored|produced|compiled|helped|assisted|summari[sz]ed|rewrote|made|says|suggests)\\b|(asked|prompted|told) (claude|anthropic|chatgpt|copilot|gemini|gpt-[0-9])\\b|[-–—] ?(claude|anthropic|chatgpt|copilot|gemini|gpt-[0-9]) *$"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\" (ai)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "curly",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "[‘’“”]|&(lsquo|rsquo|ldquo|rdquo|sbquo|bdquo|#8216|#8217|#8220|#8221|#x201[89abcd]);"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\" (curly)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "emoji",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "[🀀-🫿️✨⭐❤♥‼⁉☺☹✌☝]|&#12[6-9][0-9]{3};|&#x1[fF][0-9a-fA-F]{3};"
+      ],
+      "flags": "iu",
+      "scope": "text",
+      "unlessConfig": {
+        "writing.emoji": [
+          "allowed"
+        ]
+      },
+      "message": "\"{match}\" (emoji)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output, while PERSONAL.md § Writing taste sets Emoji: none (config writing.emoji)"
+    },
+    {
+      "id": "meta-scan",
+      "group": "cutoff",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "as of my (last |latest )?(update|training|knowledge)|my training data|knowledge cut ?off|training cut ?off|my last update|(I do not|I don.t|we do not|we don.t) have access to real.?time|up to my (last|knowledge)|beyond my training"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\" (cutoff)",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "meta-scan",
+      "group": "aileak",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "utm_source=chatgpt\\.com|contentReference\\[oaicite|INSERT_SOURCE_URL|\\b[0-9]{4}-([0-9]{2}|xx)-xx\\b"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\": remove the leaked string",
+      "rule": "core/rules/published-artifact-gate.md § The rule",
+      "source": "core/rules/published-artifact-gate.md § The rule: banned in rendered output"
+    },
+    {
+      "id": "placeholder",
+      "group": "gap",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "\\[NEEDS? SPECIFIC",
+        "(?-i:\\bTODO\\b)",
+        "\\bTBD\\b"
+      ],
+      "flags": "i",
+      "scope": "text",
+      "message": "\"{match}\": fill the gap from a source or ask for it; text with a placeholder never goes out",
+      "rule": "AGENTS.md § De-slop, the banlist",
+      "source": "AGENTS.md § De-slop, the banlist: a missing fact is written [NEED SPECIFIC: ...] and never ships"
+    },
+    {
+      "id": "ai-voice",
+      "group": "chatbot",
+      "tiers": {
+        "ship": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "certainly[!,]|of course!|absolutely!|sure thing[!,.]|I.d be happy to|I would be happy to|happy to help|glad to help|as a language model|as an AI (model|assistant)|I.m (an AI|just an AI)|I am an AI|is there anything else|anything else I can|thanks for (asking|the question)"
+      ],
+      "flags": "i",
+      "scope": "prose",
+      "message": "\"{match}\": drop the chatbot line and answer",
+      "rule": "AGENTS.md § De-slop, the banlist",
+      "source": "AGENTS.md § De-slop, the banlist: chatbot lines"
+    },
+    {
+      "id": "never-words",
+      "tiers": {
+        "reply": "warn",
+        "ship": "warn",
+        "send": "warn"
+      },
+      "match": "words",
+      "configWords": "writing.neverWords",
+      "scope": "plain",
+      "message": "\"{match}\": a word on the owner's own banlist; say it another way",
+      "rule": "AGENTS.md § De-slop, the banlist",
+      "source": "PERSONAL.md § Writing taste, Words I never use (config writing.neverWords): the owner's own words beyond the AI-tell list"
+    },
+    {
+      "id": "exclamation",
+      "tiers": {
+        "ship": "warn",
+        "send": "warn"
+      },
+      "match": "pattern",
+      "patterns": [
+        "[A-Za-z0-9)\"'][!](?=[ \\t\"')*_]|$)"
+      ],
+      "scope": "plain",
+      "whenConfig": {
+        "writing.exclamation": [
+          "none"
+        ]
+      },
+      "message": "\"{match}\": an exclamation mark, which PERSONAL.md sets to none",
+      "rule": "AGENTS.md § De-slop, the banlist",
+      "source": "PERSONAL.md § Writing taste, Exclamation marks (config writing.exclamation)"
+    },
+    {
+      "id": "bullet-words",
+      "tiers": {
+        "ship": "block"
+      },
+      "match": "logic",
+      "logic": "bulletWords",
+      "message": "a bullet of {match}, over the ceiling: split or cut it",
+      "rule": "AGENTS.md § Tightening is measured",
+      "source": "AGENTS.md § Tightening is measured: the bullet ceiling, config writing.bulletCeiling"
+    },
+    {
+      "id": "joined-bullet",
+      "tiers": {
+        "ship": "warn"
+      },
+      "match": "pattern",
+      "patterns": [
+        "^[^,]*, (?:and|so|which|because) "
+      ],
+      "scope": "bullets",
+      "message": "a bullet joined by \"{match}\": two facts, two bullets",
+      "rule": "AGENTS.md § Tightening is measured",
+      "source": "AGENTS.md § Tightening is measured: a bullet joined by , and / , so / , which / , because is two bullets"
+    },
+    {
+      "id": "em-dash",
+      "group": "spaced-hyphen",
+      "tiers": {
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "(?:(?<=[A-Za-z])|(?<=[A-Za-z][)\"'\\]]))[ \t]+-[ \t]+(?=[\"'(\\[]?[A-Za-z])"
+      ],
+      "scope": "plain",
+      "unlessLine": "^\\s*\\|",
+      "whenConfig": {
+        "writing.emDashes": [
+          "zero"
+        ]
+      },
+      "message": "a spaced hyphen used as a dash: rewrite the sentence without it",
+      "rule": "AGENTS.md § Before any commit or share: meta and PII scan",
+      "source": "PERSONAL.md § Writing taste, Em dashes (config writing.emDashes): zero blocks, avoid warns, allowed runs no em dash row"
+    },
+    {
+      "id": "em-dash",
+      "group": "emdash",
+      "tiers": {
+        "reply": "block",
+        "ship": "block",
+        "send": "block"
+      },
+      "match": "pattern",
+      "patterns": [
+        "(?:[^\\s|>#*+_~\"'(\\[\u201c\u2018\u2014-][^\\s|]{0,8}[ ]{0,9}|[ ]{2})(?:\u2014|&mdash;|&#8212;)(?:[ ]{0,9}[^\\s|]|[ ]{2,9}$)"
+      ],
+      "flags": "i",
+      "scope": "nocode",
+      "whenConfig": {
+        "writing.emDashes": [
+          "zero"
+        ]
+      },
+      "message": "an em dash: rewrite the sentence without it",
+      "rule": "AGENTS.md § Before any commit or share: meta and PII scan",
+      "source": "PERSONAL.md § Writing taste, Em dashes (config writing.emDashes): zero blocks, avoid warns, allowed runs no em dash row"
+    },
+    {
+      "id": "em-dash",
+      "group": "emdash-avoid",
+      "tiers": {
+        "reply": "warn",
+        "ship": "warn",
+        "send": "warn"
+      },
+      "match": "pattern",
+      "patterns": [
+        "(?:[^\\s|>#*+_~\"'(\\[\u201c\u2018\u2014-][^\\s|]{0,8}[ ]{0,9}|[ ]{2})(?:\u2014|&mdash;|&#8212;)(?:[ ]{0,9}[^\\s|]|[ ]{2,9}$)"
+      ],
+      "flags": "i",
+      "scope": "nocode",
+      "whenConfig": {
+        "writing.emDashes": [
+          "avoid"
+        ]
+      },
+      "message": "an em dash: PERSONAL.md says avoid them; rewrite the sentence unless the dash earns its place",
+      "rule": "AGENTS.md § Before any commit or share: meta and PII scan",
+      "source": "PERSONAL.md § Writing taste, Em dashes (config writing.emDashes): zero blocks, avoid warns, allowed runs no em dash row"
+    },
+    {
+      "id": "draft-receipt",
+      "tiers": {
+        "reply": "block"
+      },
+      "match": "code",
+      "in": "core/mods/reply-check",
+      "unlessConfig": {
+        "writing.deslop": [
+          "on ask"
+        ]
+      },
+      "message": "draft text shown or offered for a yes with no ship.py receipt for its current bytes: run /deslop and core/scripts/ship.py first",
+      "rule": "AGENTS.md § De-slop, the banlist",
+      "source": "AGENTS.md § De-slop, the banlist: anything that leaves the chat gets the full pass, /deslop; core/mods/reply-check hooks/reply.ts findDraftReceipt"
+    },
+    {
+      "id": "word-count",
+      "tiers": {
+        "reply": "warn"
+      },
+      "match": "code",
+      "in": "core/mods/reply-check",
+      "message": "a tighten pass with no word count before and after",
+      "rule": "AGENTS.md § Tightening is measured",
+      "source": "AGENTS.md § Tightening is measured: report the cut, word count before and after; core/mods/reply-check hooks/reply.ts findWordCount"
+    },
+    {
+      "id": "line-cite",
+      "tiers": {
+        "reply": "warn"
+      },
+      "match": "code",
+      "in": "core/mods/reply-check",
+      "message": "brain markdown cited by line number: cite the file and section",
+      "rule": "AGENTS.md § Lookup asks",
+      "source": "AGENTS.md § Lookup asks: point to the source line, file plus section, never a line number; core/mods/reply-check hooks/reply.ts findLineCites"
+    },
+    {
+      "id": "artifact-publish",
+      "tiers": {
+        "send": "ask"
+      },
+      "match": "code",
+      "in": "core/mods/context",
+      "params": {
+        "republish": false
+      },
+      "message": "a first publish or a sharing change of a page outside the chat",
+      "rule": "AGENTS.md § Ask vs act",
+      "source": "AGENTS.md § Ask vs act: ask the owner first before any externally visible commitment; core/mods/context hooks/publish.ts with core/mods/shared/artifacts.ts publishKind. A republish to a page that exists passes; params.republish true asks on it too"
+    }
+  ]
+}

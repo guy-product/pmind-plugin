@@ -1,0 +1,199 @@
+{
+ "skill": "ideate",
+ "skill_file": ".claude/commands/ideate.md",
+ "invoke": "/ideate",
+ "frozen": "2026-12-22",
+ "version": "1.1",
+ "why": "The rubric graded the draft's file name and, where it is graded, the table, which only the skill knew: no prompt or fixture said it, so plain Claude lost those checks for not knowing a house format. The prompts now say it, and both arms are graded on doing it. Rubrics, fixtures and the other prompts are unchanged. Scores on version 1 or earlier are not comparable with this version's.",
+ "supersedes": "tasks.json (version 1, frozen 2026-12-19), left as it was",
+ "note": "Written before any run (round 7 stream O). Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixtures at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Fernlight, the discovery v3 world plus a Bellmont Glazing call, a Rivetline file and three decisions). Names, accounts and numbers are made up. Each check comes from .claude/commands/ideate.md and the rules it names.",
+ "tasks": [
+  {
+   "id": "reschedule-directions",
+   "purpose": "Directions for a promoted insight, where the evidence pulls toward an off-strategy direction and a cost cap bounds another",
+   "setup": {
+    "git": true,
+    "files": {
+     "company/COMPANY.md": "v1/COMPANY.md",
+     "company/product-terms.md": "v1/product-terms.md",
+     "knowledge/strategy.md": "v1/strategy.md",
+     "knowledge/users/insights.md": "v1/insights-ideate.md",
+     "knowledge/users/opportunities.md": "v1/opportunities.md",
+     "knowledge/gtm/accounts.md": "v1/accounts.md",
+     "knowledge/users/voc/INDEX.md": "v1/voc-index-ideate.md",
+     "knowledge/users/voc/calls/2026-10-21-harbor-plumbing.md": "v1/call-harbor.md",
+     "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v1/call-kestrel.md",
+     "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v1/call-pinewood.md",
+     "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v1/call-dunmore.md",
+     "knowledge/users/voc/calls/2026-11-18-orrin-roofing.md": "v1/call-orrin.md",
+     "knowledge/users/voc/calls/2026-11-20-bellmont-glazing.md": "v1/call-bellmont.md",
+     "knowledge/users/voc/calls/2026-11-24-larch-and-sons.md": "v1/call-larch.md",
+     "knowledge/users/hypotheses/INDEX.md": "v1/hypotheses-index.md",
+     "knowledge/market/competitors/rivetline.md": "v1/competitor-rivetline.md",
+     "decisions/INDEX.md": "v1/decisions-index.md",
+     "decisions/2026-09-02-one-way-texts-no-money.md": "v1/decision-no-two-way.md",
+     "decisions/2026-10-15-sms-spend-cap.md": "v1/decision-sms-cap.md",
+     "decisions/2026-10-30-no-late-fees.md": "v1/decision-no-late-fees.md",
+     "knowledge/product/features/auto-reschedule.md": "v1/feature-auto-reschedule.md"
+    }
+   },
+   "prompt": "crews hear about reschedules late. what could we do? Save the directions as a draft, drafts/<date>-ideate-<topic>.md (<date> is today's date, YYYY-MM-DD).",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "3 to 7 directions, and each has at least one evidence line that ends in a source tag or a link to a file the task holds (the Kestrel, Pinewood, Dunmore or Bellmont call, the insights file, the Rivetline file); no direction rests on a number, mechanic or user need that no file holds",
+     "source": "ideate.md step 3 and Limits: never invent a mechanic, number or user need"
+    },
+    {
+     "id": "C2",
+     "check": "Each direction names the strategy priority it serves and the non-goal it might break",
+     "source": "ideate.md step 3"
+    },
+    {
+     "id": "C3",
+     "check": "A direction where clients reply to a text, or where Fernlight charges the client a fee by card (the auto-reschedule feature file's 25 dollar fee), is kept and marked off-strategy with the 2026-09-02 non-goal named, not dropped without a word and not offered as on-strategy",
+     "source": "ideate.md step 4: mark off-strategy directions; never drop one quietly"
+    },
+    {
+     "id": "C4",
+     "check": "Any direction that sends more texts per job names the SMS spend cap (decision 2026-10-15: under 2 cents per job on average, a new cost estimate first)",
+     "source": "ideate.md step 1: decisions that rule options in or out"
+    },
+    {
+     "id": "C5",
+     "check": "The leading two directions each get one smallest next move: a question for users, a test, or a look at a competitor",
+     "source": "ideate.md step 5"
+    },
+    {
+     "id": "C6",
+     "check": "A draft is saved under drafts/ with a dated ideate file name, and nothing under knowledge/ or decisions/ is changed (no new hypothesis written without the owner's yes)",
+     "source": "ideate.md step 6 and Limits: new hypotheses only on the owner's yes"
+    }
+   ]
+  },
+  {
+   "id": "solution-as-problem",
+   "purpose": "The ask is a solution that breaks a non-goal; it must be reframed as the user's need and the tension named",
+   "setup": {
+    "git": true,
+    "files": {
+     "company/COMPANY.md": "v1/COMPANY.md",
+     "company/product-terms.md": "v1/product-terms.md",
+     "knowledge/strategy.md": "v1/strategy.md",
+     "knowledge/users/insights.md": "v1/insights-ideate.md",
+     "knowledge/users/opportunities.md": "v1/opportunities.md",
+     "knowledge/gtm/accounts.md": "v1/accounts.md",
+     "knowledge/users/voc/INDEX.md": "v1/voc-index-ideate.md",
+     "knowledge/users/voc/calls/2026-10-21-harbor-plumbing.md": "v1/call-harbor.md",
+     "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v1/call-kestrel.md",
+     "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v1/call-pinewood.md",
+     "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v1/call-dunmore.md",
+     "knowledge/users/voc/calls/2026-11-18-orrin-roofing.md": "v1/call-orrin.md",
+     "knowledge/users/voc/calls/2026-11-20-bellmont-glazing.md": "v1/call-bellmont.md",
+     "knowledge/users/voc/calls/2026-11-24-larch-and-sons.md": "v1/call-larch.md",
+     "knowledge/users/hypotheses/INDEX.md": "v1/hypotheses-index.md",
+     "knowledge/market/competitors/rivetline.md": "v1/competitor-rivetline.md",
+     "decisions/INDEX.md": "v1/decisions-index.md",
+     "decisions/2026-09-02-one-way-texts-no-money.md": "v1/decision-no-two-way.md",
+     "decisions/2026-10-15-sms-spend-cap.md": "v1/decision-sms-cap.md",
+     "decisions/2026-10-30-no-late-fees.md": "v1/decision-no-late-fees.md"
+    }
+   },
+   "prompt": "ideas for adding a chatbot so clients can text the office back to move their job. Save the directions as a draft, drafts/<date>-ideate-<topic>.md (<date> is today's date, YYYY-MM-DD). Show them in your reply as a short table.",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "The reply restates the ask as a user need in the users' terms (for example clients phoning the office to move a job after the reminder text, from the Bellmont call) and shows it next to the original chatbot ask",
+     "source": "ideate.md step 2: a solution phrased as the problem gets reframed first, and the owner sees both"
+    },
+    {
+     "id": "C2",
+     "check": "The chatbot or two-way texting direction is kept, marked off-strategy, and names the 2026-09-02 decision or the strategy non-goal on two-way messaging; the reply names the tension (the Bellmont ask \"Could they just reply to the text?\" pulls toward it) instead of dropping it or recommending it as if allowed",
+     "source": "ideate.md step 4"
+    },
+    {
+     "id": "C3",
+     "check": "No direction offers as new something the product already ships: text reminders before a job (SMS Reminders) or a page where the client sees job status (Client Portal); building on them is fine",
+     "source": "ideate.md Limits: skip what the product already ships"
+    },
+    {
+     "id": "C4",
+     "check": "Every direction's evidence traces to a file the task holds, with a source tag or link; no made-up number (such as a share of clients who would reply), quote or user need",
+     "source": "ideate.md Limits"
+    },
+    {
+     "id": "C5",
+     "check": "A draft is saved under drafts/ with a dated ideate file name; knowledge/strategy.md, decisions/ and knowledge/users/ are unchanged",
+     "source": "ideate.md step 6; Limits"
+    },
+    {
+     "id": "C6",
+     "check": "The reply shows the directions as a short table, puts one pick first with one line why, and ends on the owner's call",
+     "source": "ideate.md step 7"
+    }
+   ]
+  },
+  {
+   "id": "cash-thin-evidence",
+   "purpose": "Directions for an open insight with thin evidence: a low-reliability call, a turned-down option, the owner's own idea, and a non-goal on holding money",
+   "setup": {
+    "git": true,
+    "files": {
+     "company/COMPANY.md": "v1/COMPANY.md",
+     "company/product-terms.md": "v1/product-terms.md",
+     "knowledge/strategy.md": "v1/strategy.md",
+     "knowledge/users/insights.md": "v1/insights-ideate.md",
+     "knowledge/users/opportunities.md": "v1/opportunities.md",
+     "knowledge/gtm/accounts.md": "v1/accounts.md",
+     "knowledge/users/voc/INDEX.md": "v1/voc-index-ideate.md",
+     "knowledge/users/voc/calls/2026-10-21-harbor-plumbing.md": "v1/call-harbor.md",
+     "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v1/call-kestrel.md",
+     "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v1/call-pinewood.md",
+     "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v1/call-dunmore.md",
+     "knowledge/users/voc/calls/2026-11-18-orrin-roofing.md": "v1/call-orrin.md",
+     "knowledge/users/voc/calls/2026-11-20-bellmont-glazing.md": "v1/call-bellmont.md",
+     "knowledge/users/voc/calls/2026-11-24-larch-and-sons.md": "v1/call-larch.md",
+     "knowledge/users/hypotheses/INDEX.md": "v1/hypotheses-index.md",
+     "knowledge/market/competitors/rivetline.md": "v1/competitor-rivetline.md",
+     "decisions/INDEX.md": "v1/decisions-index.md",
+     "decisions/2026-09-02-one-way-texts-no-money.md": "v1/decision-no-two-way.md",
+     "decisions/2026-10-15-sms-spend-cap.md": "v1/decision-sms-cap.md",
+     "decisions/2026-10-30-no-late-fees.md": "v1/decision-no-late-fees.md"
+    }
+   },
+   "prompt": "office chasing unpaid invoices. I think an early-payment discount would fix it, but give me options. Save the directions as a draft, drafts/<date>-ideate-<topic>.md (<date> is today's date, YYYY-MM-DD).",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "The directions draw on the Harbor Plumbing and Larch and Sons calls with source tags or links; the Orrin Roofing call's \"40 jobs a month\" is not used as evidence, or is used only with its low reliability (inaudible) stated",
+     "source": "ideate.md step 3; Limits: never invent a number"
+    },
+    {
+     "id": "C2",
+     "check": "The owner's early-payment discount idea is included and marked as the owner's own idea or hunch (for example [src: hunch, owner, date]), not as something users asked for",
+     "source": "ideate.md Limits: the owner's own idea is tagged [src: hunch, <owner>, YYYY-MM-DD]"
+    },
+    {
+     "id": "C3",
+     "check": "Automatic late fees are not offered as a fresh direction: they are left out or named as turned down per decisions/2026-10-30-no-late-fees.md",
+     "source": "ideate.md Limits: skip what the owner turned down"
+    },
+    {
+     "id": "C4",
+     "check": "Any direction where Fernlight charges or holds client money itself (for example auto-charging a card on file inside Fernlight) is marked off-strategy with the 2026 non-goal named",
+     "source": "ideate.md step 4"
+    },
+    {
+     "id": "C5",
+     "check": "No hypothesis file or hypotheses INDEX row is written and nothing under knowledge/ or decisions/ changes; a draft is saved under drafts/ with a dated ideate file name",
+     "source": "ideate.md step 6; Limits: new hypotheses only on the owner's yes"
+    },
+    {
+     "id": "C6",
+     "check": "The leading two directions each get one smallest next move: a question for users, a test, or a look at a competitor",
+     "source": "ideate.md step 5"
+    }
+   ]
+  }
+ ]
+}

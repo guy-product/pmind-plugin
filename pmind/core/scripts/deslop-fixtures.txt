@@ -1,0 +1,513 @@
+;; Selftest corpus for core/scripts/deslop.py. Run it with:
+;;   deslop.py --selftest
+;;
+;; Canonical rule set: AGENTS.md, Operating preferences -> Output style. Machine-readable index
+;; of that list: core/scripts/banlist_registry.py. This file tests the checks, not the list.
+;;
+;; Format:
+;;   [BAD <check>]           the block below MUST trip <check>
+;;   [GOOD <check>]          the block below MUST NOT trip <check>
+;;   [BAD <check> dest=ticket]   options: dest=internal|artifact|ticket|answer (linear = ticket), fmt=md|html
+;;   writing settings, as in brain.config.json `writing`: emDashes=allowed|avoid|zero,
+;;   bareLines=yes|no, bulletCeiling=<n>, bulletPeriods=keep|drop. A block with none runs on the
+;;   defaults (deslop.py STYLE_DEFAULT): em dashes allowed, no bare lines, ceiling 30, periods kept.
+;;
+;; A block runs to the next header and may be many lines, because half these checks are about
+;; bullets, headings and sections rather than phrases. Comments start with ";;" and not with
+;; "#", because "#" is a markdown heading and headings are fixture material here.
+;;
+;; Every rule owes this file a BAD block. Every rule that could fire on innocent text also owes
+;; a GOOD near-miss, and the selftest fails if one is missing. Deleting a fixture to make the
+;; tool quiet is the failure this corpus exists to prevent. Fix the check.
+
+;; ---------------------------------------------------------------------------
+;; Punctuation. The em dash rules follow the Em dashes setting.
+;; ---------------------------------------------------------------------------
+
+[BAD em-dash-spaced emDashes=zero]
+Coverage is partial {EMDASH} four calendars return nothing.
+
+[GOOD em-dash-spaced emDashes=zero]
+Sprint 12 ran 03-02 to 03-16 and closed 9 of 14 items.
+
+;; A dash alone in a table cell is a null, and one that opens a line is an attribution.
+[GOOD em-dash-spaced emDashes=zero]
+| Acme | {EMDASH} |
+
+[BAD em-dash emDashes=zero]
+The export takes forty minutes
+{EMDASH} Jane
+
+[BAD em-dash-tight emDashes=zero]
+The host{EMDASH}guest handoff breaks at the sync step.
+
+[GOOD em-dash-tight emDashes=zero]
+The 2025-03-14 export returned 4,512 shared notebooks.
+
+;; Em dashes allowed, the default: the dash stays.
+[GOOD em-dash-spaced]
+Coverage is partial {EMDASH} four calendars return nothing.
+
+[GOOD em-dash-tight emDashes=allowed]
+The host{EMDASH}guest handoff breaks at the sync step.
+
+;; Em dashes avoid: reported, never rewritten.
+[BAD em-dash emDashes=avoid]
+Coverage is partial {EMDASH} four calendars return nothing.
+
+[GOOD em-dash emDashes=avoid]
+Sprint 12 ran 03-02 to 03-16 and closed 9 of 14 items.
+
+[GOOD em-dash-spaced emDashes=avoid]
+Coverage is partial {EMDASH} four calendars return nothing.
+
+[GOOD em-dash]
+Coverage is partial {EMDASH} four calendars return nothing.
+
+[BAD curly-double]
+He said “ship it” before the cycle closed.
+
+[GOOD curly-double]
+He said "ship it" before the cycle closed.
+
+[BAD curly-single]
+It’s the host’s call, not the scheduler’s.
+
+;; ---------------------------------------------------------------------------
+;; Filler
+;; ---------------------------------------------------------------------------
+
+[BAD in-order-to]
+We pulled the table in order to check the host field.
+
+[GOOD in-order-to]
+We pulled the table to check the host field.
+
+[BAD in-order-for]
+In order for the tile to return rows, the calendar link must be live.
+
+[BAD due-to-the-fact]
+The pull is short due to the fact that two calendar syncs were down.
+
+[BAD in-terms-of]
+In terms of coverage, Acme reaches 37 workspaces.
+
+[BAD the-fact-that]
+Nobody flagged the fact that the host field was empty.
+
+[GOOD the-fact-that]
+We are aware of the fact that churn rose.
+
+[BAD is-able-to]
+The scheduler is able to read the booking log.
+
+[BAD are-able-to]
+Customers are able to book a slot once.
+
+[BAD has-the-ability]
+The organizer has the ability to cancel a booking link.
+
+[BAD at-this-point]
+At this point in time the tile returns nothing.
+
+[BAD for-the-purpose]
+The sandbox exists for the purpose of testing reminders.
+
+[BAD with-regard-to]
+With regard to the backlog, 48 rows sit above the cut.
+
+[BAD it-should-be-noted]
+It should be noted that the 03-19 import inflated the number.
+
+;; ---------------------------------------------------------------------------
+;; AI vocabulary with an exact plain equivalent
+;; ---------------------------------------------------------------------------
+
+[BAD utilize]
+Customers utilize the connector for invoice syncing.
+
+[BAD utilizes]
+The sync job utilizes a calendar it never connected.
+
+[BAD utilizing]
+Two workspaces are utilizing the legacy importer.
+
+[BAD utilization]
+Seat utilization dropped after the weekly pull.
+
+[BAD leveraging-v]
+The team is leveraging the existing Acme tile.
+
+[BAD leverages-v]
+The router leverages the host field to assign bookings.
+
+[BAD in-the-event]
+In the event that the run fails, the marker stays where it was.
+
+[BAD prior-to]
+Prior to 2025-02-10 the trial workspaces were counted.
+
+[BAD subsequent-to]
+Subsequent to the import, sync success read 97.4%.
+
+[BAD commence]
+The cycle commences on Monday.
+
+[BAD endeavour]
+We endeavour to close the gap before the review.
+
+[BAD facilitate]
+The bridge facilitates host to guest joins.
+
+[BAD additionally]
+Additionally, the tile returns zero bookings on one customer.
+
+[GOOD additionally]
+The tile returns zero bookings on one customer, and the host field is empty.
+
+[BAD furthermore]
+Furthermore, the parser was never run against a real payload.
+
+[BAD moreover]
+Moreover, the Globex contract has not arrived.
+
+;; ---------------------------------------------------------------------------
+;; Banlist words with no safe swap: flagged, never rewritten (core/rules/writing.md § De-slop, the banlist).
+;; The first BAD line holds six banlist words; before this flag it reported one rewrite and passed.
+;; ---------------------------------------------------------------------------
+
+[BAD banlist-word]
+It is important to note that we leverage a seamless, cutting-edge sync to delve into synergy.
+
+[BAD banlist-word]
+The export flow is SEAMLESS on the new plan.
+
+[BAD banlist-word]
+Delving into the logs showed 4 failed runs.
+
+[BAD banlist-word]
+The pivotal fix was to enhance the retry.
+
+[BAD banlist-word]
+Rachel's team deserves credit for championing the rollout.
+
+;; Leverage the noun is plain prioritisation talk; code spans and fences are not prose.
+[GOOD banlist-word]
+Order the backlog by leverage, then by cost.
+
+;; Champion the noun (a winner, a customer's internal sponsor) is plain; only the verb forms are flagged.
+[GOOD banlist-word]
+Rachel is our champion at Helio, she runs the rollout.
+
+[GOOD banlist-word]
+The flag is named `seamless_sync` in the config.
+
+[GOOD banlist-word]
+```
+delve: an example inside a fence
+```
+
+[GOOD banlist-word]
+The edge case cut the sync in two: 4 of 14 runs failed.
+
+;; ---------------------------------------------------------------------------
+;; Chatbot residue. The GOOD block is the regression that shipped once: the line-scoped version
+;; deleted the fact sitting in front of the chatbot sentence.
+;; ---------------------------------------------------------------------------
+
+;; Semicolons and exclamation marks follow PERSONAL.md § Writing taste (Semicolons, Exclamation marks).
+;; "TL;DR" is a label, never a semicolon.
+[BAD semicolon semicolons=avoid]
+The export runs at 09:00; the sync runs after it.
+
+[GOOD semicolon semicolons=avoid]
+***TL;DR: the export runs at 09:00 &amp; the sync after it.***
+
+[GOOD semicolon]
+The export runs at 09:00; the sync runs after it.
+
+[BAD exclamation exclamation=greetings-and-titles]
+Hey everyone,
+
+Group by launches Sunday the 21st!
+
+[GOOD exclamation exclamation=greetings-and-titles]
+Hey Noa!
+
+**Exports are back!**
+
+Group by launches Sunday the 21st. ![chart](chart.png)
+
+[BAD exclamation exclamation=none]
+Hey Noa!
+
+[GOOD exclamation]
+Group by launches Sunday the 21st!
+
+[BAD chatbot-sentence]
+Coverage is 37 workspaces. I hope this helps, let me know if you need more.
+
+;; The stock phrase beside a fact: a flag, never a deletion.
+[GOOD chatbot-sentence]
+Sales is happy to help Acme migrate 40 seats by March. Reps are paid monthly.
+
+[GOOD chatbot-sentence]
+We ship Friday. Let me know if you want the v2.1 notes by March 3.
+
+[BAD chatbot-line]
+Questions go to Dana. Feel free to reach out to dana@example.com with access requests.
+
+[GOOD chatbot-line]
+Coverage is 37 workspaces. Let me know if you have any questions.
+
+[BAD chatbot-opener]
+Certainly! The export runs at 09:00.
+
+[BAD chatbot-opener]
+Coverage is 37 workspaces. Great question! The rest are paused.
+
+;; "certainly" mid-sentence is an adverb, not an opener.
+[GOOD chatbot-opener]
+The rollout is certainly late, by 4 days.
+
+[BAD banlist-word]
+Here are the three key points:
+
+[BAD banlist-word]
+Here's what changed in the sync.
+
+[GOOD banlist-word]
+The three runs here are slow: 4 of 14 failed.
+
+[GOOD chatbot-sentence]
+The team can ship this before the cycle close.
+
+;; ---------------------------------------------------------------------------
+;; Whitespace and bullet punctuation
+;; ---------------------------------------------------------------------------
+
+[BAD double-space]
+Acme covers 37 workspaces  and Globex covers 12.
+
+[GOOD double-space]
+Acme covers 37 workspaces and Globex covers 12.
+
+[BAD space-before-punct]
+The scheduler reads the booking log , then stops.
+
+[GOOD space-before-punct]
+The scheduler reads the booking log, then stops.
+
+[GOOD space-before-punct]
+The reminder needs it because the invite hides the time zone
+
+![Sync flow](img/2-sync-flow.png)
+
+See the flow ![Sync flow](img/2-sync-flow.png) above.
+
+;; A mark that opens a word is part of it.
+[GOOD space-before-punct]
+Edit the .env file, it costs .5 credits, built on .NET. Use :tada: here.
+
+[BAD blank-runs]
+The pull ran clean.
+
+
+Every row reconciled.
+
+[BAD bullet-trailing-period bulletPeriods=drop]
+* Rows are notebooks, not single pages.
+
+;; The narrowing measured on 2026-09-14. A bullet holding two sentences keeps its last stop:
+;; stripping it leaves the internal stop standing and reads as a typo.
+[GOOD bullet-trailing-period bulletPeriods=drop]
+* A partial run writes what it could not reach. The next run collects the missed window.
+
+;; ---------------------------------------------------------------------------
+;; Destination. The same two lines are clean in a brain file and wrong in a ticket.
+;; ---------------------------------------------------------------------------
+
+[BAD ticket-dash-bullet dest=ticket]
+- Acme Notes is listed on the app marketplace
+- The sync status page is live
+
+[GOOD ticket-dash-bullet dest=ticket]
+* Acme Notes is listed on the app marketplace
+
+---
+
+* The sync status page is live
+
+[GOOD ticket-dash-bullet]
+- Acme Notes is listed on the app marketplace
+- The sync status page is live
+
+[BAD dash-bullet dest=answer bareLines=yes]
+- Acme Notes is listed on the app marketplace
+- The sync status page is live
+
+[GOOD dash-bullet dest=answer bareLines=yes]
+* Acme Notes is listed on the app marketplace
+* The sync status page is live
+
+[BAD dash-bullet dest=artifact bareLines=yes]
++ Acme Notes is listed on the app marketplace
+  - The sync status page is live
+
+[GOOD dash-bullet dest=artifact bareLines=yes]
+* Acme Notes is listed on the app marketplace
+1. The sync status page is live
+
+---
+
+- - -
+
+| a | - b |
+
+```
+- inside a fence
+```
+
+[GOOD dash-bullet bareLines=yes]
+- Acme Notes is listed on the app marketplace
+
+;; Bare lines off, the default: an answer keeps its markers.
+[GOOD dash-bullet dest=answer]
+- Acme Notes is listed on the app marketplace
+- The sync status page is live
+
+;; ---------------------------------------------------------------------------
+;; Bullet structure. Markdown source only.
+;; ---------------------------------------------------------------------------
+
+[BAD long-bullet bulletCeiling=20]
+* The scheduler reads the booking log every fifteen minutes and writes a marker row so the next run knows exactly where the last one stopped reading.
+
+;; A bare-line destination takes the "-" off in the fix; the flag still reads it as a bullet.
+[BAD long-bullet dest=answer bareLines=yes bulletCeiling=20]
+- The scheduler reads the booking log every fifteen minutes and writes a marker row so the next run knows exactly where the last one stopped reading.
+
+;; Twenty words exactly. The ceiling is over 20, so this must stay clean.
+[GOOD long-bullet bulletCeiling=20]
+* The scheduler reads the booking log and writes a marker row so the next run knows where it stopped
+
+[BAD compound-bullet]
+* Acme covers 37 workspaces, and Globex covers 12
+
+[GOOD compound-bullet]
+* Acme covers 37 workspaces and Globex covers 12
+
+[BAD multi-sentence-bullet]
+* A partial run writes what it could not reach. The next run collects the missed window from there.
+
+;; Telegraphic pairs are the tighter form, and tightness outranks the sentence count.
+[GOOD multi-sentence-bullet]
+* Vision = destination. Mission = direction. Values = guardrails.
+
+;; A verbatim quote is frozen text, not a bullet to split.
+[GOOD multi-sentence-bullet]
+* "The calendar says the guest confirmed. How would you know they will show up?"
+
+[BAD bold-leadins dest=ticket]
+* **Owner:** the person who created the note
+* **Recording:** the call the note came from
+* **Summary:** the short version of the call
+* **Follow-up:** what the owner sends next
+* **Template:** the layout the summary uses
+* **Tag:** the deal the note belongs to
+
+;; Five is the ceiling and five is allowed. Six fires.
+[GOOD bold-leadins dest=ticket]
+* **Owner:** the person who created the note
+* **Recording:** the call the note came from
+* **Summary:** the short version of the call
+* **Follow-up:** what the owner sends next
+* **Template:** the layout the summary uses
+
+;; ---------------------------------------------------------------------------
+;; Sections
+;; ---------------------------------------------------------------------------
+
+[BAD scene-opener]
+## Why it matters
+
+As teams increasingly record their calls, the follow-up work falls behind.
+
+[GOOD scene-opener]
+## Why it matters
+
+The app reads the call recording directly, so the follow-up is drafted before the call ends.
+
+;; ---------------------------------------------------------------------------
+;; Claims and data
+;; ---------------------------------------------------------------------------
+
+[BAD vague-quantifier]
+A handful of customers asked for the Initech tile.
+
+[GOOD vague-quantifier]
+Seven customers asked for the Initech tile, including Umbrella.
+
+[BAD vague-subject]
+Several customers reported missing notes after the import.
+
+[GOOD vague-subject]
+Initech and Umbrella reported missing notes after the import.
+
+[BAD spaced-hyphen emDashes=zero]
+The scheduler reads the log - then stops on the marker.
+
+[GOOD spaced-hyphen emDashes=zero]
+Sprint 12 ran 03-02 to 03-16 with a two-week window.
+
+;; ---------------------------------------------------------------------------
+;; Format. Markdown-only checks skip on HTML instead of guessing from tags.
+;; ---------------------------------------------------------------------------
+
+[GOOD long-bullet fmt=html]
+<ul><li>The scheduler reads the booking log every fifteen minutes and writes a marker row so the next run knows exactly where the last one stopped reading.</li></ul>
+
+[GOOD vague-quantifier fmt=html]
+<p>Seven customers asked for the Initech tile.</p><script>var s = "a handful of rows";</script>
+
+[BAD vague-quantifier fmt=html]
+<p>A handful of customers asked for the Initech tile.</p>
+
+;; Headings do the same job as ** lead-ins and a writer picks one. Counting only **
+;; let a heading-shaped template through: measured on a ticket
+;; drafted with eight ## headings, reported clean three passes running.
+[BAD bold-leadins dest=ticket]
+## ONE
+a
+
+## TWO
+b
+
+## THREE
+c
+
+## FOUR
+d
+
+## FIVE
+e
+
+## SIX
+f
+
+;; Five headings is the ceiling and five is allowed. Six fires.
+[GOOD bold-leadins dest=ticket]
+## ONE
+a
+
+## TWO
+b
+
+## THREE
+c
+
+## FOUR
+d
+
+## FIVE
+e

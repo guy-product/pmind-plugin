@@ -1,0 +1,4 @@
+# The mods/shared files this mod uses; core/scripts/sync_shared.py copies them into hooks/shared/.
+brain-config.ts
+fires.ts
+prompt.ts

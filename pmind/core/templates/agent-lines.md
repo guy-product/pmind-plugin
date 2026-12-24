@@ -1,0 +1,4 @@
+- In a shared repo, never git stash, checkout, restore, reset or clean
+- Commit only your own files by path (`git commit -m "..." -- <paths>`; `git add` a new file first), never `-a`; push only when the brief says so
+- Every brain pull is `git fetch -q origin && git merge --ff-only '@{u}'`, never `git pull`
+- Never read or surface `self/` unless the brief names it

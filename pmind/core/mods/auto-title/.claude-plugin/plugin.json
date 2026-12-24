@@ -1,0 +1,32 @@
+{
+  "name": "auto-title",
+  "version": "0.2.3",
+  "description": "Names an untitled session from its first real prompt and renames it as the work moves on, never over a title set by hand.",
+  "author": {
+    "name": "guy-product"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pm-brain",
+    "titles",
+    "session",
+    "mod"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "model": {
+      "type": "string",
+      "title": "Title model",
+      "description": "The model that writes session titles.",
+      "required": false,
+      "default": "claude-haiku-5-5"
+    },
+    "learnFromComments": {
+      "type": "boolean",
+      "title": "Learn from comments on titles",
+      "description": "A prompt that comments on the session title (\"the title should be X\", \"bad title\", \"keep the title\") is appended verbatim, with the date, to the title rules file and acted on.",
+      "required": false,
+      "default": true
+    }
+  }
+}

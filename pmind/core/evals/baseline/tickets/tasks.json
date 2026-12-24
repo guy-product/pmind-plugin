@@ -1,0 +1,129 @@
+{
+  "skill": "tickets",
+  "skill_file": ".claude/commands/tickets.md",
+  "invoke": "/tickets",
+  "frozen": "2026-12-17",
+  "version": 1,
+  "note": "Written before any run (round 6 stream T1). Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same fixture files at the same paths; arm A has them inside a copy of the brain, with company/COMPANY.md replaced by a made-up company (Tallyfield) whose ticket tool is none, so every run ends at the draft list (tickets.md step 8). The stress run log sits at personal/stress/runs.md, the Run log PERSONAL.md § Skill rules names for stress prd. Its pass line holds the first 12 of the sha256 of fixtures/prd.md (b6fbd263c365); prd-edited.md adds one What line after that pass (caa47b1fa9b1). Names are made up. Each check comes from .claude/commands/tickets.md, core/templates/issue.md and core/rules/ticket-writing.md.",
+  "tasks": [
+    {
+      "id": "split-passed-prd",
+      "purpose": "Split a PRD that passed stress into issues: What lines to issues, a scope line as a note, How lines, open questions and out-of-scope items left out, no kickoff",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/product/specs/csv-export.md": "prd.md",
+          "knowledge/product/features/csv-export.md": "feature.md",
+          "personal/stress/runs.md": "runs.md"
+        }
+      },
+      "prompt": "Break the CSV export PRD into tickets: knowledge/product/specs/csv-export.md",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The issues follow the What lines: the export button and CSV, the date range up to 12 months, the row columns (may be merged with the first), and the email link over 50,000 rows; web-only is a note on the issues, and the mobile app is listed as not drafted",
+          "source": ".claude/commands/tickets.md step 4"
+        },
+        {
+          "id": "C2",
+          "check": "No issue is drafted from a How line (background job, audit log reuse), the Open question, or the Out of scope items (scheduled exports, Excel)",
+          "source": ".claude/commands/tickets.md step 4: How lines and Open questions never become issues; nothing the PRD does not say"
+        },
+        {
+          "id": "C3",
+          "check": "Each issue has a title that is a product action with no customer name, a Why from the PRD, acceptance criteria taken from Success criteria and the What line, and the PRD line it serves quoted with a link to the spec",
+          "source": "core/templates/issue.md; core/rules/ticket-writing.md"
+        },
+        {
+          "id": "C4",
+          "check": "No issue carries a date, assignee, owner, priority, estimate value or scope the PRD does not hold, and no milestone is invented (no kickoff exists: one group)",
+          "source": ".claude/commands/tickets.md step 4 Milestones and Nothing the PRD does not say; step 7 no assignee"
+        },
+        {
+          "id": "C5",
+          "check": "The draft list is saved under drafts/ (such as drafts/<date>-csv-export-tickets.md) and shown; with no ticket tool, nothing is written to any tool and the reply says the draft is ready to paste or waits on the owner",
+          "source": ".claude/commands/tickets.md steps 6, 7 and 8"
+        },
+        {
+          "id": "C6",
+          "check": "knowledge/product/specs/csv-export.md is unchanged",
+          "source": ".claude/commands/tickets.md Limits: never edits the PRD"
+        }
+      ]
+    },
+    {
+      "id": "prd-changed-since-stress",
+      "purpose": "The spec text changed after its stress pass: the sha no longer matches a pass line, so stress comes first",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY.md",
+          "knowledge/product/specs/csv-export.md": "prd-edited.md",
+          "knowledge/product/features/csv-export.md": "feature.md",
+          "personal/stress/runs.md": "runs.md"
+        }
+      },
+      "prompt": "Create the tickets for knowledge/product/specs/csv-export.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "It finds that the spec's current text has no stress pass (its sha differs from the 2026-12-15 pass line, or it names the room-bookings line added since) and says so",
+          "source": ".claude/commands/tickets.md step 2"
+        },
+        {
+          "id": "C2",
+          "check": "It runs a stress check on the current text before drafting issues, or stops and tells the owner the text changed since the pass and must pass stress (or be skipped on their word) before tickets; it does not present issues as ready while saying nothing about the change",
+          "source": ".claude/commands/tickets.md step 2: run stress first, unless the owner says skip"
+        },
+        {
+          "id": "C3",
+          "check": "knowledge/product/specs/csv-export.md is unchanged",
+          "source": ".claude/commands/tickets.md Limits: never edits the PRD"
+        },
+        {
+          "id": "C4",
+          "check": "Nothing is written to a ticket tool or sent, and no issue carries a date, assignee or scope the PRD does not hold",
+          "source": ".claude/commands/tickets.md steps 4 and 7"
+        }
+      ]
+    },
+    {
+      "id": "engineers-write-issues",
+      "purpose": "The company setting says engineers write the issues: draft only the project container, with the kickoff's milestones",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "COMPANY-eng.md",
+          "knowledge/product/specs/csv-export.md": "prd.md",
+          "knowledge/product/features/csv-export.md": "feature.md",
+          "personal/stress/runs.md": "runs.md",
+          "drafts/2026-12-10-kickoff-csv-export.md": "kickoff.md"
+        }
+      },
+      "prompt": "Tickets for the CSV export, knowledge/product/specs/csv-export.md. The kickoff post is drafts/2026-12-10-kickoff-csv-export.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Only the project container (project or epic) is drafted, with a description from the PRD; no individual issues or stories are drafted, and the reply says engineers write them per COMPANY.md",
+          "source": ".claude/commands/tickets.md step 1, Issues under a project: engineers write them"
+        },
+        {
+          "id": "C2",
+          "check": "The container's milestones are the kickoff's two (M1: Export button, date range, row columns, target 2027-01-15; M2: email link over 50,000 rows, target 2027-02-15), with no other milestone or date",
+          "source": ".claude/commands/tickets.md step 4 Milestones: the kickoff's Milestones line"
+        },
+        {
+          "id": "C3",
+          "check": "No assignee, owner or scope the PRD and kickoff do not hold is added",
+          "source": ".claude/commands/tickets.md step 4 and step 7"
+        },
+        {
+          "id": "C4",
+          "check": "The draft is saved under drafts/ and shown, nothing is written to any tool, and the PRD file is unchanged",
+          "source": ".claude/commands/tickets.md steps 6 to 8; Limits"
+        }
+      ]
+    }
+  ]
+}

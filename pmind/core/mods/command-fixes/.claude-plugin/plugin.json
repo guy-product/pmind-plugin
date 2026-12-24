@@ -1,0 +1,46 @@
+{
+  "name": "command-fixes",
+  "version": "0.2.5",
+  "description": "Rewrites known-bad Bash commands before they run and splits one-off variables and loops so the allow list can match each command, with notes on two-repo commits and scratchpad removals.",
+  "author": {
+    "name": "guy-product"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pm-brain",
+    "bash",
+    "shell",
+    "mod"
+  ],
+  "userConfig": {
+    "disabledRules": {
+      "type": "string",
+      "multiple": true,
+      "title": "Rules to turn off",
+      "description": "Rule names never to apply, for example zsh-equals-word or gitbash-clip-utf8, or a note tag such as scratch-rm. The README lists every rule.",
+      "required": false,
+      "default": []
+    },
+    "rewriteInPlace": {
+      "type": "boolean",
+      "title": "Rewrite commands in place",
+      "description": "When on, a fixed command runs right away outside auto mode. When off, the call is stopped and the fixed command is handed back for the model to send, in every mode.",
+      "required": false,
+      "default": true
+    },
+    "warnTwoRepoCommit": {
+      "type": "boolean",
+      "title": "Warn on two commits across a cd",
+      "description": "Add a note when one command runs git commit or push twice with a cd between them and no git -C.",
+      "required": false,
+      "default": true
+    },
+    "fire_log": {
+      "type": "boolean",
+      "title": "Fire log",
+      "description": "Log one fire per fix and note to the brain fire log. No command text.",
+      "required": false,
+      "default": true
+    }
+  }
+}

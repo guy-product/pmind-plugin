@@ -1,0 +1,14 @@
+Project,Team,Q1 status,Q2,Q3-Q4,Audience,Notes
+Scheduled Exports,Ops,Shipped 2026-03-06,,,all customers,
+Customer Portal rescheduling,Ops,Shipped 2026-02-26,,,all customers,
+QuickLedger draft invoices,Integrations,Shipped 2026-03-05,,,all customers,
+RouteBee two-way sync,Integrations,Building,Build,,all customers,
+Bulk reassign,Ops,Building,Build,,all customers,
+Job photos,Ops,Building,,,all customers,
+Reminder queue migration,Ops,Shipped 2026-02-25,,,internal,backend only
+Harbor custom invoice report,Integrations,,Build,,Harbor Plumbing Co only,contract item
+Dispatch Map,Maps,Paused,Build,,all customers,
+Customer Portal v2,Ops,,Build,,all customers,arrival tracking
+Crew app offline mode,Ops,Beta,Build,,all customers,
+Smart scheduling,Ops,,,Build,all customers,suggests the best crew and slot for each new job
+Van inventory,Ops,,,Build,all customers,parts on each van

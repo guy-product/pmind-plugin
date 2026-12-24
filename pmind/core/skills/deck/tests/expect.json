@@ -1,0 +1,17 @@
+{
+  "sections": [
+    "Reads first",
+    "Steps",
+    "Limits"
+  ],
+  "files": [
+    "examples.md"
+  ],
+  "file_sections": {
+    "examples.md": [
+      "The ask",
+      "What it does",
+      "What came back"
+    ]
+  }
+}

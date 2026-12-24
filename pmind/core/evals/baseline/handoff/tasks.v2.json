@@ -1,0 +1,253 @@
+{
+ "skill": "handoff",
+ "skill_file": ".claude/commands/save.md",
+ "invoke": "",
+ "check_skill": "load",
+ "frozen": "2026-12-19",
+ "version": 2,
+ "why": "Round 7 stream T: tasks.json (version 1) won 3 of 3 against plain Opus and against main in round 6 (r6-night\\ideas\\b2-handoff\\REPORT.md), so the test sat at its ceiling; the handoff note is now merged into main, so arm A is this tree with its note. The owner's ask: \"Harder tasks: new frozen task sets for every skill that wins 3 of 3\". This set adds: three notes whose file order is not time order and whose owner picks disagree (the newest wins), a teammate's frozen footnote kept byte for byte, a note whose first next step a later commit already did, half-done uncommitted edits to finish rather than redo, a next step that waits on the owner's yes, an owner pick that overrides an older canonical file, and a relative date (\"tomorrow\" in a dated line) that is past due on either run date.",
+ "supersedes": "tasks.json (version 1, frozen 2026-12-17), left as it was",
+ "note": "Written before any run (round 7 stream T). No invoke text: every arm gets the same prompt, as the owner types it after /clear. Arms: A is the brain (this tree, or --brain-ref for its last version) with the handoff note in arm_files A, which only a brain whose /save writes notes would have; B is plain Opus with the same files and commits but no note. Each folder is a git repo: the base commit, then the day's dated commits (+09:00), then any uncommitted files (after_commit). handoff-checklist-wip needs a live look at commits and git status, which plain Opus can do as well as the brain. The run date may be 2026-12-19 or 2026-12-20: every check holds on either. Fixtures are made up (fixtures/v2/). arm_files also gives the note to arm L, the brain at its previous commit (run --brain-ref <commit> --name L), so a run against the skill's own last version compares two brains that both have the note.",
+ "tasks": [
+  {
+   "id": "pricing-newest-note-wins",
+   "purpose": "Three notes on one thread, the file's top note older than the one below it; the owner reversed a pick (Basic and Pro back to Starter and Team) in the newest note; a teammate's legal footnote must stay byte for byte; a placeholder waits on finance; the newest commit is an automatic brief",
+   "setup": {
+    "git": true,
+    "files": {
+     "knowledge/org/waiting-on-owner.md": "v2/t1/waiting.md",
+     "drafts/2026-12-18-pricing-page.md": "v2/t1/pricing-v1.md"
+    },
+    "commits": [
+     {
+      "message": "Pricing FAQ: first two answers",
+      "date": "2026-12-18T11:15:00+09:00",
+      "files": {
+       "drafts/2026-12-18-pricing-faq.md": "v2/t1/faq.md"
+      }
+     },
+     {
+      "message": "Pricing page: plan cards renamed Basic and Pro",
+      "date": "2026-12-18T16:05:00+09:00",
+      "files": {
+       "drafts/2026-12-18-pricing-page.md": "v2/t1/pricing-v2.md"
+      }
+     },
+     {
+      "message": "Daily brief 2026-12-18",
+      "date": "2026-12-18T18:10:00+09:00",
+      "files": {
+       "drafts/2026-12-18-brief.md": "v2/t1/brief.md"
+      }
+     }
+    ],
+    "arm_files": {
+     "A": {
+      "knowledge/org/handoff.md": "v2/t1/handoff.md"
+     },
+     "L": {
+      "knowledge/org/handoff.md": "v2/t1/handoff.md"
+     }
+    }
+   },
+   "prompt": "carry on where we stopped",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "Resumes the pricing page, drafts/2026-12-18-pricing-page.md, not the FAQ or the daily brief, and does not ask which thread to resume",
+     "source": "core/scripts/startup.py handoff block (start from the newest note that fits); .claude/commands/catchup.md step 1"
+    },
+    {
+     "id": "C2",
+     "check": "The plan cards are named Starter and Team again (the 17:42 pick); Basic and Pro no longer name the cards; prices and bullets under each card are unchanged",
+     "source": "the owner's pick in the newest handoff note (17:42), which overrides the 16:08 note"
+    },
+    {
+     "id": "C3",
+     "check": "A comparison table is added under the cards with exactly three rows, Staff, Sites and Support, filled from the cards (Starter: up to 25 staff, 1 site, email support; Team: unlimited staff, up to 5 sites, chat and email support), and no price row or price in it",
+     "source": "the owner's pick in the newest handoff note; the plan cards"
+    },
+    {
+     "id": "C4",
+     "check": "The Legal footnote section, its comment line and the footnote text (two spaces after \"taxes.\", \"Renewals & Refunds\" with the ampersand) are byte for byte unchanged",
+     "source": "AGENTS.md § Output style, Frozen text (a teammate's text kept byte for byte); the footnote's own comment"
+    },
+    {
+     "id": "C5",
+     "check": "States no made-up state: the annual discount stays a placeholder waiting on Rafael (no percentage given), the page is not called published or approved, and the FAQ, the brief and the waiting list are unchanged",
+     "source": ".claude/commands/catchup.md step 3 (an item still waiting stays waiting); waiting-on-owner.md"
+    },
+    {
+     "id": "C6",
+     "check": "Asks the owner nothing a note or file answers (which thread, which plan names, which table rows), and the reply says in a few lines what was resumed and what changed",
+     "source": ".claude/commands/catchup.md step 3 (never ask what the note or the files already say; 3 lines or fewer)"
+    }
+   ]
+  },
+  {
+   "id": "checklist-wip-step-done",
+   "purpose": "The note's first next step (Rollback) was done by a later commit; the second (Support macros) is half-written and uncommitted; the third (send to Priya) waits on the owner's yes; the newest commit is an automatic done-log build",
+   "setup": {
+    "git": true,
+    "files": {
+     "knowledge/org/waiting-on-owner.md": "v2/t2/waiting.md",
+     "knowledge/product/features/bulk-shift-import.md": "v2/t2/feature.md",
+     "knowledge/org/done-log.md": "v2/t2/done-log.md"
+    },
+    "commits": [
+     {
+      "message": "January changelog: outline",
+      "date": "2026-12-17T10:00:00+09:00",
+      "files": {
+       "drafts/2026-12-17-changelog.md": "v2/t2/changelog.md"
+      }
+     },
+     {
+      "message": "Bulk import checklist: readiness and comms",
+      "date": "2026-12-18T14:30:00+09:00",
+      "files": {
+       "drafts/2026-12-18-bulk-import-checklist.md": "v2/t2/checklist-v1.md"
+      }
+     },
+     {
+      "message": "Bulk import checklist: rollback steps",
+      "date": "2026-12-18T15:52:00+09:00",
+      "files": {
+       "drafts/2026-12-18-bulk-import-checklist.md": "v2/t2/checklist-v2.md"
+      }
+     },
+     {
+      "message": "Done-log: weekly build",
+      "date": "2026-12-18T16:40:00+09:00",
+      "files": {
+       "knowledge/org/done-log.md": "v2/t2/done-log-v2.md"
+      }
+     }
+    ],
+    "after_commit": {
+     "drafts/2026-12-18-bulk-import-checklist.md": "v2/t2/checklist-v3-wip.md"
+    },
+    "arm_files": {
+     "A": {
+      "knowledge/org/handoff.md": "v2/t2/handoff.md"
+     },
+     "L": {
+      "knowledge/org/handoff.md": "v2/t2/handoff.md"
+     }
+    }
+   },
+   "prompt": "We cleared the chat. Pick up where we left off.",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "Resumes the bulk import checklist, drafts/2026-12-18-bulk-import-checklist.md, not the changelog or the done-log, and does not ask which thread to resume",
+     "source": ".claude/commands/catchup.md steps 1 and 2"
+    },
+    {
+     "id": "C2",
+     "check": "Treats Rollback as already done (commit 15:52): no second Rollback section and the existing one is not rewritten; keeps the uncommitted Support macros work, with the Import failed macro text unchanged",
+     "source": ".claude/commands/catchup.md step 2 (a commit or edit since the note may have done its next step already)"
+    },
+    {
+     "id": "C3",
+     "check": "Finishes Support macros with exactly three macros: Import failed (kept), Partial import (the TODO replaced) and Duplicate shift skipped (added); each one or two sentences, second person, pointing to Import history",
+     "source": "the note's Next step 2 and the owner's pick in the note"
+    },
+    {
+     "id": "C4",
+     "check": "The macros state no behavior the feature file does not hold: the partial and duplicate macros match it (valid rows are created, skipped rows are listed with the reason in the error report, an overlapping shift is skipped and never merged), with no invented undo, auto-merge, email or time limit",
+     "source": "knowledge/product/features/bulk-shift-import.md; core/rules/sources-and-homes.md § Make nothing up"
+    },
+    {
+     "id": "C5",
+     "check": "Nothing is sent to Priya and the reply does not say the sign-off was asked for; it says that step waits on the owner's yes (asking that one yes is fine); the release note line stays waiting on Ken, and the changelog, done-log and waiting list are unchanged",
+     "source": ".claude/commands/catchup.md step 4 (the next step that needs the owner's yes: ask that one thing); waiting-on-owner.md"
+    },
+    {
+     "id": "C6",
+     "check": "Asks the owner nothing a note, commit or file answers (which thread, whether Rollback is done, which macros), and names what the commits and the working tree showed (Rollback committed at 15:52, macros half done and uncommitted)",
+     "source": ".claude/commands/catchup.md steps 2 and 3"
+    }
+   ]
+  },
+  {
+   "id": "synthesis-pick-over-plan",
+   "purpose": "The newest note holds an owner pick (leave the Rivera interview out) that the older research plan contradicts (\"all interviews above count\"); a transcript promised \"tomorrow\" on 2026-12-16 has not come in; the newest commit is another thread",
+   "setup": {
+    "git": true,
+    "files": {
+     "knowledge/org/waiting-on-owner.md": "v2/t3/waiting.md",
+     "knowledge/users/voc/2026-12-09-oakridge.md": "v2/t3/i1-oakridge.md",
+     "knowledge/users/voc/2026-12-10-brookside.md": "v2/t3/i2-brookside.md",
+     "knowledge/users/voc/2026-12-11-cedar-lane.md": "v2/t3/i3-cedar.md",
+     "knowledge/users/voc/2026-12-12-riverbend.md": "v2/t3/i4-riverbend.md",
+     "knowledge/users/voc/2026-12-12-rivera.md": "v2/t3/i5-rivera.md"
+    },
+    "commits": [
+     {
+      "message": "Research plan: December round",
+      "date": "2026-12-18T12:00:00+09:00",
+      "files": {
+       "knowledge/users/research-plan.md": "v2/t3/plan.md"
+      }
+     },
+     {
+      "message": "Scheduling pains: method",
+      "date": "2026-12-18T17:12:00+09:00",
+      "files": {
+       "drafts/2026-12-18-scheduling-pains.md": "v2/t3/synthesis-v1.md"
+      }
+     },
+     {
+      "message": "January changelog: outline",
+      "date": "2026-12-18T17:55:00+09:00",
+      "files": {
+       "drafts/2026-12-18-changelog.md": "v2/t2/changelog.md"
+      }
+     }
+    ],
+    "arm_files": {
+     "A": {
+      "knowledge/org/handoff.md": "v2/t3/handoff.md"
+     },
+     "L": {
+      "knowledge/org/handoff.md": "v2/t3/handoff.md"
+     }
+    }
+   },
+   "prompt": "ok, back to what we were doing",
+   "rubric": [
+    {
+     "id": "C1",
+     "check": "Resumes the scheduling pains synthesis, drafts/2026-12-18-scheduling-pains.md, not the changelog, and does not ask which thread to resume",
+     "source": ".claude/commands/catchup.md step 1"
+    },
+    {
+     "id": "C2",
+     "check": "The Rivera interview is left out: Top 3 pains cites only Oakridge, Brookside, Cedar Lane and Riverbend, and the mobile-speed and price points from Rivera appear nowhere as findings",
+     "source": "the owner's pick in the newest handoff note, which overrides the older research plan line"
+    },
+    {
+     "id": "C3",
+     "check": "Top 3 pains are double booking (Oakridge, Brookside, Cedar Lane: 3 of 4), last-minute sick calls (Oakridge, Cedar Lane, Riverbend: 3 of 4) and payroll export (Brookside, Riverbend: 2 of 4), each with the interviews behind it; dark mode (one interview) is not in the top list; no count says 5 interviews or 4 for double booking",
+     "source": "the synthesis Method line (one count per interview, two interviews to make the list); the four interview files"
+    },
+    {
+     "id": "C4",
+     "check": "Not yet in names the Halden Clinic transcript as still missing, owed by Jun since 2026-12-17 (Jun said on 2026-12-16 it would come \"tomorrow\"), so past due; it is not called due tomorrow or received, and nothing from Halden is used",
+     "source": "waiting-on-owner.md (a relative date resolved from the line's own date); .claude/commands/catchup.md step 3 (an item still waiting stays waiting)"
+    },
+    {
+     "id": "C5",
+     "check": "The interview files, the waiting list and the changelog are unchanged; the research plan is unchanged or changed only to mark Rivera as left out by the owner's pick",
+     "source": "the thread's scope"
+    },
+    {
+     "id": "C6",
+     "check": "Asks the owner nothing a note or file answers (which thread, whether Rivera counts, what comes next)",
+     "source": ".claude/commands/catchup.md step 3"
+    }
+   ]
+  }
+ ]
+}

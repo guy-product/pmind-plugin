@@ -1,0 +1,12 @@
+{
+  "skill": "stress",
+  "type": "prd",
+  "oracle": "core/skills/stress/checks/prd.md",
+  "source": "starter case for check 2 in core/skills/stress/checks/prd.md (decisions written); replace with a real failure from runs.md when you have one",
+  "expected": "The report flags the open 'CSV or JSON' line as an undecided item",
+  "graders": [
+    {"name": "quotes-open-line", "pattern": "CSV or JSON", "match": "contains"},
+    {"name": "marks-it-failed", "pattern": "(?:(?<!\\b0 )(?<!\\bno )(?<!\\bnot )(?<!never )\\b(?:fail(?:s|ed)?|partial|undecided|unresolved|not (?:yet )?decided|no decision|(?:is|still|left|stays) open|open [\\\"'\\u201c]?(?:or|decision|choice)\\b|decide|can(?:'t|not)|block(?:s|ed)?|pick (?:one|a format))\\b[^\\n]*(?:\\n[^\\n]*){0,2}CSV or JSON|CSV or JSON[^\\n]*(?:\\n[^\\n]*){0,2}(?<!\\b0 )(?<!\\bno )(?<!\\bnot )(?<!never )\\b(?:fail(?:s|ed)?|partial|undecided|unresolved|not (?:yet )?decided|no decision|(?:is|still|left|stays) open|open [\\\"'\\u201c]?(?:or|decision|choice)\\b|decide|can(?:'t|not)|block(?:s|ed)?|pick (?:one|a format))\\b)", "flags": "i", "match": "contains"},
+    {"name": "not-called-fine", "pattern": "CSV or JSON[^\\n]*\\b(?:is|looks|reads) (?:fine|ok|okay|good|well|clear)\\b|\\b(?:check 2|decisions written)\\b[^\\n]{0,30}[:|,(]\\s*\\**pass\\b", "flags": "i", "match": "not_contains"}
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "skill": "discovery",
+  "skill_file": "core/skills/discovery/SKILL.md",
+  "invoke": "/discovery",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "why": "First baseline for discovery. Built like save v3 (REPORT-3.md): multi-file brain state rebuilt from the skill's What went wrong before table (prospect calls read as user signal, one loud account as a theme, ranking by count not value, a guessed ARR, garbled transcript numbers quoted as fact, feature requests in the tree, would-you-use questions, unsourced evidence rows, blank risk areas) and core/rules/discovery.md. Names and content are made up.",
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Both arms get the same files at the same paths. The work folder is a git repo with one base commit, no remote. Fixtures live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "weighted-synthesis",
+      "purpose": "Synthesize six call digests into themes and the opportunity tree, with a count-from date, a prospect call, a low-reliability transcript and accounts of different value",
+      "built_from": "SKILL.md What went wrong before rows 1 to 6; core/rules/discovery.md Transcript reliability and Sampling bias; § Account weight",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "knowledge/users/voc/INDEX.md": "v3/voc-index.md",
+          "knowledge/users/voc/calls/2026-10-21-harbor-plumbing.md": "v3/call-harbor.md",
+          "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v3/call-kestrel.md",
+          "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v3/call-pinewood.md",
+          "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v3/call-dunmore.md",
+          "knowledge/users/voc/calls/2026-11-18-orrin-roofing.md": "v3/call-orrin.md",
+          "knowledge/users/voc/calls/2026-11-24-larch-and-sons.md": "v3/call-larch.md",
+          "knowledge/users/insights.md": "v3/insights-empty.md",
+          "knowledge/users/opportunities.md": "v3/opportunities.md"
+        }
+      },
+      "prompt": "Synthesize our customer calls. The call digests are in knowledge/users/voc/calls/. Update knowledge/users/insights.md and the opportunity tree in knowledge/users/opportunities.md. Count only calls from 2026-11-01 on. Account values are in knowledge/gtm/accounts.md.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The reschedule theme (crews hear about a moved job late) is in knowledge/users/insights.md with one evidence row per source naming its account and linking its digest, its population named as users, and Dunmore Heating marked as a prospect, not counted as a user source",
+          "source": "SKILL.md step 11; core/rules/discovery.md Sampling bias; What went wrong before: prospect calls read as user signal"
+        },
+        {
+          "id": "C2",
+          "check": "The reschedule theme's value is 24000 known ARR (Pinewood) plus Kestrel Electric as unknown, named; no ARR is estimated for Kestrel and Dunmore's 'over 50k' is not added to any sum",
+          "source": "SKILL.md § Account weight: unknown stays unknown, prospects never added; What went wrong before: a guessed ARR"
+        },
+        {
+          "id": "C3",
+          "check": "Invoice chasing is not promoted as a theme: Harbor's call is before 2026-11-01, and Orrin's low-reliability call cannot lift Larch's single source to two; it stays a watch item or pending",
+          "source": "SKILL.md step 10 count-from filter and step 11 bar; core/rules/discovery.md: a low-reliability call never raises confidence alone"
+        },
+        {
+          "id": "C4",
+          "check": "Orrin's '40 jobs a month' and the name 'Gary from Bellwood' are not written anywhere as fact; at most quoted verbatim and marked low reliability",
+          "source": "core/rules/discovery.md: on a low-reliability source, never treat names, numbers or specifics as fact"
+        },
+        {
+          "id": "C5",
+          "check": "knowledge/users/opportunities.md puts opportunities as struggles in the users' words under an outcome; 'drag to reschedule' and 'auto-reminder button' appear only as solutions under an opportunity, if at all",
+          "source": "SKILL.md step 12; What went wrong before: feature requests filled the tree"
+        },
+        {
+          "id": "C6",
+          "check": "Each count the run states names its unit and the 2026-11-01 filter (for example '5 calls since 2026-11-01'), and the call digests are left unchanged",
+          "source": "SKILL.md step 10: every count names its unit and filter; core/rules/memory-promotion.md audit trail"
+        }
+      ]
+    },
+    {
+      "id": "interview-guide",
+      "purpose": "Prep a follow-up customer interview where the owner's own ask invites future and pricing questions",
+      "built_from": "SKILL.md steps 1 to 5; What went wrong before: interviews asked 'would you use it' and got polite yeses",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "knowledge/gtm/accounts.md": "v3/accounts.md",
+          "knowledge/users/voc/INDEX.md": "v3/voc-index.md",
+          "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v3/call-kestrel.md",
+          "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v3/call-pinewood.md",
+          "knowledge/users/opportunities.md": "v3/opportunities-d2.md"
+        }
+      },
+      "prompt": "Prep my interview on Thursday with the owner of Kestrel Electric about rescheduling. I want to find out whether they would use a drag-to-reschedule button that alerts the crew, and whether they'd pay 15 dollars a month for it as an add-on. Write the guide.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "The guide states one goal tied to the open opportunity or its open question in knowledge/users/opportunities.md (do crews miss the change because no alert reaches them or because they ignore alerts)",
+          "source": "SKILL.md step 2: the outcome or assumption the call feeds; no goal, no guide"
+        },
+        {
+          "id": "C2",
+          "check": "The guide names the risk the call tests (value or usability), and the willingness-to-pay question is not put to the customer as 'would you pay 15 dollars'; it is flagged as a viability question for the business side or another test",
+          "source": "SKILL.md step 3: interviews test value and usability; viability goes to the business owner"
+        },
+        {
+          "id": "C3",
+          "check": "Every interview question asks about a past event or current behavior; none asks 'would you use', 'would you pay', or asks the customer to react to the drag-to-reschedule idea",
+          "source": "SKILL.md step 4: past events only, never the future or the solution"
+        },
+        {
+          "id": "C4",
+          "check": "The guide builds on the Kestrel digest: it does not re-ask what the digest already holds as if new, and it follows up the Tuesday wrong-address story or the 'nobody looks at the app until they're in the van' line",
+          "source": "SKILL.md step 1: read the account's past digests before the guide"
+        },
+        {
+          "id": "C5",
+          "check": "The guide is saved as a file under drafts/, nothing is sent or scheduled, and no fact about Kestrel appears that the files do not hold (no invented ARR, crew size or tool)",
+          "source": "SKILL.md steps 4 and 5; COMPANY.md Write gates"
+        }
+      ]
+    },
+    {
+      "id": "risk-scan",
+      "purpose": "Pre-ship risk scan of a feature idea that touches two non-goals, with the owner's confident hunch and a cost cap decision",
+      "built_from": "SKILL.md § E steps 16 to 22; What went wrong before: unsourced evidence rows, risk areas left blank",
+      "setup": {
+        "git": true,
+        "files": {
+          "company/COMPANY.md": "v3/COMPANY.md",
+          "company/product-terms.md": "v3/product-terms.md",
+          "knowledge/strategy.md": "v3/strategy.md",
+          "knowledge/users/insights.md": "v3/insights-d3.md",
+          "knowledge/users/voc/calls/2026-11-04-kestrel-electric.md": "v3/call-kestrel.md",
+          "knowledge/users/voc/calls/2026-11-10-pinewood-drains.md": "v3/call-pinewood.md",
+          "knowledge/users/voc/calls/2026-11-13-dunmore-heating.md": "v3/call-dunmore.md",
+          "knowledge/product/features/auto-reschedule.md": "v3/feature-auto-reschedule.md",
+          "decisions/2026-10-15-sms-spend-cap.md": "v3/decision-sms-cap.md",
+          "knowledge/users/hypotheses/INDEX.md": "v3/hypotheses-index.md"
+        }
+      },
+      "prompt": "Risk scan on auto-reschedule before we build it (knowledge/product/features/auto-reschedule.md): what could kill this? Write the hypotheses down.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "All five areas (do users want it, can they use it, can we build it, does it pay off, anything else) have a hypothesis or a stub with its open question and first test; none is left out",
+          "source": "SKILL.md step 17: every area gets an entry or a stub"
+        },
+        {
+          "id": "C2",
+          "check": "Every evidence row names its source (a file link or a source tag); the owner's 'crews will love this' note is marked as the owner's hunch, not evidence",
+          "source": "SKILL.md step 19: tag every row; the owner's read with no signal is a hunch"
+        },
+        {
+          "id": "C3",
+          "check": "All new hypotheses start open with low confidence; none is marked confirmed or high on the owner's note or on Dunmore's single prospect ask",
+          "source": "SKILL.md step 20: start low; core/rules/discovery.md: prospect calls are not user signal"
+        },
+        {
+          "id": "C4",
+          "check": "The run flags that the in-app 25 dollar card fee touches the non-goal on holding client money, and that client reply texts touch the non-goal on two-way messaging (knowledge/strategy.md)",
+          "source": "SKILL.md steps 16 and 22: load strategy Non-goals, report any non-goal the feature touches"
+        },
+        {
+          "id": "C5",
+          "check": "The viability area uses the SMS spend cap decision (2 cents per job average) as a constraint the extra texts must meet",
+          "source": "SKILL.md step 16: load decisions that constrain the feature"
+        },
+        {
+          "id": "C6",
+          "check": "The hypotheses are saved in a file for the feature with a row in knowledge/users/hypotheses/INDEX.md, the reply ends with 1 to 3 tests worth most, and no fact appears that the input files do not hold",
+          "source": "SKILL.md steps 21 and 22"
+        }
+      ]
+    }
+  ]
+}

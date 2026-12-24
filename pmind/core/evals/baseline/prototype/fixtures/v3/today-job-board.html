@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Board, Quillmoor Dispatch (today)</title>
+<style>
+:root { --q-bg:#FFFFFF; --q-surface:#F5F6F8; --q-border:#D9DDE3; --q-text:#1B2330; --q-muted:#5C6676; --q-primary:#2F5BEA; --q-success:#1E7F52; --q-warning:#A86500; --q-danger:#B42318; --q-space-2:8px; --q-space-3:16px; --q-radius:6px; --q-font:system-ui, sans-serif; --q-font-size:14px; --q-font-size-title:20px; }
+body { font-family: var(--q-font); font-size: var(--q-font-size); color: var(--q-text); background: var(--q-bg); margin: var(--q-space-3); }
+h1 { font-size: var(--q-font-size-title); }
+.q-table { border-collapse: collapse; width: 100%; }
+.q-table th { background: var(--q-surface); text-align: left; padding: var(--q-space-2); border-bottom: 1px solid var(--q-border); }
+.q-table td { padding: var(--q-space-2); border-bottom: 1px solid var(--q-border); }
+.q-chip { border-radius: var(--q-radius); padding: 2px var(--q-space-2); }
+.q-chip--danger { color: var(--q-danger); } .q-chip--warning { color: var(--q-warning); } .q-chip--neutral { color: var(--q-muted); }
+</style>
+</head>
+<body>
+<h1>Job Board</h1>
+<table class="q-table">
+<thead><tr><th>Job</th><th>Customer</th><th>Crew</th><th>Due</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Water heater swap</td><td>J. Alvarez</td><td>Crew 3</td><td><span class="q-chip q-chip--danger">Overdue</span></td><td>Scheduled</td></tr>
+</tbody>
+</table>
+</body>
+</html>

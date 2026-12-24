@@ -1,0 +1,44 @@
+# Heavy competitor clones, site mirrors, downloaded bundles and screenshots
+local/
+**/local/
+
+# Python build output
+__pycache__/
+*.pyc
+
+# Logs and scratch
+*.log
+logs/
+# Brain knowledge logs (closed waiting-list logs) are tracked
+!knowledge/org/logs/
+tmp/
+.scratch/
+
+# Eval run output
+core/evals/results/
+# Eval .db fixtures: core/scripts/baseline.py builds each from the make_db.py beside it
+core/evals/baseline/**/fixtures/**/*.db
+
+# Generated per brain by core/scripts/make_config.py
+brain.config.json
+# Copies make_config.py saves when brain.config.json does not parse
+brain.config.json.*.bak
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Claude Code machine-local settings
+.claude/settings.local.json
+
+# Install record (local engine path)
+.pm-brain/
+
+# Merged check rows that core/scripts/checks/export.py writes at the root
+/checks.json

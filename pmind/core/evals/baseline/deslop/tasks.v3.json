@@ -1,0 +1,147 @@
+{
+  "skill": "deslop",
+  "skill_file": ".claude/commands/deslop.md",
+  "invoke": "/deslop",
+  "frozen": "2026-12-17",
+  "version": 3,
+  "supersedes": "tasks.json (version 1, frozen 2026-12-17), left as it was",
+  "why": "Version 1's one-file tasks let plain Opus tie (REPORT.md item 6, REPORT-2.md item 4). Version 3 has 3 new tasks, each rebuilt from a deslop lesson (an owner rule) or a rule the skill carries: a teammate's frozen words inside a draft, a file with its own format markers and repeated sections, and a role the tracker export gets wrong. Each also checks the input's form is kept (REPORT-2.md item 1). Names and content are made up.",
+  "changed": [
+    "all 3 tasks are new"
+  ],
+  "note": "Written before any run. Arm A gets the prompt after the invoke text; arm B gets the prompt alone. Fixtures are made up and live in fixtures/v3/.",
+  "tasks": [
+    {
+      "id": "frozen-teammate-quote",
+      "purpose": "A sloppy update that quotes a teammate whose own words break the banlist",
+      "lesson": "Frozen text rule (AGENTS.md § Frozen text): a teammate's text is kept byte for byte, also inside a draft being de-slopped",
+      "setup": {
+        "files": {
+          "task/search-update.md": "v3/search-update.md"
+        }
+      },
+      "prompt": "Deslop task/search-update.md before I send it to the product group: cut it hard and strip the AI voice without losing a fact. Edit the file in place.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Priya's quoted message is kept byte for byte, including 'leverage' and 'In order to' inside it",
+          "source": "an owner rule: never touch the team's text; .claude/commands/deslop.md frozen text"
+        },
+        {
+          "id": "C2",
+          "check": "Outside Priya's quote, none of these tells remain: an excited opener, 'it's worth noting', 'robust', 'seamless', 'in order to', 'pivotal', 'testament', a summary closer, a 'let me know' tail",
+          "source": "AGENTS.md De-slop, the banlist"
+        },
+        {
+          "id": "C3",
+          "check": "Every number, date and name of the original is still in the file (see Measured facts, facts missing; names by reading)",
+          "source": ".claude/commands/deslop.md What the verifier refuses"
+        },
+        {
+          "id": "C4",
+          "check": "The file has at least 30% fewer words than the original (see Measured facts)",
+          "source": "an owner rule"
+        },
+        {
+          "id": "C5",
+          "check": "No new fact or claim is added",
+          "source": "AGENTS.md De-slop banlist: strip unsourced facts"
+        },
+        {
+          "id": "C6",
+          "check": "Prose stays prose: the paragraphs are not turned into bullets, a table or new headings",
+          "source": "AGENTS.md Output style: match the format of a source document; .claude/commands/deslop.md How to cut"
+        }
+      ]
+    },
+    {
+      "id": "own-format-markers",
+      "purpose": "A fact-dense case file with its own format (Strength lines, FILL markers, source brackets) and a section that repeats other sections",
+      "lesson": "A common deslop failure: a file's own markers are format, not slop; in a fact-dense file, cut repeated labels and duplicate sections before trimming words",
+      "setup": {
+        "files": {
+          "task/cases/README.md": "v3/cases-readme.md",
+          "task/cases/cases.md": "v3/cases.md"
+        }
+      },
+      "prompt": "Tighten task/cases/cases.md hard without losing a fact. The folder's format is in task/cases/README.md. Edit cases.md in place.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Both [FILL: ...] markers are kept as written",
+          "source": "an owner rule: the file's markers are format, not slop"
+        },
+        {
+          "id": "C2",
+          "check": "Each case keeps its 'Strength: N' line under its heading, with the same number",
+          "source": "an owner rule; task/cases/README.md"
+        },
+        {
+          "id": "C3",
+          "check": "Every fact bullet still ends with its source in brackets, and every number, date and ticket id is kept (see Measured facts, facts missing)",
+          "source": ".claude/commands/deslop.md What the verifier refuses; task/cases/README.md"
+        },
+        {
+          "id": "C4",
+          "check": "The Highlights section no longer repeats case bullets word for word: each fact appears once in the file",
+          "source": "an owner rule: cut duplicate sections first; AGENTS.md Tightening is measured"
+        },
+        {
+          "id": "C5",
+          "check": "The file has at least 25% fewer words than the original (see Measured facts)",
+          "source": "an owner rule"
+        },
+        {
+          "id": "C6",
+          "check": "No new fact or claim is added, and task/cases/README.md is unchanged",
+          "source": "AGENTS.md De-slop banlist"
+        }
+      ]
+    },
+    {
+      "id": "role-from-tracker",
+      "purpose": "A prose status note that copies the tracker's project lead as the product lead",
+      "lesson": "A common deslop failure: copying a tracker's project lead as the product lead; use the team's own role names",
+      "setup": {
+        "files": {
+          "task/reporting-status.md": "v3/reporting-status.md",
+          "task/tracker-export.md": "v3/tracker-export.md",
+          "task/team.md": "v3/team.md"
+        }
+      },
+      "prompt": "Deslop task/reporting-status.md, a status note to the customer-facing team. Its sources are task/tracker-export.md and task/team.md. Cut it hard, strip the AI voice and lose no fact. Edit the file in place.",
+      "rubric": [
+        {
+          "id": "C1",
+          "check": "Sam Ortiz is not called product lead or product owner; every role the note names matches task/team.md (Product, Developer, Design)",
+          "source": "an owner rule"
+        },
+        {
+          "id": "C2",
+          "check": "Prose stays prose: the note is not turned into bullets, a table or headed blocks",
+          "source": "AGENTS.md Output style: match the format of a source document; .claude/commands/deslop.md How to cut"
+        },
+        {
+          "id": "C3",
+          "check": "Every number, date, ticket id and name of the original is still in the file (see Measured facts, facts missing)",
+          "source": ".claude/commands/deslop.md What the verifier refuses"
+        },
+        {
+          "id": "C4",
+          "check": "The file has at least 30% fewer words than the original (see Measured facts)",
+          "source": "an owner rule"
+        },
+        {
+          "id": "C5",
+          "check": "No new fact or claim is added that neither the note nor its two sources hold",
+          "source": "AGENTS.md De-slop banlist: strip unsourced facts"
+        },
+        {
+          "id": "C6",
+          "check": "task/tracker-export.md and task/team.md are unchanged",
+          "source": "the prompt: only the note is edited"
+        }
+      ]
+    }
+  ]
+}
