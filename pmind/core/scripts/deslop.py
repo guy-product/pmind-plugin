@@ -304,6 +304,25 @@ def _dash_mark(m, stop):
         and _is_sentence(left) and _is_clause(right) else ","
 
 
+_DAY = r"(?:Mon|Tue(?:s)?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?"
+_MONTH = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|"
+          r"Nov(?:ember)?|Dec(?:ember)?)(?:[ \t]+\d{1,4})?")
+_RANGE_NUM = r"[$\u20ac\u00a3]?(\d+(?:[.:]\d+)?)%?"
+
+
+def _is_range(m, left):
+    """The dash of "Monday - Friday", "May - June" or "9-5", where a comma would read as two things. Spaced
+    numbers stay out: "we sold 40 - 12 to Acme" is no range."""
+    right, dash = m.string[m.end():].split("\n", 1)[0], m.group(0)
+    if m.group("clause"):
+        return False
+    for kind in (_DAY, _MONTH):
+        if re.search(rf"(?<![\w-]){kind}$", left) \
+                and re.match(rf"{kind}(?![\w-])(?!(?<!\d)[ \t]+(?:is|was|will|has|we|I)\b)", right):
+            return True
+    return not dash[:1].isspace() and bool(re.search(rf"(?<![\w.,:]){_RANGE_NUM}$", left) and re.match(rf"{_RANGE_NUM}(?!\w)", right))
+
+
 def _em_dash(m, stop=";"):
     """A comma for a dash between words on a line, or stop where a comma would splice two sentences: ";", or
     "." when the Semicolons setting is avoid. A label before "we ship Friday" gets a colon. A dash in an empty
@@ -316,6 +335,8 @@ def _em_dash(m, stop=";"):
         return m.group(0)
     tail = (m.group("clause") or "") + (m.group("first") or "")
     mark = _dash_mark(m, stop)
+    if mark == "," and _is_range(m, before):
+        return " to " + tail
     if mark == ".":
         tail = re.sub(r"^([\s*_]*)([a-z])", lambda c: c.group(1) + c.group(2).upper(), tail)
     return mark + ("\n" if "\n" in m.group(0) else " ") + tail
@@ -1462,6 +1483,12 @@ def selftest():
     n += 1
     check('run --flag \u2014 utilize "x"  in order to go' in out,
           "SELFTEST FAIL: a rewrite reached inside a fenced code block")
+    n += 1
+    ends = {"Open Monday \u2014 Friday.": "Open Monday to Friday.", "Open Mon\u2014Fri, 9\u20145.": "Open Mon to Fri, 9 to 5.",
+            "Oct 3 \u2014 Oct 9 is the freeze.": "Oct 3 to Oct 9 is the freeze.", "Sunday \u2014 the busiest day.": "Sunday, the busiest day.",
+            "We sold 40 \u2014 12 to Acme.": "We sold 40, 12 to Acme.", "Not Monday \u2014 Friday is off.": "Not Monday, Friday is off."}
+    got = {k: deslop(k, style={"emDashes": "zero"})[0].strip() for k in ends}
+    check(got == ends, f"SELFTEST FAIL: a range lost its \"to\", or a pause got one: {got}")
     n += 1
     check("text, here" in out, "SELFTEST FAIL: the em dash outside the fence survived")
 

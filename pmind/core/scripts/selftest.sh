@@ -4,6 +4,7 @@
 #   bash core/scripts/selftest.sh           de-slop fixtures, structure, shared hook copies, config, tests, leaks,
 #                                      rules, loader (every rules folder loads), carry check,
 #                                      near-duplicate rules (warns), cites and paths
+#   bash core/scripts/selftest.sh --quick   without the unit tests (about two minutes); /start uses it
 #   bash core/scripts/selftest.sh --evals   also the skill regression evals (calls the model, costs money)
 #   bash core/scripts/selftest.sh --baseline   also the skill baselines against plain Claude (calls the
 #                                      model, costs money; outputs outside the brain, in BASELINE_OUT
@@ -49,6 +50,7 @@ from_caller() {
 
 RUN_EVALS=0
 RUN_BASELINE=0
+QUICK=0
 SHARE=()
 INBOX=()
 BRAIN=""
@@ -58,12 +60,13 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --evals) RUN_EVALS=1 ;;
     --baseline) RUN_BASELINE=1 ;;
+    --quick) QUICK=1 ;;
     --share) SHARE=(--share) ;;
     --inbox) [ $# -ge 2 ] || { echo "--inbox needs a folder" >&2; exit 2; }; INBOX=(--inbox "$(from_caller "$2")"); shift ;;
     --brain) [ $# -ge 2 ] || { echo "--brain needs a folder" >&2; exit 2; }; BRAIN="$(from_caller "$2")"; shift ;;
     --person) [ $# -ge 2 ] || { echo "--person needs a folder" >&2; exit 2; }; PERSON="$2"; shift ;;
     --company) [ $# -ge 2 ] || { echo "--company needs a folder" >&2; exit 2; }; COMPANY="$2"; shift ;;
-    -h|--help) sed -n 2,35p "$ROOT/core/scripts/selftest.sh"; exit 0 ;;
+    -h|--help) sed -n 2,36p "$ROOT/core/scripts/selftest.sh"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -195,7 +198,11 @@ else
   step structure "${PY[@]}" core/scripts/selftest_checks.py structure
   step shared    "${PY[@]}" core/scripts/sync_shared.py --check
   step config    "${PY[@]}" core/scripts/selftest_checks.py config
-  step tests     "${PY[@]}" core/scripts/selftest_checks.py tests
+  if [ "$QUICK" = 1 ]; then
+    ROWS+=("$(printf '%-12s %-5s %7s %s' tests SKIP - 'left out by --quick')")
+  else
+    step tests     "${PY[@]}" core/scripts/selftest_checks.py tests
+  fi
   step leaks     "${PY[@]}" core/scripts/selftest_checks.py leaks ${SHARE[@]+"${SHARE[@]}"}
   # Owner terms in engine files, when a term list is at hand (PM_BRAIN or local/leak-terms.txt);
   # a hit outside archive/ fails, no list is a skip.

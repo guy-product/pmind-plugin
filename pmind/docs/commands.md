@@ -26,6 +26,7 @@ Commands start with `/`. The rest run when you ask in plain words, such as "stre
 | metrics | KPIs defined, locked and reviewed; a discovery plan for a new goal; experiments run |
 | prototype | A prototype built from a spec, then handed off |
 | notes | Your words taken down verbatim; nothing built until you say "build" |
+| `/new-window` | A prompt to paste into another Claude window, with goal, files, limits and the push rule |
 | `/publish` | Finished work published as a page in your team's docs tool |
 | `/start`, `/gates`, `/deslop`, `/selftest` | Setup by talking; turn checks on, off or later; cut a draft hard without losing a fact; run every self-test |
 | brain-audit | The whole brain checked for what to keep, merge, archive or fix |

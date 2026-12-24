@@ -203,6 +203,12 @@ function lex(line: string): Tok[] {
         continue
       }
       const j = closeParen(line, i + 1)
+      if (first() && /^param$/i.test(b)) {
+        b = v = ''
+        sep(';')
+        i = j
+        continue
+      }
       b += `${b.endsWith('$') ? '' : '$'}(${toBash(line.slice(i + 1, j))})`
       v += line.slice(i, j + 1)
       i = j

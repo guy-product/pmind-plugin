@@ -1681,6 +1681,16 @@ class SelftestShTest(unittest.TestCase):
         self.assertRegex(out, r"(?m)^loader +SKIP")
         self.assertEqual(code, 0, out)
 
+    def test_quick_leaves_out_only_the_unit_tests(self):
+        self.fake("python3", 'echo "ran $*"')
+        code, out = self.selftest("--quick")
+        self.assertNotIn("selftest_checks.py tests", out)
+        self.assertRegex(out, r"(?m)^tests +SKIP")
+        for row in ("structure", "config", "leaks", "rules"):
+            self.assertRegex(out, rf"(?m)^{row} +PASS")
+        self.assertEqual(code, 0, out)
+        self.assertIn("selftest_checks.py tests", self.selftest()[1])
+
     def test_baseline_writes_outside_the_brain(self):
         self.fake("python3", 'echo "ran $*"')
         self.fake("claude", "exit 0")

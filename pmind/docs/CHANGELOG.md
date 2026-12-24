@@ -4,6 +4,26 @@ Versions, newest first. Before `git pull --no-rebase upstream main`, read the en
 
 ## Unreleased
 
+- The gate reads a command after PowerShell `param(...)`, after a `\n` in `$'...'`, and a folder after `find -L`. A yes for one write ends with your next prompt, even when that write never ran (gate 0.2.9)
+  - Step: `py -3 core/scripts/mod_versions.py --fix`
+- Skill tests: a run records its task version, and is not judged on another one. A run may read back its own long tool output, and `$USERPROFILE` counts as your home folder
+- auto-title saves a lowercase session name that opens on a code or color word ("API cleanup"), and a comment that repeats only the last line of the one before (0.2.4)
+- save-check keeps the unchanged-version warning for your prompt; a helper agent's prompt used it up (0.1.6)
+  - Step: `py -3 core/scripts/mod_versions.py --fix`
+- `/new-window` writes a prompt for another Claude window: goal, files, limits, push rule and what to report
+- `/start` and `/ingest` commit the files they wrote, and never push. A `/save` in a later session left them out of git
+- `/start` runs the self-test with the new `--quick`, which leaves out the engine's unit tests: seconds, not about two minutes
+- A choice a source shows was already made by the person who decides it is filed as `decided`, with who and when, and no sign-off question
+- A number with an unsigned definition stays in a draft you review, with its source, date and caveat. It is still not broadcast as a KPI
+- `/deslop` writes the em dash of a range as "to" (Monday to Friday, 9 to 5), not as a comma
+- The de-slop fact check catches a changed version (`v2.1` to `v2.2`) and a lost or added minus sign (`-5%` to `5%`); "fell 5%" still counts as `-5%`
+- The lock on scoring files reads a here-doc on its own, so "write a note, then run the self-test" passes in a skill run; writing a scoring file through one is still blocked
+- `/catchup` keeps to its three lines: the calls block is one line, and uncommitted files are a count
+- The lock on scoring files counts only the brain's own commands and skills as a skill run. `/loop`, `/model` and other built-in commands no longer block an edit to an eval, a check or a hook
+- The automatic de-slop hook holds the same file content once a session, so a background notice does not hold it again. `gh pr create` inside a file being written or a quoted string no longer counts as a send
+- The correction check no longer reads a pasted block as your words (context 0.4.5, reply-check 0.2.6)
+  - Step: `py -3 core/scripts/mod_versions.py --fix`
+- Startup no longer counts new commits or names a `git pull` when upstream's history was rewritten and shares no commit with the brain, since git refuses that pull. It says so and points to `core/scripts/upgrade.py`
 - `/save` writes "the owner" in the handoff note, the waiting list and the commit message, never a name the session's own messages and files do not use
 - The automatic de-slop hook never holds a chat reply, only a file that leaves Claude. It skips test folders, and asking for PRD tests no longer counts as asking for a PRD
 - `/stress` starts with a file half the size. Agent briefs are in `briefs.md` and notes per type in `types/`. The rules are the same

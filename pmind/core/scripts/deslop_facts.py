@@ -140,6 +140,10 @@ NUM_LIST = re.compile(r"(?<![\w.,])\d+(?:,\d+)+(?!\w|\.\d)")
 NUM_JOIN = re.compile(r"[ \t]*(?:[-\u2013\u2014,]|\b(?:to|and|or)\b)[ \t]*", re.I)
 CLOCK = re.compile(r"(?<![\w:.])(\d{1,2}):([0-5]\d)(?!:?\d)")
 VERSION = re.compile(r"\bv(?:ersion[ \t]+)?(\d+(?:\.\d+)*)\b", re.I)
+# A minus on a percent or money, not the dash of a range ("3%-5%", "3 -5%") and not a bullet ("- 5%").
+MINUS = re.compile(rf"(?:^|(?<=[\s(\[|:*_]))(?<![\d%][ \t])[-\u2212](?={_SIGN}?[ \t]?\d)")
+FELL = re.compile(r"\b(?:minus|negative|down|fell|falls?|fallen|falling|drop\w*|declin\w*|decreas\w*|los(?:t|s|es|ing|e)|lower\w*|less|fewer|"
+                  r"below|under|cut\w*|reduc\w*|shr[aiu]nk\w*|shed|slid\w*|slip\w*|sank|worse|deficit)\b", re.I)
 LIST_MARK = re.compile(r"^\s*\d+[.)]\s")
 MULTI = re.compile(rf"\b[{_UP}][{_LET}0-9'’]*(?:[ \t]+[{_UP}][{_LET}0-9'’]*)+")
 SINGLE = re.compile(rf"\b[{_UP}][{_LO}][{_LET}0-9'’]*\b")
@@ -1456,9 +1460,9 @@ def extract(text: str, names=frozenset()):
 
         take(CLOCK, "number", clock_keys)
         for m in list(VERSION.finditer(work)):
-            if m.group(0)[1:2] in "eE":  # "version 2" is the source's v2 or version 2, never any other 2
-                items.append((no, "number", m.group(0), {f"v{m.group(1)}"}, orig))
-                work = _blank(work, m.start(), m.end())
+            # "version 2" is the source's v2 or version 2, never any other 2; a dotted one may stand bare there
+            items.append((no, "number", m.group(0), {f"v{m.group(1)}"} | ({m.group(1)} if "." in m.group(1) else set()), orig))
+            work = _blank(work, m.start(), m.end())
 
         for n in number_hits(work, heads.get(no - 1, ())):
             if n.few:
@@ -1521,6 +1525,9 @@ def check(rewrite: str, srcs: Sources, names=frozenset(), allow=()):
         if not ok:
             new.append((no, kind, item, line))
     lines = rewrite.split("\n")
+    for shown in unsigned(rewrite, srcs.raw):
+        no = next((i for i, ln in enumerate(lines, 1) if shown in ln), 1)
+        new.append((no, "number", shown, lines[no - 1]))
     return new + [(no, "negation", claim, lines[no - 1]) for no, claim, _msg in not_all(rewrite, srcs, allow)]
 
 
@@ -1673,6 +1680,9 @@ def value_facts(text: str, before=True):
             values |= clock_keys(m)
             facts[m.group(0)] = ("number", {f"{int(m.group(1))}:{m.group(2)}"}, m.group(0))
             work = _blank(work, m.start(), m.end())
+        for m in list(VERSION.finditer(work)):  # lost_versions() holds a version; "v2.1" keeps a source's 2.1
+            values |= {m.group(1)} if "." in m.group(1) else set()
+            work = _blank(work, m.start(), m.end())
         for n in number_hits(work, heads.get(i, ())):
             values |= n.keys
             if n.suf in ("st", "nd", "rd", "th"):
@@ -1681,6 +1691,41 @@ def value_facts(text: str, before=True):
             elif not n.few and (len(n.raw) > 1 or n.cur or n.pct or n.suf == "x" or 1 not in n.by):
                 facts[n.shown] = ("pct" if n.pct else "number", n.keys, f"{n.shown} {n.unit}" if n.unit else n.shown)
     return facts, values, dates, quarters
+
+
+def signed_facts(text: str):
+    """({shown: keys} of each percent or money with a minus, the keys the text also says are down in words)."""
+    minus, fell = {}, set()
+    for line in text.splitlines():
+        for rx in (URL, FACT_PATH, FACT_IDENT):
+            line = rx.sub(" ", line)
+        starts, down = {m.end(): m.start() for m in MINUS.finditer(line)}, FELL.search(line)
+        for n in number_hits(line):
+            if not (n.pct or n.cur):
+                continue
+            if n.start in starts:
+                minus[line[starts[n.start]:n.tail].strip()] = n.keys
+            if down:
+                fell |= n.keys
+    return minus, fell
+
+
+def unsigned(text: str, other: str):
+    """The minus figures of text that other holds neither with a minus nor in a line that says down or fell."""
+    minus, fell = signed_facts(other)
+    known = fell.union(*minus.values())
+    return [shown for shown, keys in signed_facts(text)[0].items() if not keys & known]
+
+
+def lost_versions(before: str, after: str):
+    """Each v2.1 or "version 2.1" of before that after does not hold, with or without the v."""
+    def found(text):
+        for rx in (URL, FACT_PATH, FACT_IDENT):
+            text = rx.sub(" ", text)
+        return {m.group(1): m.group(0) for m in VERSION.finditer(text)}
+    have = {m.group(1) for m in VERSION.finditer(after)}
+    return [shown for num, shown in found(before).items()
+            if num not in have and not ("." in num and stands_in(num, after))]
 
 
 def lost_values(before: str, after: str):
@@ -1702,6 +1747,8 @@ def lost_values(before: str, after: str):
             ok = ok or ("/" in shown and all(num_value(p) in values for p in shown.split("/")))
         if not ok:
             out.setdefault(kind, {})[shown] = full
+    for shown in unsigned(before, after) + lost_versions(before, after):
+        out.setdefault("number", {})[shown] = shown
     return out
 
 

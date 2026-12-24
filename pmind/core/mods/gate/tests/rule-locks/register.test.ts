@@ -1746,3 +1746,12 @@ test('personal data on macOS or Linux: a configured folder, a subfolder and a fi
     useConfig(FIXTURE)
   }
 })
+
+test('a command after param(), after a newline in $\'...\', or under find -L is still read', () => {
+  const at = (cwd: string) => ({ cwd, home: HOME }) as never
+  expect(historyBash(toBash('& { param($p) git push --force } x'), at(BRAIN), 'git')).toContain('git push')
+  expect(historyBash("bash <<< $'echo hi\\ngit reset --hard'", at(BRAIN), 'git')).toBe('git reset --hard')
+  expect(historyBash("bash -c $'echo hi\\ngit reset --hard'", at(BRAIN), 'git')).toBe('git reset --hard')
+  for (const flag of ['', '-L ', '-H '])
+    expect([flag, historyBash(`find ${flag}${BRAIN} -type f -exec rm -rf {} \\;`, at('/tmp'), 'rm') !== undefined]).toEqual([flag, true])
+})

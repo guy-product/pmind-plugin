@@ -605,3 +605,12 @@ test('changedPaths: file names git quotes are shown as they are', () => {
   expect(changedPaths('?? "bad\\377.txt"')).toEqual(['bad\\377.txt'])
   expect(changedPaths('?? "back\\\\303.txt"')).toEqual(['back\\303.txt'])
 })
+
+test("a helper agent's prompt leaves the version warning for the owner's next prompt", async ($, on) => {
+  const { folder } = pluginWorld(on, `${TMP}/v13`, { omicron: '0.1.0' })
+  await edit($, `${folder}/omicron/hooks/register.ts`)
+  await endTurn($)
+  const agent = (await $.classic.UserPromptSubmit({ prompt: 'brief', agent_id: 'a1' } as never)) as { additionalContext?: string[] }
+  expect(agent.additionalContext ?? []).toEqual([])
+  expect((await nextPrompt($)).join('\n')).toContain('omicron still 0.1.0')
+})

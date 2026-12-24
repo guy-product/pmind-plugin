@@ -260,6 +260,12 @@ def upstream_notice(brain, offline, fetches=None):
             n = int(out.strip() or 0)
             if not n:
                 return None
+            # Exit 1: no common commit, as after upstream's history was rewritten. The count is then every
+            # commit upstream has, and git refuses to merge the two.
+            if git(brain, "merge-base", "HEAD", ref)[0] == 1:
+                return ("upstream shares no history with this brain (it was rewritten), so its commits can't be "
+                        "counted and a pull is refused. Tell the owner in one line; core/scripts/upgrade.py "
+                        "<brain> <fresh pmind clone> --dry-run compares the files instead. Never merge it yourself.")
             branch = ref.split("/", 1)[1] if ref != "upstream/HEAD" else "main"
             version = (read(brain / "core" / "VERSION") or read(brain / "VERSION")).strip() or "?"
             # pmind keeps the brain in brain/; a deployed brain has it at the root, so git shifts the tree

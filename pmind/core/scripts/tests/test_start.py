@@ -297,7 +297,7 @@ class StartTest(unittest.TestCase):
         steps = out.split("Next steps")[1]
         self.assertIn("1. Open Claude Code in this folder; it loads by itself", steps)
         self.assertIn("2. Run /selftest", steps)
-        self.assertIn("3. First ingest", steps)
+        self.assertNotIn("ingest this", steps)
         self.assertNotIn("4.", steps)
         self.assertIn("run /connect", steps)
 

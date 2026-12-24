@@ -1,6 +1,6 @@
 {
   "name": "context",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Loads what the model reads, never what it may do: the rules files a touched path matches, agent lines for subagents, notes on the owner's prompts, the gate picker's next gate, and an ask before a first publish or a sharing change of a page.",
   "author": { "name": "guy-product" },
   "license": "MIT",

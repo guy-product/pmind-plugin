@@ -479,6 +479,9 @@ COMMAND_RE = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
 # ---------- lock: does a Bash command write to a scoring file, or only read or run one ----------
 
 SHELL_TOKEN_RE = re.compile(r"""(?P<sep>\|\|?|&&|;|\n|(?<![<>])&(?![>\d])|[()])|(?P<word>(?:\\\n|\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'|;&()\\]|(?<=[<>])&|&(?=[>\d]))+)|(?P<bad>["'\\])""", re.S)
+HEREDOC_RE = re.compile(r"^[^\n]*?<<-?[ \t]*(?P<q>['\"]?)(?P<tag>\w+)(?P=q)[^\n]*\n.*?(?:^\t*(?P=tag)[ \t]*$\n?|\Z)", re.S | re.M)
+# A folder, a variable or a loop that holds a scoring file: a heredoc after it can write there by another name.
+NAMES_LOCKED_RE = re.compile(r"(?:\b(?:cd|pushd|for|while|read)\b[^\n;|&]*|\w=\S*)(?:" + LOCKED_RE.pattern + ")")
 ASSIGN_RE = re.compile(r"^\w+=")
 LEAD_WORDS = {"do", "then", "else", "{", "!", "if", "time", "sudo", "command", "env"}
 PATH_WRITERS = {"tee", "rm", "mv", "truncate", "cp", "dd"}
@@ -489,7 +492,11 @@ def bash_writes_locked(cmd):
     scoring file. Anything this does not read for certain counts as a write to the one the command names."""
     if REDIRECT_RE.search(cmd):
         return True
-    if "<<" in cmd:
+    # A heredoc is judged on its own: its first line and its text name no scoring file, and nothing before it
+    # points at one. The rest is read as usual, so "write a note, then run the self-test" passes.
+    parts = []
+    whole, cmd = cmd, HEREDOC_RE.sub(lambda m: parts.append(m.group(0)) or "", cmd)
+    if "<<" in cmd or any(LOCKED_RE.search(x) for x in parts) or (parts and NAMES_LOCKED_RE.search(whole)):
         return True
     segments = [[]]
     for m in SHELL_TOKEN_RE.finditer(cmd):
@@ -534,8 +541,21 @@ def locked_rel(path):
     return m.group(0) if m else ""
 
 
+def brain_skill(name):
+    """Whether a slash command or Skill call names one of this brain's own commands or skills. A built-in
+    one (/loop, /model) runs none of its steps, so no scoring file judges it."""
+    name = str(name).lstrip("/").split(":")[-1]
+    if not re.fullmatch(r"[\w-]+", name):
+        return False
+    root = Path(__file__).resolve().parents[2]
+    if not (root / ".claude" / "commands").is_dir():
+        return True  # no list to check against: keep the lock
+    return (root / ".claude" / "commands" / f"{name}.md").is_file() or any(
+        (root / d / name).is_dir() for d in ("core/skills", "personal/skills", ".claude/skills"))
+
+
 def skill_run(transcript):
-    """The skill whose run is open in this session, or '': the last slash command or Skill tool call
+    """The skill whose run is open in this session, or '': the brain's last slash command or Skill tool call
     after the owner's last plain message. Unreadable transcript: ''."""
     try:
         raw = Path(transcript).read_text(encoding="utf-8", errors="replace")
@@ -554,7 +574,8 @@ def skill_run(transcript):
         if ev.get("type") == "assistant":
             for b in content if isinstance(content, list) else []:
                 if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == "Skill":
-                    current = str((b.get("input") or {}).get("skill") or "skill")
+                    name = str((b.get("input") or {}).get("skill") or "")
+                    current = name if brain_skill(name) else current
             continue
         if ev.get("type") != "user" or any(ev.get(k) for k in ("isMeta", "isSidechain", "isCompactSummary")):
             continue
@@ -568,7 +589,7 @@ def skill_run(transcript):
             continue
         m = COMMAND_RE.search("\n".join(texts))
         if m:
-            current = m.group(1)
+            current = m.group(1) if brain_skill(m.group(1)) else current
         # Not the owner's words: system reminders, task notifications, local command output, and the
         # block an IDE puts before them (<ide_opened_file>, <ide_selection>).
         elif any(t and not t.startswith("<") for t in (IDE_RE.sub("", x).strip() for x in texts)):

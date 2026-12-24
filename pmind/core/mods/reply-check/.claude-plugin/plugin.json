@@ -1,6 +1,6 @@
 {
   "name": "reply-check",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Checks each main-thread reply and question dialog against the brain's checks.json rows and the turn's tool calls: a block-tier hit blocks the stop once, the rest warn on the next prompt.",
   "author": { "name": "guy-product" },
   "license": "MIT",

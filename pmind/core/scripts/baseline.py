@@ -568,7 +568,7 @@ def brain_check(init, skill, start=None):
     return [] if skill in loaded else [f"skill {skill} not loaded"]
 
 
-ABS_PATH = re.compile(r"""(?<![\w.\\/:$}*\])-])(~|\$HOME|\$\{HOME\}|[A-Za-z]:(?=[\\/])|(?=/[A-Za-z]))((?:[\\/]+[^\s"'`|;<>()&\\/*?]+)+)""")
+ABS_PATH = re.compile(r"""(?<![\w.\\/:$}*\])-])(~|\$HOME|\$\{HOME\}|\$(?i:env:)?USERPROFILE|\$\{USERPROFILE\}|[A-Za-z]:(?=[\\/])|(?=/[A-Za-z]))((?:[\\/]+[^\s"'`|;<>()&\\/*?]+)+)""")
 
 
 def tool_inputs(stream):
@@ -595,7 +595,8 @@ def outside_paths(inputs, work, home=None):
     home = pathlib.Path(home or pathlib.Path.home())
     norm = lambda p: re.sub(r"/+", "/", str(p).replace("\\", "/")).rstrip("/").lower()
     data = norm(home / "AppData")
-    ok = [norm(work), norm(tempfile.gettempdir()), "/tmp", "/dev", "/proc", "/usr", "/bin", "/etc", "/mingw64", "/opt",
+    own = home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(work))   # the CLI saves long tool output here
+    ok = [norm(work), norm(own), norm(tempfile.gettempdir()), "/tmp", "/dev", "/proc", "/usr", "/bin", "/etc", "/mingw64", "/opt",
           "c:/windows", "c:/program files", "c:/program files (x86)", "c:/programdata", data]
     out = []
     for text in inputs:
@@ -796,7 +797,7 @@ def run_arm(spec, task, arm, out_root, date, sample=1, name=None, agents_ref=Non
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "stream.jsonl").write_text(stdout, encoding="utf-8")
     (dest / "output.md").write_text(render(texts, calls, measured, changes, work, start), encoding="utf-8")
-    meta = {"skill": spec["skill"], "task": task["id"], "arm": arm, "sample": sample, "date": date, "work": str(work),
+    meta = {"skill": spec["skill"], "task": task["id"], "version": spec.get("version", 1), "arm": arm, "sample": sample, "date": date, "work": str(work),
             "prompt": prompt, "command": arm_command(arm, "<prompt>"), "model": MODEL,
             "models_used": sorted((result or {}).get("modelUsage") or {}), "seconds": round(secs),
             "turns": (result or {}).get("num_turns"), "error": error, "name": name, "agents_ref": agents_ref,
@@ -1069,6 +1070,9 @@ def judge_pair(spec, task, d, k, rng, arms=("A", "B")):
     if not (a.is_file() and b.is_file()):
         return None, "no outputs for both arms; run first"
     metas = [json.loads((d / arm_dir(arm, k) / "meta.json").read_text("utf-8")) for arm in arms]
+    other = {str(m["version"]) for m in metas if m.get("version", spec.get("version", 1)) != spec.get("version", 1)}
+    if other:
+        return None, f"run on task version {', '.join(sorted(other))}, judged on {spec.get('version', 1)}: pass --version to judge"
     if any(m.get("error") or m.get("check_problems") for m in metas):
         return None, "a run failed or a check failed; rerun before judging"
     first = rng.choice(["A", "B"])
@@ -1200,13 +1204,15 @@ def judge_arms(skill, out_root, date, arms, only_task=None, seed=None, samples=1
 CUR, LAST = "Cur", "Last"
 
 
-def done_ok(dest):
-    """A run folder that already holds a good run: output.md and a meta.json with no error and no failed check."""
+def done_ok(dest, version=None):
+    """A run folder that already holds a good run: output.md and a meta.json with no error, no failed check and,
+    when it records one, this task version."""
     try:
         m = json.loads((dest / "meta.json").read_text("utf-8"))
     except (OSError, json.JSONDecodeError):
         return False
-    return (dest / "output.md").is_file() and not m.get("error") and not m.get("check_problems")
+    return ((dest / "output.md").is_file() and not m.get("error") and not m.get("check_problems")
+            and (version is None or m.get("version", version) == version))
 
 
 def cmd_vs_last(skill, out_root, date, ref="main", only_task=None, samples=2, version=None, seed=None):
@@ -1221,7 +1227,8 @@ def cmd_vs_last(skill, out_root, date, ref="main", only_task=None, samples=2, ve
     spec = load_tasks(skill, version)
     if unknown_task(spec, only_task):
         return 2
-    kept = [d for d in arm_folders(out_root, date, skill, spec, only_task, (CUR, LAST), samples) if done_ok(d)]
+    kept = [d for d in arm_folders(out_root, date, skill, spec, only_task, (CUR, LAST), samples)
+            if done_ok(d, spec["version"])]
     other = [m for m in run_models(kept) if m != MODEL]
     if other:
         print(f"{skill}: this folder holds runs by {', '.join(other)}, and new runs use {MODEL}: they are not compared. "
@@ -1231,7 +1238,7 @@ def cmd_vs_last(skill, out_root, date, ref="main", only_task=None, samples=2, ve
     for k in range(1, samples + 1):
         for name, bref in ((CUR, None), (LAST, ref)):
             for task in task_ids(spec, only_task):
-                if done_ok(out_root / "runs" / date / skill / task["id"] / arm_dir(name, k)):
+                if done_ok(out_root / "runs" / date / skill / task["id"] / arm_dir(name, k), spec["version"]):
                     print(f"{skill}/{task['id']} {arm_dir(name, k)}: kept (already run)")
                     continue
                 bad |= cmd_run(skill, out_root, date, task["id"], "A", k, version, name, None, bref)

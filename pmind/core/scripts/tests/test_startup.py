@@ -326,6 +326,19 @@ class StartupTest(unittest.TestCase):
         self.assertNotIn("New version", b.run("--offline")[1])
 
     @unittest.skipUnless(HAS_GIT, "git not on PATH")
+    def test_upstream_with_no_shared_history_never_names_a_pull_git_refuses(self):
+        b = self.brain()
+        up = b.remote_clone("upstream")
+        b.git("checkout", "-q", "--orphan", "rewritten", cwd=up)
+        b.commit("History rewritten", cwd=up)
+        b.git("branch", "-M", "main", cwd=up)
+        out = b.run()[1]
+        self.assertIn("upstream shares no history with this brain", out)
+        self.assertIn("core/scripts/upgrade.py", out)
+        self.assertNotIn("New version available", out)
+        self.assertNotIn("git pull", out)
+
+    @unittest.skipUnless(HAS_GIT, "git not on PATH")
     def test_upstream_is_fetched_at_most_once_a_day(self):
         b = self.brain()
         up = b.remote_clone("upstream")

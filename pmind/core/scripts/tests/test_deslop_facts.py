@@ -439,5 +439,31 @@ class Weekdays(unittest.TestCase):
         self.assertTrue(lines[-1].startswith("PASSED"))
 
 
+class VersionAndSignTest(unittest.TestCase):
+    """A version and a minus sign are facts: "v2.1" is no v2.2, and "-5%" is no 5%."""
+    CASES = (  # before, after, a fact is lost, a fact is new
+        ("We ran v2.1 on the server.", "We ran v2.2 on the server.", True, True),
+        ("Use v14.2.1 or later.", "Use v14.2.3 or later.", True, True),
+        ("The v2 launch slipped.", "The v3 launch slipped.", True, True),
+        ("We ran v2.1 on the server.", "The server ran version 2.1.", False, False),
+        ("Version 2.1 is out.", "v2.1 is out.", False, False),
+        ("Growth was -5% in May.", "Growth was 5% in May.", True, False),
+        ("Growth was 5% in May.", "Growth was -5% in May.", False, True),
+        ("Profit was -$3M.", "Profit was $3M.", True, False),
+        ("| Churn | \u22125% |", "Churn: -5%.", False, False),
+        ("Growth was -5% in May.", "Growth fell 5% in May.", False, False),
+        ("Revenue dropped 5%.", "Revenue: -5%.", False, False),
+        ("Range is 3-5% of users.", "Range is 3 to 5% of users.", False, False),
+        ("Range is 3%-5% of users.", "Range is 3% to 5% of users.", False, False),
+        ("- 5% of users left", "5% of users left", False, False),
+        ("Run `head -5` on it.", "Run `head -5` on it.", False, False),
+    )
+
+    def test_both_directions(self):
+        for before, after, lost, new in self.CASES:
+            self.assertEqual(bool(F.lost_values(before, after)), lost, ("lost", before, after))
+            self.assertEqual(bool(F.check(after, F.Sources([before]))), new, ("new", before, after))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

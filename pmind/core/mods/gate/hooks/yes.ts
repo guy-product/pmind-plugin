@@ -280,7 +280,7 @@ export async function yesPromptSubmit($: EngineInterface, e: Parameters<Prompt>[
     taken.clear()
     for (const f of named) await grantSession($, f).catch(() => undefined)
     const once = [...named].filter(f => !coversSession(f))
-    await change($, v => (once.length || v.next.length ? { v: { ...v, next: once }, out: undefined } : { v, out: undefined })).catch(() => undefined)
+    await change($, v => (once.length || v.next.length || v.claimed.length ? { v: { ...v, next: once, claimed: [] }, out: undefined } : { v, out: undefined })).catch(() => undefined)
   }
   return next(e)
 }
