@@ -10,3 +10,8 @@ Read by the `stress` skill, step 1, on top of its steps.
 - Mark the hole decided in the run log. When COMPANY.md § Paths has a Recommendation log row, also log the call there: date, question, the brain's pick, the owner's pick, match yes or no, the owner's words.
 - A `prd` `pass` on a `drafts/` file: `git add` it (`git mv` refuses an untracked file), `git mv` it to `knowledge/product/specs/<slug>.md`, bytes unchanged, and point the feature file's PRD line at it (`knowledge/product/specs/_SCHEMA.md`) (step 8).
 - Drop holes about how the team builds something; that is the team's call (step 5).
+
+## Receipt and push, PRD and ticket text
+
+- Issue text cut from a PRD that passed (`/tickets`) carries the PRD's pass: only `/deslop` and `core/scripts/ship.py --kind ticket`. An issue that adds a line the PRD does not hold goes back through the stress test first
+- Ticket fields (bullet marker, priority, team, labels): COMPANY.md § Ticket defaults, the bullet marker falling back to PERSONAL.md § Writing taste. A field set nowhere stays unset, never the tool's default or a guess

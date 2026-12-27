@@ -4,6 +4,22 @@ Versions, newest first. Before `git pull --no-rebase upstream main`, read the en
 
 ## Unreleased
 
+- `/whats-open` lists an item from meeting notes as meeting notes, keeps unclear items off the numbered list, and shows one list with no headings in it
+- `/strategy-check` no longer stops on an empty `strategy.md`: it says so, offers the roadmap steps and goes on
+- `/notes` files a date or number with no subject as written, and says its subject is open
+- Skill tests: `--in-words` next to `--against minus-skill` asks in plain words, with no slash command, and records whether the skill was loaded. A task can list earlier messages in `before`, sent as real turns of one session. A set can name its own two sides (`arm_lines`) and stand-in programs for what it sends (`stub_bin`)
+- Skill tests: a run without the skill is denied the skill's files outside its folder. A set with its own company shows the company skills. A match operator in awk or perl, and `"$VAR"/path`, no longer count as paths outside the run
+- The ten shortened skills have back the rules the shortening had dropped, a few lines each. `/save` also keeps the source's words for who made a promise ("we" never becomes "you") and the date on a waiting-list line. The restored lines were checked by reading, not by a skill test
+- Asked "was this deslopped?", `/deslop` answers in one line first, then finishes what is missing
+- After a send, `/deslop` says at most that the text was shortened: no word counts, percentages, checks or list of cuts
+- The automatic de-slop hook also holds a `gh` body the shell reads when the call runs (`--body "$(cat f.md)"`, `"$body"`, `(Get-Content f.md -Raw)`), and text sent with `gh api` (a `body=` field or `--input`)
+- PERSONAL.md § Writing taste, De-slop takes `on release`: only text sent or published through a tool gets the pass, and a draft or report that is only written gets none. The default stays `always`
+  - Step, only to use it: set the row, then run `py -3 core/scripts/make_config.py`
+- The audit agent may write the one findings file its brief names, outside the repo
+- Ten skills are about a third shorter, with the same rules: `/save`, `/stress`, `/slack-post`, `/deck`, `/metrics`, `/prototype`, `/release-notes`, `/discovery`, `/competitors` and `/strategy-check`. In a brain built on pmind, each was tested against its old version on 3 samples and lost no task; those test sets tie with plain Claude, and nothing was retested in pmind
+- `/new-window` writes one line a part for a small job, and the part on being away only when you said you will be
+- Skill tests: `--against minus-skill` on `plan`, `run` and `judge` compares the brain with a skill against the same brain without it. Its results go in a second table of the board. A task file with `"against": "minus-skill"` is used for that comparison only
+- Skill tests: the root `checks.json` that the session start builds no longer counts as a file the run changed
 - The gate reads a command after PowerShell `param(...)`, after a `\n` in `$'...'`, and a folder after `find -L`. A yes for one write ends with your next prompt, even when that write never ran (gate 0.2.9)
   - Step: `py -3 core/scripts/mod_versions.py --fix`
 - Skill tests: a run records its task version, and is not judged on another one. A run may read back its own long tool output, and `$USERPROFILE` counts as your home folder

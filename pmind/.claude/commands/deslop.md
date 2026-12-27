@@ -1,5 +1,5 @@
 ---
-description: "Cut a file hard and strip the AI voice without losing a fact. Use for de-slop, deslop, tighten, \"make it shorter\", \"was this deslopped?\", and on drafts/ files a skill or subagent writes (when: AGENTS.md § De-slop)."
+description: "Cut a file hard and strip the AI voice without losing a fact. Use for de-slop, deslop, tighten, \"make it shorter\", \"was this deslopped?\", on drafts/ files a skill or subagent writes, and before text is sent or published (when: AGENTS.md § De-slop)."
 ---
 # /deslop
 
@@ -32,7 +32,7 @@ Brain root: [`load.md`](./load.md). Python: `python3` on Mac and Linux, `py -3` 
 
 ## Frozen text
 
-Frozen text (PERSONAL.md § Frozen text) stays byte for byte, a teammate's quote too: word for word, named, never paraphrased or dropped; only its lead-in may go. The rest of the file frozen: cut the changing section alone (stage 4a). Editing the owner's own document: Ref § The owner's own text first. A text that already passed: Ref § Edits after a pass.
+Frozen text (PERSONAL.md § Frozen text) stays byte for byte, a teammate's quote too: word for word, named, never paraphrased or dropped; only its lead-in may go. The rest of the file frozen: cut the changing section alone (stage 4a). Editing the owner's own document: Ref § The owner's own text first. A text that already passed: Ref § Edits after a pass. Asked "was this deslopped?": one line first that answers, `final text only` too ("yes, but two lines were added after"), then finish what is missing.
 
 ## The stages
 
@@ -58,7 +58,7 @@ Frozen text (PERSONAL.md § Frozen text) stays byte for byte, a teammate's quote
 - A draft someone else wrote: `--draft` (floor = 100 minus the draft target; with the `--floor` the budget printed, when facts lifted K) and the 0c frames' `--allow-drop "<exact text>"`. Written from the owner's notes: also `verify <notes> <file> --floor 0 --reason "facts from the notes"`, same drops
 - The owner asked to add content: `--grew "<the ask, their words>"`. Their own chat or ticket text: `--floor 0 --reason "chat or ticket text"`; unless the `Chat and ticket floor:` row is 0, the prose word count it prints must also be lower than before, else the pass did not run: cut again
 - Exit 1, a fact or quote went missing: restore it, cut elsewhere. Exit 2, under the floor: cut a whole sentence first; two more passes at most, then `--floor <cut reached> --reason "facts left"`
-- Exit 0: report per the `Report the cut:` row (writing.md § Tightening is measured). `final text only`: the reply is the final text alone (a file edited in place: one line naming it first); no checks, caps, cuts, counts, options, or what was left out (a fact that did not fit means the cut is wrong). Only extra lines allowed: the warning line (below), the unsourced-fact line (stage 5) and `WEEKDAY DOES NOT MATCH THE DATE`: keep the source's weekday and date, ask which is right, one line under the text. `A DATE MAY HAVE MOVED` (verify): check each item against the before text and fix it, nothing in the reply. Only the weekday flag moves a date: "Wednesday the 20th" with no month means the next month where that holds
+- Exit 0: report per the `Report the cut:` row (writing.md § Tightening is measured). `final text only`: the reply is the final text alone (a file edited in place: one line naming it first); no checks, caps, cuts, counts, options, or what was left out (a fact that did not fit means the cut is wrong). After a send, the done report may say in one plain sentence that the text was shortened: no word counts, percentages, checks passed or list of cuts. Only extra lines allowed: the warning line (below), the unsourced-fact line (stage 5) and `WEEKDAY DOES NOT MATCH THE DATE`: keep the source's weekday and date, ask which is right, one line under the text. `A DATE MAY HAVE MOVED` (verify): check each item against the before text and fix it, nothing in the reply. Only the weekday flag moves a date: "Wednesday the 20th" with no month means the next month where that holds
 - **Warning line**: one line under the text, whatever the `Report the cut:` row says, only when one of these is true at the end; nothing for a fail fixed on the way. Two at once: one line, the fact check first. One plain sentence, then stop: no script names, no cause inside a script, no account of what you checked instead
   - A fact check (stage 4 or 5) still exits 1: "The fact check did not pass: <what is missing or unsourced>."
   - A fact check could not run (no Python, a crash, exit 3): "The fact check did not run: <why>." Never call the text checked

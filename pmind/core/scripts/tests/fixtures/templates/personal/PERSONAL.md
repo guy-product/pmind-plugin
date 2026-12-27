@@ -45,6 +45,7 @@ Act and tell.
   zero: none in anything the brain writes or shows you. deslop.py rewrites each to a comma, the em-dash check blocks a reply, a ship and a send, and a spaced hyphen swapped in for one is flagged. Old documents keep theirs. -->
 - De-slop: always
 <!-- always (default): only text that leaves Claude (posts, messages, PRDs, docs, decks, drafts, artifacts, and anything sent through a tool) gets the full /deslop pass, unasked. Chat replies get no automatic pass; code and data are exempt.
+  on release: only text sent or published through a tool (artifact, chat post, email, doc, ticket, GitHub body) gets the pass; a draft or report that is only written does not.
   on ask: the brain still writes to the banlist, but runs the full /deslop pass only when you ask for it. -->
 - Bare lines: no
 <!-- no (default): answers use normal bullets.

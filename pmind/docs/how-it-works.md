@@ -33,7 +33,7 @@ No employer right now? Answer `none` to the company name. COMPANY.md then says `
 | `core/templates/` | Shapes for recurring artifacts |
 | `knowledge/`, `decisions/` | Canonical content: one home per concept |
 | `source/` | Verbatim inputs: the audit trail behind every claim |
-| `.claude/hooks/` | The provenance hook on writes under `knowledge/` and `decisions/`; the automatic de-slop hook (`deslop_auto.py`): a send ask at the prompt, a prose file at turn end, and outbound tool calls (artifact publishes, Slack, email, docs, `gh` bodies) before they run; chat replies are never touched |
+| `.claude/hooks/` | The provenance hook on writes under `knowledge/` and `decisions/`; the automatic de-slop hook (`deslop_auto.py`): a send ask at the prompt, a prose file at turn end, and outbound tool calls (artifact publishes, Slack, email, docs, `gh` bodies) before they run; with De-slop set to on release, the outbound calls only; chat replies are never touched |
 | `drafts/`, `notes/`, `archive/` | Working drafts, raw notes, done work |
 | `self/` | Optional, private notes on career and goals |
 | `core/scripts/` | Start, config, connect, uninstall, selftest, de-slop and ship scripts, and the MCP server ([`mcp.md`](./mcp.md)) |

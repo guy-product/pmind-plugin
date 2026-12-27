@@ -154,7 +154,7 @@ class StartupTest(unittest.TestCase):
         code, out, err = b.run()
         self.assertEqual(code, 0, err)
         self.assertIn("session startup", out)
-        self.assertIn("company/COMPANY.md, personal/PERSONAL.md and INDEX.md", out)
+        self.assertIn("company/COMPANY.md and personal/PERSONAL.md. Read INDEX.md only when a lookup needs it.", out)
         self.assertIn("give the orientation", out)
         self.assertIn("PERSONAL.md § Autonomy setting", out)
         self.assertIn("do only that; no notes", out)  # a skill's reply carries no start-up notes
@@ -176,7 +176,7 @@ class StartupTest(unittest.TestCase):
     def test_no_company_reads_personal_only(self):
         b = self.brain(name="none", git=HAS_GIT)
         out = b.run()[1]
-        self.assertIn("personal/PERSONAL.md and INDEX.md", out)
+        self.assertIn("personal/PERSONAL.md. Read INDEX.md only when a lookup needs it.", out)
         self.assertIn("Name: none", out)
         self.assertNotIn("company/COMPANY.md,", out)
 

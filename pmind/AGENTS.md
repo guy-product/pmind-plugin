@@ -40,7 +40,7 @@ Every rule has one line here; longer text sits in `core/rules/` and `.claude/rul
 
 ## Where to start
 
-Open [`INDEX.md`](./INDEX.md) first, whatever the task. Anything that ranks, plans or reviews work also reads [`knowledge/strategy.md`](./knowledge/strategy.md), where the strategy is kept.
+Open [`INDEX.md`](./INDEX.md) when a lookup needs it. Anything that ranks, plans or reviews work also reads [`knowledge/strategy.md`](./knowledge/strategy.md), where the strategy is kept.
 
 - Local folders: search the brain, then the folders in `local/folders.md`, read in place and never committed: [`core/rules/local-folders.md`](./core/rules/local-folders.md)
 
@@ -64,7 +64,7 @@ Claude Code runs all of this on its own. In Codex, Cursor, Copilot, Gemini CLI o
 ## Loading limits
 
 - Open single files, not whole folders, unless the owner asks for a folder
-- A usual task needs `INDEX.md`, the one feature or decision file it is about, and only the files that file links to for the task
+- A usual task needs the one feature or decision file it is about, and only the files that file links to for the task; `INDEX.md` when a lookup needs it
 - Short on room: keep the feature in hand first, the strategy second
 
 ## Look before you ask
@@ -138,7 +138,7 @@ These live in `.claude/rules/`; Claude Code loads each when a matching file is r
 
 ### De-slop, the banlist
 
-Every reply gets the baseline, never the full pass: the answer first, as short as the point allows, plain words, in the owner's voice (`personal/voice-profile.md` when it exists). Anything that leaves the chat (message, post, ticket, PRD, doc, deck, draft) gets the full pass unasked when PERSONAL.md § Writing taste sets De-slop to always (the default): write it to a file, run `/deslop` on it, show the final text only. On ask: only when the owner asks. Code and data are exempt. In Claude Code, `.claude/hooks/deslop_auto.py` reminds at a send ask, holds a turn once that wrote such text without the pass, and denies an outbound tool call once (artifact publish, Slack, email, docs, `gh` body) until the pass runs; it never touches chat replies.
+Every reply gets the baseline, never the full pass: the answer first, as short as the point allows, plain words, in the owner's voice (`personal/voice-profile.md` when it exists). Anything that leaves the chat (message, post, ticket, PRD, doc, deck, draft) gets the full pass unasked when PERSONAL.md § Writing taste sets De-slop to always (the default): write it to a file, run `/deslop` on it, show the final text only. On release: only text sent or published through a tool; a draft, report or handoff that is only written gets none. On ask: only when the owner asks. Code and data are exempt. In Claude Code, `.claude/hooks/deslop_auto.py`, on always, reminds at a send ask and holds a turn once that wrote such text without the pass; on always and on release it denies an outbound tool call once (artifact publish, Slack, email, docs, `gh` body) until the pass runs; it never touches chat replies.
 
 The banlist itself: [`core/rules/writing.md`](./core/rules/writing.md) § De-slop, the banlist. Read it before any de-slop pass or any text that leaves the chat.
 

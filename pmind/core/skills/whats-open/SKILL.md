@@ -56,16 +56,17 @@ The ticket tool is COMPANY.md § Work tools, row "Tickets and projects". The own
    - Done or answered: drop
    - Unsure: "likely done, confirm", never open
    - Someone else took it in the thread: theirs, one line at most
+   - No clear owner or meaning, a line already under § Open included: unclear, off the numbered list (step 9)
    - The owner's own in-progress work is not an ask: in-progress tickets and in-progress notes stay off the list. Mark a list line in progress in the file; do not show it. PERSONAL.md § Replies, the `In-progress items:` row: `hide` (default, or no row) as written; `show`: keep them on the list, each with where it stopped
    - A line an agent marked "in progress in another tab", "off the waiting list" or the like, in the waiting list or a checkpoint file, is still open: that session is gone. Show it, with its checkpoint
    - Merged is not done: a ticket merged but not yet in production shows as "merged, not in prod yet". Never offer to move it to done until it is in prod
    - List empty: say nothing waits on the owner, and stop
 6. **Say who asked.**
    - A manager asking the owner to chase someone is the manager's ask
-   - A line from a meeting the owner did not attend is not an ask to the owner: name it as meeting notes, never "X asked"
+   - A line from a meeting the owner did not attend is not an ask to the owner: name it as meeting notes, never "X asked", even when the list line says "X asked"
 7. **Rank** the whole verified set: customer-visible and time-bound first. Show as many as PERSONAL.md § Replies, row "Items in an open-items list", says: all by default, else the top N with "Also open: <count>" for the rest.
 8. **Pick the mode, then show.** Plain words, who asked, when. Ticket and PR ids per PERSONAL.md § Replies row "Ticket ids in lists: hide (default) / show / title everywhere" (title everywhere reads as hide here); a link is fine.
-   - Default follows PERSONAL.md § Replies, row "Questions to me as A or B with your pick". Yes: the reply template, each shown item as A or B with a pick and a source. No, or no row: the same items as a bare numbered list, ask, who asked, when and source, no A or B
+   - Default follows PERSONAL.md § Replies, row "Questions to me as A or B with your pick". Yes: the reply template, each shown item as A or B with a pick and a source. No, or no row: the same items as one bare numbered list with no headings in it: ask, who asked (or "from meeting notes"), when and source, no A or B
    - Bare list (the owner asks for "a list", "just the list"): a bare numbered list of every open ask, the ask and who asked only; no A or B, source or notes
    - Work today ("what do I work on today"): one bare list of work to do (open tickets in to-do, builds, drafts); replies and asks left out
 9. **Unclear items:** an ask with no clear owner or meaning goes to § Unclear, per [`../../rules/unclear-items.md`](../../rules/unclear-items.md). Show the count, then the batched gate questions.
@@ -82,7 +83,7 @@ The ticket tool is COMPANY.md § Work tools, row "Tickets and projects". The own
 ## Reply template
 
 ```
-1. <ask in plain words>, <who asked>, <when>
+1. <ask in plain words>, <who asked, or "from meeting notes">, <when>
    A: <option>   B: <option>   Pick: <A or B>, <one line why>   (only when PERSONAL.md § Replies says yes)
    Source: <link>
 2. ...

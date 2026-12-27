@@ -405,6 +405,7 @@ class MakeConfigTest(unittest.TestCase):
         self.assertEqual(make_config.choice("Title Case", "prdHeaders"), "title case")
         self.assertEqual(d["deslop"], "always")
         self.assertEqual(make_config.choice("on ask", "deslop"), "on ask")
+        self.assertEqual(make_config.choice("on release, only what is sent", "deslop"), "on release")
         self.assertEqual(make_config.choice("on ask. Run /deslop only when I ask", "deslop"), "on ask",
                          "a full stop after the choice still reads as the choice")
         self.assertEqual(make_config.choice("zero (Pat, 2026-01-02: \"none\"); never", "emDashes"), "zero")

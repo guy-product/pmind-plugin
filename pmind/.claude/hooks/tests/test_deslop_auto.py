@@ -77,6 +77,11 @@ class PromptTest(unittest.TestCase):
         self.assertTrue(D.is_send_ask("/notes, write a status message for Sam"))
         self.assertEqual(self.run_hook("prompt", {"prompt": "/notes, write a status message for Sam"}), [])
         self.assertEqual(self.run_hook("prompt", {"prompt": "Draft an email to Noa"}, mode="on ask"), [])
+        # On release: an ask for a report and a handoff is internal work, and so is an ask for a draft.
+        internal = "update REPORT.md and write the status report, then draft the handoff message for the other window"
+        self.assertTrue(self.run_hook("prompt", {"prompt": internal}), "always still fires on it")
+        for p in (internal, "Draft an email to Noa"):
+            self.assertEqual(self.run_hook("prompt", {"prompt": p}, mode="on release"), [], p)
         self.assertEqual(self.run_hook("prompt", {"prompt": "<task-notification>Write the post</task-notification>"}), [])
         self.assertNotIn("run /deslop", "".join(self.run_hook("prompt", {"prompt": "Draft a message to the coordinator agent"})))
 
@@ -410,6 +415,59 @@ class PreToolTest(unittest.TestCase):
             self.assertIsNotNone(self.deny("Bash", {"command": cmd}, state=self.dir / f"h{i}.json"), cmd)
         self.assertEqual(D.visible_words("a < b and <b>c</b> > d <!-- x y -->"), 7)
 
+    def test_gh_body_the_shell_reads_is_held(self):
+        # Its words are not in the command, so the word count alone let it out (2026-12-27).
+        api = "gh api repos/o/r/issues/3/comments"
+        for i, (tool, cmd) in enumerate((
+                ("Bash", 'gh pr create --title T --body "$(cat task/pr-draft.md)"'),
+                ("Bash", 'gh pr create --title T --body="$(<task/pr-draft.md)"'),
+                ("Bash", 'gh pr create --title T \\\n  --body "$(cat "my draft.md")"'),
+                ("Bash", 'gh pr create --title "a; b" --body "`cat f.md`"'),
+                ("Bash", 'gh pr comment 3 -b "Intro. $(cat f.md)"'),
+                ("Bash", 'gh pr comment 3 -b"$(cat f.md)"'),
+                ("Bash", 'body=$(cat f.md); gh pr create --title T --body "$body"'),
+                ("Bash", 'gh pr edit 3 --body "${body}"'),
+                ("Bash", 'gh pr create --fill && gh pr comment 3 --body "$(cat f.md)"'),
+                ("Bash", 'bash -c "gh pr create --title T --body \\"$(cat f.md)\\""'),
+                ("Bash", 'gh pr create --title T --body "$(printf \'%s\' "$body")"'),
+                ("Bash", 'gh release create v1 --notes "$(cat f.md)"'),
+                ("Bash", 'gh release create v1 -n "$(cat f.md)"'),
+                ("PowerShell", "gh release create v1 --notes (Get-Content f.md -Raw)"),
+                ("PowerShell", "gh release create v1 --notes ([IO.File]::ReadAllText('f.md'))"),
+                ("PowerShell", '$b = Get-Content f.md -Raw; gh pr create --title T --body $b'),
+                ("PowerShell", 'gh pr create --title T `\n  --body "$(Get-Content f.md -Raw)"'),
+                ("Bash", "gh pr create --title T --body-file - < f.md"),
+                ("Bash", "cat f.md | gh pr create --title T -F -"),
+                ("Bash", api + ' -f body="$(cat f.md)"'),
+                ("Bash", api + ' -f "body=$body"'),
+                ("Bash", api + " -F body=@f.md"),
+                ("Bash", "cat f.md | " + api + " --field 'body=@-'"),
+                ("Bash", api + " --input body.json"),
+                ("Bash", f'{api} -f body="{PROSE}"'))):
+            self.assertIsNotNone(self.deny(tool, {"command": cmd}, state=self.dir / f"r{i}.json"), cmd)
+
+    def test_gh_calls_with_no_long_body_pass(self):
+        for i, (tool, cmd) in enumerate((
+                ("Bash", 'gh pr create --title T --body "Fix typo"'),
+                ("Bash", "gh pr create --fill"),
+                ("Bash", "gh release create v1 --generate-notes"),
+                ("Bash", "gh pr list -L 5"),
+                ("Bash", 'gh pr create --title "$(cat title.txt)" --body "Fix typo"'),
+                ("Bash", 'gh pr create -B "$base" --title T --body "Fix typo"'),
+                ("Bash", 'git checkout -b "$branch" && gh pr create --fill'),
+                ("Bash", 'gh pr create --fill | head -n "$n"'),
+                ("Bash", 'gh pr comment 3 --body "Done in $(git rev-parse --short HEAD)"'),
+                ("Bash", "gh pr comment 3 --body '`foo` is gone'"),
+                ("Bash", "gh pr comment 3 --body \"$(cat <<'EOF'\nLGTM\nEOF\n)\""),
+                ("Bash", "gh pr comment 3 --body \"$(printf 'Fixed.\\nLGTM')\""),
+                ("Bash", 'gh release create v1 --notes-start-tag "$tag" --generate-notes'),
+                ("Bash", "gh api repos/o/r/issues/3/comments --jq '.[].body'"),
+                ("Bash", "gh api repos/o/r/issues/3/comments -f body=LGTM"),
+                ("Bash", "gh api repos/o/r/issues -X GET -F per_page=100"),
+                ("Bash", "gh api -X PUT repos/o/r/branches/main/protection --input rules.json"),
+                ("Bash", "rg 'gh api' src && cat \"$body\""))):
+            self.assertIsNone(self.deny(tool, {"command": cmd}, state=self.dir / f"p{i}.json"), cmd)
+
     def test_gh_words_that_are_only_text_are_no_send(self):
         gh = 'gh pr create --title x --body "y"'
         for i, cmd in enumerate((f"cat > notes.txt <<'EOF'\n{gh}\n{PROSE}\nEOF\necho done",
@@ -505,6 +563,23 @@ class WrapperTest(unittest.TestCase):
             self.assertEqual((r.returncode, r.stderr.strip()), (0, ""), event)
             self.assertIn(want, r.stdout, event)
 
+    def test_on_release_only_the_outbound_call_is_held(self):
+        self.cfg.write_text(json.dumps({"writing": {"deslop": "on release"}}), "utf-8")
+        t = self.dir / "t.jsonl"
+        (self.dir / "report.md").write_text(PROSE, "utf-8")
+        t.write_text("\n".join(map(json.dumps, (user("Draft an email to Noa about the beta"),
+                                                 call("Write", file_path=str(self.dir / "report.md"))))), "utf-8")
+        for event, payload, want in (
+                ("prompt", {"prompt": "Draft an email to Noa"}, ""),
+                ("stop", {"transcript_path": str(t)}, ""),
+                ("pretool", {"tool_name": "mcp__slack__slack_post_message", "tool_input": {"text": PROSE},
+                             "transcript_path": "nope", "session_id": f"release-{self.dir.name}"}, '"deny"'),
+                ("pretool", {"tool_name": "Bash", "tool_input": {"command": f"gh release create v1 --notes '{PROSE}'"},
+                             "transcript_path": "nope", "session_id": f"release-gh-{self.dir.name}"}, '"deny"')):
+            r = self.wrapper(event, payload)
+            self.assertEqual((r.returncode, r.stderr.strip()), (0, ""), event)
+            self.assertIn(want, r.stdout, event) if want else self.assertEqual(r.stdout.strip(), "", event)
+
     def test_the_same_content_is_held_once_a_session(self):
         t, f = self.dir / "t.jsonl", self.dir / "email.md"
         f.write_text(PROSE, "utf-8")
@@ -549,6 +624,9 @@ class ModeTest(unittest.TestCase):
             for k in ("PM_BRAIN_CONFIG", "BRAIN_CONFIG"):
                 __import__("os").environ.pop(k, None)
             self.assertEqual(D.mode(), "always")
+            for value in ("on release, only what is sent", "`on release`"):
+                (d / "personal" / "PERSONAL.md").write_text(f"- De-slop: {value}\n", "utf-8")
+                self.assertEqual(D.mode(), "on release", value)
             for value in ("`on ask`", '"on ask"', "on ask. Run /deslop when told"):
                 (d / "personal" / "PERSONAL.md").write_text(f"- De-slop: {value}\n", "utf-8")
                 self.assertEqual(D.mode(), "on ask", value)

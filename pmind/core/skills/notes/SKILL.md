@@ -34,6 +34,7 @@ Stay in the mode across turns until an exit word.
 5. **On "build"**, apply the whole set of notes in one pass, build, and name the check run. A note with no clear home: [`../../rules/unclear-items.md`](../../rules/unclear-items.md)
 6. **On exit,** return to normal work. Notes stay raw until the owner asks for something.
    - Notes taken in a meeting, once the owner asks to file them: copy that meeting's lines verbatim to `source/<kind>/YYYY-MM-DD-<slug>.md`, the kind from [`/ingest`](../../../.claude/commands/ingest.md)'s kind table (an internal meeting: `meetings/`; a customer or user call: `interviews/`), header: the owner's notes, the date, who attended, each only as the notes give it (no title or company the notes lack; the reliability tag `core/rules/discovery.md` asks for stays), before any digest, then run `/ingest` on that copy. The digest's Source links the `source/` copy; the provenance hook blocks one that links `notes/`. The `notes/` file stays as it is
+   - A date or number the notes give no subject: file it as written, and say in the digest and the reply that its subject is open. Never attach it to a feature or call it a go-live date by guess, not even marked as your reading
 7. **Commit** the notes file at exit
 
 ## Notes to self mid-session

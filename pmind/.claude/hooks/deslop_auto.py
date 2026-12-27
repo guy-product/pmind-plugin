@@ -3,8 +3,11 @@
 
 Files to send, artifacts, and anything a tool sends out get the pass; an answer in the chat does not.
 Three hook events, one file. Python 3, standard library only. Silent unless PERSONAL.md
-§ Writing taste sets De-slop to always (read through brain.config.json `writing.deslop`, else the PERSONAL.md
-row; the default is always, as in core/scripts/make_config.py DEFAULT_WRITING).
+§ Writing taste sets De-slop to always or on release (read through brain.config.json `writing.deslop`, else the
+PERSONAL.md row; the default is always, as in core/scripts/make_config.py DEFAULT_WRITING).
+
+always: all three events below. on release: pretool only, so an ask or a file that is only written fires nothing.
+on ask: none of them.
 
   deslop_auto.py prompt   UserPromptSubmit. An ask that makes text to send (write, draft or update a
                           post, message, email, PRD, doc, deck, status ...) gets one line of context:
@@ -29,9 +32,11 @@ row; the default is always, as in core/scripts/make_config.py DEFAULT_WRITING).
                           `gh release create|edit` with a body or notes. Only when the call carries prose:
                           25 or more words of visible text (HTML tags, scripts and styles stripped; for
                           publish_files, the .html, .md and .txt files named); a gh body file always
-                          counts. No loops: the same tool already denied this turn passes (state per
-                          session in the temp folder), and a Bash or PowerShell command carrying
-                          `# deslop: done` passes. Text to agents (SendMessage, Agent, Task) is never held.
+                          counts, and so does a gh body the shell reads when the call runs ("$(cat f)",
+                          "$body", (Get-Content f -Raw)): its words are not in the command. `gh api` counts
+                          too when a body= field or --input carries the text. No loops: the same tool
+                          already denied this turn passes (state per session in the temp folder), and a
+                          Bash or PowerShell command carrying `# deslop: done` passes. Text to agents (SendMessage, Agent, Task) is never held.
 
 Scope of "leaves the chat" for files: .md, .txt and .markdown files outside a brain's own folders (this
 brain, or any folder above the file that holds AGENTS.md and core/, such as a worktree) (core/,
@@ -131,13 +136,14 @@ def located(text):
             "outside it (AGENTS.md § Never store or send).")
 
 
-def _on_ask(value):
+def _read_mode(value):
     """The row's value, read as make_config.py reads it: backticks and quotes around it do not count."""
-    return str(value).replace("`", "").strip().strip("\"'").strip().lower().startswith("on ask")
+    v = str(value).replace("`", "").strip().strip("\"'").strip().lower()
+    return next((m for m in ("on ask", "on release") if v.startswith(m)), "always")
 
 
 def mode():
-    """always or on ask. An explicit PM_BRAIN_CONFIG or BRAIN_CONFIG file wins; then the PERSONAL.md row (the source
+    """always, on release or on ask. An explicit PM_BRAIN_CONFIG or BRAIN_CONFIG file wins; then the PERSONAL.md row (the source
     of truth, which brain.config.json is generated from); then brain.config.json writing.deslop; else always.
     The row comes before the generated file because the file can be stale until make_config.py reruns
     (seen 2026-12-18: the row said always, the file still said on ask, and the hook stayed silent)."""
@@ -148,7 +154,7 @@ def mode():
             except (OSError, ValueError):
                 v = None
             if v:
-                return "on ask" if _on_ask(v) else "always"
+                return _read_mode(v)
         return None
     for cfg in (os.environ.get("PM_BRAIN_CONFIG"), os.environ.get("BRAIN_CONFIG")):
         v = from_cfg(cfg)
@@ -157,7 +163,7 @@ def mode():
     try:
         for line in (ROOT / "personal" / "PERSONAL.md").read_text("utf-8").splitlines():
             if line.startswith("- De-slop:"):
-                return "on ask" if _on_ask(line[len("- De-slop:"):]) else "always"
+                return _read_mode(line[len("- De-slop:"):])
     except OSError:
         pass
     return from_cfg(ROOT / "brain.config.json") or "always"
@@ -342,6 +348,19 @@ QUOTED = re.compile(r"(?<!-c )(?<!-c)(?P<q>['\"])(?:(?!(?P=q))[^\n$`])*(?P=q)")
 SHELL_HEAD = re.compile(r"\b(?:ba|z|da)?sh\b[^|;&]*<<")
 GH_BODY = re.compile(r"(^|\s)(--body|-b|--body-file|-F|--notes|-n|--notes-file)(\s|=|$)")
 GH_BODY_FILE = re.compile(r"(^|\s)(--body-file|-F|--notes-file)(\s|=)")
+# A gh call's own arguments, to the next unquoted ; & | or line end: "git checkout -b $x && gh pr create --fill" reads no body.
+GH_ARGS = re.compile(r"""(?:\\\r?\n|`\r?\n|>&|\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^;&|\n"'\\])*""", re.S)
+# A body the shell reads when the call runs ("$(cat f)", "$(<f)", "$body", (Get-Content f -Raw), "Intro. $(cat f)"): its
+# words are not in the command. A here-doc, echo or printf inside $( ) has them there, so the word count judges it.
+GH_BODY_READ = re.compile(
+    r"""(?:^|\s)(?:(?:--body|--notes)(?:\s+|=)|-[bn]\s*=?\s*|(?:-[fF]|--field|--raw-field)(?:\s+|=)\\?["']?body=)"""
+    r"""(?:\\?["']?(?:\$\((?!\s*(?:cat\s*<<-?\s*['"\w]|(?:echo|printf)\b[^$`)]*\)))|\$\{?\w)|\\?"?`|\("""
+    r"""|(?:"|(?<=body=))(?:\\.|[^"\\])*?(?:\$\(|`)\s*(?:<(?!<)|(?i:cat|type|gc|get-content|head|tail|sed)\b(?!\s*<<-?\s*['"\w])))""", re.S)
+# gh api: the text is a body= field, that field's @file, or a JSON file (--input) for an endpoint that holds text.
+GH_API = re.compile(r"\bgh\s+api\b")
+GH_API_BODY = re.compile(r"""(?:^|\s)(?:-[fF]|--field|--raw-field)(?:\s+|=)\\?["']?body=""")
+GH_API_FILE = re.compile(r"""(?:^|\s)(?:-F|--field)(?:\s+|=)\\?["']?body=\\?["']?@"""
+                         r"""|^(?=.*/(?:issues|pulls|releases|comments|reviews|discussions)\b).*\s--input(?:\s|=)""", re.S)
 DONE_FLAG = re.compile(r"#\s*deslop:\s*done", re.I)
 PROSE_FILE_EXT = {".html", ".htm", ".md", ".markdown", ".txt"}
 _TAGGED = re.compile(r"<(script|style)\b.*?</\1\s*>", re.I | re.S)
@@ -376,6 +395,11 @@ def _command_words(cmd):
     return QUOTED.sub("''", HERESTRING.sub("''", cmd))
 
 
+def _gh_args(call, cmd):
+    """The arguments of each such gh call in the command."""
+    return [GH_ARGS.match(cmd, m.end()).group(0) for m in call.finditer(cmd)]
+
+
 def outbound(name, inp):
     """What this tool call sends out of Claude, or None. Prose only: code, data and short fields pass."""
     inp = inp if isinstance(inp, dict) else {}
@@ -383,12 +407,16 @@ def outbound(name, inp):
         return None
     if name in ("Bash", "PowerShell"):
         cmd = str(inp.get("command", ""))
-        m = GH_OUT.search(cmd) and GH_OUT.search(_command_words(cmd))
-        if not m or not GH_BODY.search(cmd):
-            return None
+        words = _command_words(cmd)
+        m = GH_OUT.search(cmd) and GH_OUT.search(words)
         # A command is no HTML: tag stripping took everything from <<'EOF' to the next ">" as one tag.
-        if GH_BODY_FILE.search(cmd) or len(cmd.split()) - len(m.group(0).split()) >= MIN_WORDS:
+        if m and (any(map(GH_BODY_READ.search, _gh_args(GH_OUT, cmd))) or GH_BODY.search(cmd) and (
+                GH_BODY_FILE.search(cmd) or len(cmd.split()) - len(m.group(0).split()) >= MIN_WORDS)):
             return "the `" + " ".join(m.group(0).split()) + "` body"
+        if GH_API.search(words) and any(
+                GH_BODY_READ.search(a) or GH_API_FILE.search(a) or (GH_API_BODY.search(a) and len(cmd.split()) - 2 >= MIN_WORDS)
+                for a in _gh_args(GH_API, cmd)):
+            return "the `gh api` body"
         return None
     if name == "Artifact":  # Claude Code's built-in tool: the page is the file it names; no action means publish
         if inp.get("action") not in (None, "", "publish"):
@@ -495,7 +523,7 @@ def pretool_reason(name, inp, entries, session=None, state=None):
         state.write_text(json.dumps(seen), "utf-8")
     except OSError:
         return None  # no state, no denial: a denial that cannot be released would loop
-    return (f"{LABEL} De-slop is always (PERSONAL.md § Writing taste): {what} leaves Claude and has not had the "
+    return (f"{LABEL} De-slop runs on what is sent or published (PERSONAL.md § Writing taste): {what} leaves Claude and has not had the "
             "pass this turn. Run /deslop on this text first (.claude/commands/deslop.md; save it to a file under "
             "drafts/ if it has none), put the final text in the call, then retry. Code, data and HTML structure "
             "stay as they are; only the prose changes.")
@@ -523,7 +551,8 @@ def main(argv):
         payload = json.loads(sys.stdin.buffer.read().decode("utf-8-sig", "replace") or "{}")
     except ValueError:
         payload = {}
-    if mode() != "always":
+    m = mode()
+    if m == "on ask" or (m == "on release" and event != "pretool"):
         return 0
     if event == "prompt":
         prompt = payload.get("prompt") or ""

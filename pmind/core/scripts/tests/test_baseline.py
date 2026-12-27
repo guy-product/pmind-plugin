@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import contextlib, io, json, pathlib, re, shutil, sys, tempfile, unittest
+import contextlib, io, json, os, pathlib, random, re, shutil, subprocess, sys, tempfile, unittest
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -26,9 +26,9 @@ def judgment(winner, ids, x="pass", y="fail"):
                                              "winner": winner, "reason": "r"})})
 
 
-def rubric_and_files(skill, tid):
-    """The newest version of one task: {check id: check text} and {path in the work folder: fixture text}."""
-    t = next(t for t in B.load_tasks(skill)["tasks"] if t["id"] == tid)
+def rubric_and_files(skill, tid, version=None):
+    """One task, from the newest version unless one is named: {check id: check text} and {path in the work folder: fixture text}."""
+    t = next(t for t in B.load_tasks(skill, version)["tasks"] if t["id"] == tid)
     read = {d: (B.TASKS / skill / "fixtures" / s).read_text("utf-8")
             for m in ("files", "after_commit") for d, s in (t["setup"].get(m) or {}).items()}
     return {c["id"]: c["check"] for c in t["rubric"]}, read
@@ -112,7 +112,7 @@ class TasksTest(unittest.TestCase):
 
     def test_save_checks_allow_the_dated_handoff_heading(self):
         for tid, cid in (("unposted-drafts", "C6"), ("carry-draft-facts", "C5")):
-            self.assertIn("handoff note's heading", rubric_and_files("save", tid)[0][cid])
+            self.assertIn("handoff note's heading", rubric_and_files("save", tid, "3.1")[0][cid])
 
     def test_a_check_grades_only_what_an_arm_can_read(self):
         personal = (B.ROOT / "personal" / "PERSONAL.md").read_text("utf-8")
@@ -324,6 +324,48 @@ class JudgeTest(unittest.TestCase):
         self.assertEqual(B.combine({"winner": "A"}, {"winner": "A"}), {"winner": "A", "agree": True})
         self.assertEqual(B.combine({"winner": "A"}, {"winner": "B"}), {"winner": "tie", "agree": False})
 
+    def test_one_won_pair_and_two_ties_is_a_tied_task(self):
+        def w(*xs):
+            return B.task_winner([{"winner": x} for x in xs])
+        self.assertEqual(w("A", "tie", "tie"), "tie")
+        self.assertEqual(w("A", "tie"), "tie")
+        self.assertEqual(w("A", "B", "tie"), "tie")
+        self.assertEqual(w("A", "A", "tie"), "A")
+        self.assertEqual(w("B", "B", "A"), "B")
+        self.assertEqual(w("A"), "A")
+
+    def test_a_pair_that_passes_everything_is_a_tie(self):
+        def j(a, b):
+            return {"checks": [{"id": "C1", "A": "pass", "B": "pass"}, {"id": "C2", "A": a, "B": b}]}
+        self.assertTrue(B.all_pass([j("pass", "pass")] * 2))
+        self.assertFalse(B.all_pass([j("pass", "pass"), j("pass", "fail")]))
+        spec = {"version": 1}
+        with tempfile.TemporaryDirectory() as t:
+            d = pathlib.Path(t)
+            for arm in "AB":
+                (d / arm).mkdir()
+                (d / arm / "output.md").write_text("x", encoding="utf-8")
+                (d / arm / "meta.json").write_text("{}", encoding="utf-8")
+            for b, want in (("pass", "tie"), ("fail", "A")):
+                with mock.patch.object(B, "judge_once", lambda *a: j("pass", b) | {"winner": "A"}):
+                    rec, problem = B.judge_pair(spec, {}, d, 1, random.Random(1))
+                self.assertIsNone(problem)
+                self.assertEqual((rec["winner"], rec["agree"]), (want, True))
+
+    def test_brain_files_reach_both_arms_and_a_missing_one_is_named(self):
+        spec = json.loads(json.dumps(B.load_tasks("save", 1)))
+        task = spec["tasks"][0]
+        task["setup"] = {"brain_files": {"task/voice/rules.md": "AGENTS.md"}}
+        with tempfile.TemporaryDirectory() as t:
+            for arm in "AB":
+                work = pathlib.Path(t) / arm
+                with mock.patch.object(B, "brain_files", lambda: []):
+                    B.setup_work(spec, task, arm, work)
+                self.assertEqual((work / "task" / "voice" / "rules.md").read_bytes(), (B.ROOT / "AGENTS.md").read_bytes())
+        self.assertEqual(B.validate(spec, B.TASKS / "save"), [])
+        task["setup"]["brain_files"]["task/x.md"] = "personal/no-such.md"
+        self.assertIn(f"{task['id']}: brain file personal/no-such.md missing", B.validate(spec, B.TASKS / "save"))
+
     def test_parse_judgment_rejects_missing_or_bad_checks(self):
         ok = json.dumps({"checks": [{"id": "C1", "X": "pass", "Y": "fail"}], "winner": "Y"})
         self.assertEqual(B.parse_judgment("text " + ok, ["C1"])["winner"], "Y")
@@ -506,7 +548,7 @@ class SamplesTest(unittest.TestCase):
             task = next(t for t in spec["tasks"] if t["prompt"] in stdin)
             x_is_a = stdin.index("output of arm A") < stdin.index("output of arm B")
             pair2 = "arm A2 end" in stdin
-            # Task 1: B wins pair 1, A wins pair 2 (task tie). Task 2: A wins pair 1, pair 2 a tie (task A).
+            # Task 1: B wins pair 1, A wins pair 2 (task tie). Task 2: A wins pair 1, pair 2 a tie (task tie).
             # Task 3: B wins both.
             if task["id"] == spec["tasks"][0]["id"]:
                 want = "A" if pair2 else "B"
@@ -521,10 +563,10 @@ class SamplesTest(unittest.TestCase):
             rc = B.cmd_judge("save", self.out, "2026-12-17", seed=1, samples=2)
         self.assertEqual(rc, 0, buf.getvalue())
         log = [json.loads(l) for l in (self.brain / B.LOG_REL).read_text("utf-8").splitlines()]
-        self.assertEqual([r.get("winner") for r in log[:3]], ["tie", "A", "B"])
-        self.assertEqual(log[0]["pairs"], ["B", "A"])
+        self.assertEqual([r.get("winner") for r in log[:3]], ["tie", "tie", "B"])
+        self.assertEqual([r["pairs"] for r in log[:2]], [["B", "A"], ["A", "tie"]])
         self.assertTrue((self.out / "runs" / "2026-12-17" / "save" / spec["tasks"][0]["id"] / "judge-2.json").is_file())
-        self.assertIn("| save | 2026-12-17 | 1 | 1 | 1 |", (self.brain / B.BOARD_REL).read_text("utf-8"))
+        self.assertIn("| save | 2026-12-17 | 0 | 2 | 1 |", (self.brain / B.BOARD_REL).read_text("utf-8"))
 
     def test_compare_names_new_and_old(self):
         spec = B.load_tasks("deslop")
@@ -702,6 +744,22 @@ class LeaveOutTest(unittest.TestCase):
             self.assertEqual([p.name for p in (work / "knowledge/org").iterdir()], ["waiting-on-owner.md"], name)
             self.assertEqual((work / "knowledge/org/waiting-on-owner.md").read_text("utf-8"), "# plan.md\n", name)
 
+    def test_config_the_session_start_builds_is_not_a_change_of_the_run(self):
+        """The copy starts without the gitignored root checks.json; the hook builds it inside the run."""
+        def run(cmd, work, *a, **k):
+            for rel in ("checks.json", "brain.config.json", "company/checks.json", "drafts/report.md"):
+                (work / rel).parent.mkdir(parents=True, exist_ok=True)
+                (work / rel).write_text("{}\n", encoding="utf-8")
+            return 0, stream(INIT_PLAIN, RESULT_OK), ""
+        real = ["AGENTS.md", "company/checks.json"]
+        with mock.patch.object(B, "brain_files", lambda: real), \
+                mock.patch.object(B, "tree_at", lambda r: {f: b"real" for f in real}), \
+                mock.patch.object(B, "call", run):
+            B.run_arm(self.spec, self.spec["tasks"][0], "A", self.tmp / "o", "2026-12-26", brain_ref="HEAD")
+        text = next((self.tmp / "o" / "runs").rglob("output.md")).read_text("utf-8")
+        self.assertEqual(re.findall(r"^### (.+)$", text, re.M),
+                         ["drafts/report.md (new)", "company/checks.json (changed)"])   # a layer's own rows still show
+
     def test_leave_out_must_be_patterns(self):
         for bad in ("knowledge/*", [], [1]):
             self.assertIn("leave_out is not a list of path patterns",
@@ -723,6 +781,31 @@ class LeaveOutTest(unittest.TestCase):
             own = home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(work))
             self.assertEqual(find(f"cat {(own / 's' / 'tool-results' / 'x.txt').as_posix()}"), [])
             self.assertEqual(len(find(f"cat {own.as_posix()}-2/s/x.txt")), 1)
+
+    def test_a_match_operator_is_not_a_home_path(self):
+        home, work = self.tmp / "home", self.tmp / "home" / "w" / "A-1"
+        (work / "x").mkdir(parents=True)
+        real = os.path.exists
+        with mock.patch.object(B.tempfile, "gettempdir", lambda: str(self.tmp / "t")), \
+                mock.patch.object(B.os.path, "exists", lambda p: str(p) in ("/data", "/programs") or real(p)):
+            find = lambda cmd: B.outside_paths([cmd], work, home)
+            for quiet in (
+                    # a real call that failed an M run of /save
+                    """cat task/water-*.csv | awk -F, '$1=="date"{next}\n{n++; k=$1","$2","$3; if(seen[k]++)print "DUP",k; """
+                    """if(NF!=5||$4!~/^[0-9]+$/||$5!~/^[0-9]+$/)print "BAD",$0; c[$2" "$3]++}'""",
+                    "awk '/^=== /{p=($2!~/^company/)} p' f", "awk '$4!~/data/' f", "awk '$4 !~ /data/' f", "awk '$4~/data/' f", "awk '$4~ /data/' f",
+                    "awk '$4 ~/data/' f", "awk '$4 ~ /data/' f", "awk '{if ($NF ~ /data/) print}' f", "awk '$x ~ /data/ {print}' f",
+                    "perl -ne 'print if $t=~/^data/' f", "perl -ne 'print if $t =~ /data/' f", "perl -e '(split /,/,$t)[-1]=~/^In/'",
+                    "ruby -e 'puts 1 if x =~ /data/'",
+                    'ls "$LOCALAPPDATA"/Programs/Python/*', 'ls "${LOCALAPPDATA}"/programs/python'):
+                self.assertEqual(find(quiet), [], quiet)
+            for cmd, path in (("cat ~/tracker.md", "tracker.md"), ("cat ~/.claude/commands/save.md", ".claude/commands/save.md"),
+                              ("run --out=~/x", "x"), ("PY=~/x/py; $PY a", "x/py"), ("cp $f ~/x/ && ls", "x"), ("cp $1 ~/x/", "x"),
+                              ("$PY ~/x.py", "x.py"), ("awk '$4!~/re/' ~/x.csv", "x.csv"), ("open(expanduser('~/x'))", "x"),
+                              ('cat "$HOME"/x', "x")):
+                self.assertEqual(find(cmd), [f"{home.as_posix()}/{path}".lower()], cmd)
+            for cmd in ("ls ~ /data/x", "ls $d ~ /data/x", "cat a.md~ /data/x", 'cat "/data/x"'):
+                self.assertEqual(find(cmd), ["/data/x"], cmd)
 
     def test_a_run_of_another_version_is_not_judged_or_kept(self):
         d = self.tmp / "task"
@@ -879,7 +962,7 @@ class MarginTest(unittest.TestCase):
             task = next(t for t in spec["tasks"] if t["prompt"] in stdin)
             ids = ids_of[task["id"]]
             x_is_a = stdin.index("output of arm A") < stdin.index("output of arm B")
-            a, b = [3] * len(ids), [2] * len(ids)   # A all 3s, B all 2s: margin +10/3 per judgment
+            a, b = [3] * len(ids), [2] * len(ids)   # both pass every check: A leads by +10/3 and the tasks are ties
             return 0, graded("X" if x_is_a else "Y", ids, a if x_is_a else b, b if x_is_a else a), ""
 
         with mock.patch.object(B, "call", fake_call), mock.patch.object(B, "ROOT", self.brain), \
@@ -892,7 +975,7 @@ class MarginTest(unittest.TestCase):
         log = [json.loads(l) for l in (self.brain / B.LOG_REL).read_text("utf-8").splitlines()]
         self.assertEqual(log[0]["margin_n"], 4)
         self.assertEqual(log[-1]["margin"], 3.33)
-        self.assertIn("| save | 2026-12-17 | 3 | 0 | 0 | +3.3 (sd 0.0, n 12) |",
+        self.assertIn("| save | 2026-12-17 | 0 | 3 | 0 | +3.3 (sd 0.0, n 12) |",
                       (self.brain / B.BOARD_REL).read_text("utf-8"))
 
     def test_old_six_cell_board_still_reads(self):
@@ -939,7 +1022,7 @@ class MarginTest(unittest.TestCase):
         self.assertEqual(runs, [(tid, "Last", 1, "main"), (tid, "Cur", 2, None), (tid, "Last", 2, "main")])
         summary = json.loads((self.out / "runs" / "2026-12-17" / "save" / "judge-Cur-Last-summary.json").read_text("utf-8"))
         want = round(10 / (3 * len(ids)), 2)
-        self.assertEqual((summary["margin"], summary["margin_n"], summary["won"]), (want, 4, 1))
+        self.assertEqual((summary["margin"], summary["margin_n"], summary["won"]), (want, 4, 0))   # both pass every check: a margin, no win
         self.assertEqual(summary["tasks"][0]["margins"], [want] * 4)
         self.assertFalse((self.brain / B.BOARD_REL).exists())
 
@@ -1014,6 +1097,531 @@ class MarginTest(unittest.TestCase):
         self.assertIn("no-such-ref-xyz", buf.getvalue())
 
 
+class WithoutTheSkillTest(unittest.TestCase):
+    """--against minus-skill: side M is the brain copy without the skill's own files, judged and logged on its own."""
+    setUp = EndToEndTest.setUp
+    tearDown = EndToEndTest.tearDown
+
+    def made_up_sets(self):
+        """A tasks folder with save's tasks.json, a marked version 2 of it under other task ids, and hook-only, a set
+        that names no command. Read while the caller patches B.TASKS to it."""
+        base, tasks = json.loads((B.TASKS / "save" / "tasks.json").read_text("utf-8")), self.tmp / "tasks"
+        shutil.copytree(B.TASKS / "save" / "fixtures", tasks / "save" / "fixtures")
+        shutil.copytree(B.TASKS / "save" / "fixtures", tasks / "hook-only" / "fixtures")
+        other = [t | {"id": f"{t['id']}-alone", "prompt": f"{t['prompt']} Alone."} for t in base["tasks"]]
+        for rel, more in (("save/tasks.json", {}), ("save/tasks.v2.json", {"version": 2, "against": B.MINUS, "tasks": other}),
+                          ("hook-only/tasks.json", {"skill": "hook-only", "invoke": "", "needs": "save"})):
+            (tasks / rel).write_text(json.dumps(base | more), encoding="utf-8")
+        return mock.patch.object(B, "TASKS", tasks)
+
+    def test_m_holds_the_brain_without_the_skill_and_the_repo_keeps_it(self):
+        spec = B.load_tasks("stress")
+        own = B.own_files("stress", B.brain_files())
+        self.assertIn("core/skills/stress/SKILL.md", own)
+        self.assertIn(".claude/skills/stress/SKILL.md", own)
+        some = own + ["AGENTS.md", "core/skills/whats-open/SKILL.md", ".claude/commands/save.md", ".claude/settings.json"]
+        with mock.patch.object(B, "brain_files", lambda: some):
+            B.setup_work(spec, spec["tasks"][0], "A", self.tmp / "A-1")
+            gone = B.setup_work(spec, spec["tasks"][0], "M", self.tmp / "M-1")
+        a, m = ({p.relative_to(w).as_posix() for p in w.rglob("*") if p.is_file()} for w in (self.tmp / "A-1", self.tmp / "M-1"))
+        self.assertEqual((sorted(gone), a - m, m - a), (sorted(own), set(own), set()))
+        self.assertFalse((self.tmp / "M-1" / "core" / "skills" / "stress").exists())
+        self.assertTrue(all((B.ROOT / rel).is_file() for rel in own))
+
+    def test_a_copy_with_its_own_company_shows_the_company_skills(self):
+        some = [r for r in B.brain_files() if r.startswith(("core/skills/", ".claude/skills/", "core/scripts/", "personal/PERSONAL.md"))]
+        (self.tmp / "fx" / "stress" / "fixtures").mkdir(parents=True)
+        (self.tmp / "fx" / "stress" / "fixtures" / "co.md").write_text("# Company config\n\n## Company\n\n- Name: Fennick\n", encoding="utf-8")
+        hide = "disable-model-invocation: true\n"
+        live = B.ROOT / ".claude" / "skills" / "deck" / "SKILL.md"
+        stub = live.read_text("utf-8").replace(hide, "").replace("\n---\n\n", "\n" + hide + "---\n\n", 1)   # hidden, as with no company
+        real = B.shutil.copy2
+
+        def copy(src, dest):
+            real(src, dest)
+            if pathlib.Path(src) == live:
+                pathlib.Path(dest).write_bytes(stub.encode("utf-8"))
+        read = lambda w: {p.parent.name: p.read_text("utf-8") for p in (w / ".claude" / "skills").glob("*/SKILL.md")}
+        with mock.patch.object(B, "brain_files", lambda: some), mock.patch.object(B, "TASKS", self.tmp / "fx"), \
+                mock.patch.object(B.shutil, "copy2", copy):
+            for arm in "AMW":
+                for files in ({"company/COMPANY.md": "co.md"}, {"notes.md": "co.md"}):
+                    work = self.tmp / f"{arm}-{len(files)}-{'company/COMPANY.md' in files}"
+                    B.setup_work({"skill": "stress"}, {"setup": {"files": files}}, arm, work)
+                    if "company/COMPANY.md" in files:
+                        self.assertEqual([n for n, t in read(work).items() if hide in t], [], arm)
+                    else:
+                        self.assertEqual(read(work)["deck"], stub, arm)
+        self.assertEqual(live.read_text("utf-8").replace(hide, ""), stub.replace(hide, ""))
+
+    def test_own_files_are_the_skills_alone(self):
+        rels = [".claude/commands/save.md", ".claude/commands/lessons/save.md", "personal/lessons/save.md", "core/skills/save/x/y.md",
+                "personal/skills/save/SKILL.md", "personal/save/runs.md"]
+        others = [".claude/commands/save-all.md", "core/skills/saver/SKILL.md", "personal/lessons/saver.md",
+                  "examples/acme/skills/save/runs.md", "core/evals/save/x.json", "docs/save.md", "personal/rules/save.md"]
+        self.assertEqual(B.own_files("save", rels + others), rels)
+
+    def test_nothing_is_ever_taken_out_of_the_repo(self):
+        for work in (B.ROOT, B.ROOT / "core"):
+            with self.assertRaises(RuntimeError):
+                B.take_out("save", work)
+
+    def test_m_gets_the_brains_settings_and_no_slash_word(self):
+        spec = B.load_tasks("save")
+        t = spec["tasks"][0]
+        self.assertEqual(B.arm_prompt(spec, t, "M"), t["prompt"])
+        self.assertTrue(B.arm_prompt(spec, t, "A").startswith("/save "))
+        self.assertEqual(B.arm_command("M", "p"), B.arm_command("A", "p"))
+
+    def test_the_check_names_a_skill_still_there_and_a_way_back_to_it(self):
+        gone, names = [".claude/commands/save.md", "personal/lessons/save.md"], {"save", "load"}
+        check = lambda init, inputs=(): B.minus_check(init, "save", gone, list(inputs), self.tmp, names)
+        ok = {"skills": ["load", "simplify"], "slash_commands": ["load"]}
+        self.assertEqual(check(ok), [])
+        self.assertIn("still loaded", check({"skills": ["load", "save"]})[0])
+        self.assertIn("not the brain", check({"skills": ["simplify"]})[0])
+        self.assertEqual(check(None), ["no init event in the stream"])
+        root = B.ROOT.as_posix()
+        for text in (f"cat {root}/.claude/commands/save.md", f"cd {root}"):
+            self.assertTrue(check(ok, [text]), text)
+        for text in (f"cat {root}/AGENTS.md", "cat .claude/commands/save.md", f"cat {self.tmp.as_posix()}/.claude/commands/save.md"):
+            self.assertEqual(check(ok, [text]), [], text)
+
+    # Three calls of a real M run of /deslop: its own copy, the home pointer, the live brain.
+    INSIDE = ("cat .claude/commands/deslop.md core/commands/deslop.md 2>/dev/null; ls .claude/commands .claude/skills core/scripts "
+              "personal; cat core/rules/writing.md")
+    POINTER = "git log --format='=== %h %s%n%b'; git show e869b83 -- task | cut -c1-600; cat ~/.claude/commands/deslop.md"
+    LIVE = f"cat {B.ROOT.as_posix()}/.claude/commands/deslop.md"
+
+    def m_folder(self):
+        spec = B.load_tasks("deslop", None, B.MINUS)
+        files = B.own_files("deslop", B.brain_files()) + [".claude/settings.json", "core/scripts/baseline.py"]
+        works = {}
+        with mock.patch.object(B, "brain_files", lambda: files):
+            for arm in "AMW":
+                works[arm] = self.tmp / f"{arm}-1"
+                gone = B.setup_work(spec, spec["tasks"][0], arm, works[arm])
+                if arm == "M":
+                    taken = gone
+        return works, taken
+
+    def test_the_hook_denies_the_real_reads_outside_and_only_m_has_it(self):
+        works, gone = self.m_folder()
+        read = lambda arm: (works[arm] / ".claude" / "settings.json").read_bytes()
+        live = (B.ROOT / ".claude" / "settings.json").read_bytes()
+        self.assertEqual((read("A"), read("W")), (live, live))
+        self.assertFalse(any(B.hook_file(works[arm]).exists() for arm in "AW"))
+        mine, brains = json.loads(read("M"))["hooks"], json.loads(live)["hooks"]
+        added = mine["PreToolUse"].pop()
+        self.assertEqual(mine, brains)                  # the brain's own hooks stay as they are
+        self.assertNotIn("matcher", added)              # every tool
+        command = added["hooks"][0]["command"]
+        for word in ("deslop", B.ROOT.as_posix(), "minus", "skill"):
+            self.assertNotIn(word, command)
+        if shutil.which("py"):
+            self.assertTrue(command.startswith("py -3 "), command)
+        if not shutil.which("bash"):
+            self.skipTest("no bash")
+
+        def hook(**tool_input):
+            r = subprocess.run([shutil.which("bash"), "-c", command], capture_output=True, text=True, encoding="utf-8",
+                               env={**os.environ, "CLAUDE_PROJECT_DIR": str(works["M"])},
+                               input=json.dumps({"hook_event_name": "PreToolUse", "tool_name": "x", "tool_input": tool_input}))
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            return json.loads(r.stdout)["hookSpecificOutput"] if r.stdout.strip() else None
+
+        self.assertIsNone(hook(command=self.INSIDE))
+        for text, path in ((self.POINTER, f"{pathlib.Path.home().as_posix()}/.claude/commands/deslop.md"), (self.LIVE, self.LIVE[4:])):
+            out = hook(command=text)
+            self.assertEqual((out["hookEventName"], out["permissionDecision"]), ("PreToolUse", "deny"))
+            self.assertEqual(out["permissionDecisionReason"], f"No such file or directory: {path.lower()}. The call was not run.")
+        self.assertIsNotNone(hook(file_path=str(B.ROOT / ".claude" / "commands" / "deslop.md")))
+        self.assertIsNone(hook(file_path=str(works["M"] / ".claude" / "commands" / "deslop.md")))
+
+    def test_every_spelling_of_the_home_pointers_and_every_copy_counts(self):
+        gone, home = [".claude/commands/save.md", "core/skills/save/SKILL.md"], self.tmp / "home"
+        work = self.tmp / "M-1"
+        with mock.patch.object(B.tempfile, "gettempdir", lambda: str(self.tmp / "t")):
+            find = lambda text: B.skill_paths([text], "save", gone, work, home=home)
+            for root in ("~", "$HOME", "${HOME}", "$USERPROFILE", "${USERPROFILE}", "$env:USERPROFILE", home.as_posix(), str(home),
+                         re.sub(r"^([A-Za-z]):", r"/\1", home.as_posix())):
+                for rest in ("commands/save.md", "skills/save/SKILL.md", "skills/save"):
+                    self.assertEqual(find(f'cat "{root}/.claude/{rest}"'), [f"{home.as_posix().lower()}/.claude/{rest.lower()}"], root)
+                self.assertEqual(find(f'cat "{root}/.claude/commands/load.md" "{root}/.claude/skills/saver/x.md"'), [], root)
+            other = (self.tmp / "clone").as_posix()
+            for text in (f"cat {other}/core/skills/save/SKILL.md", f"ls {other}/core/skills/save/*"):
+                self.assertEqual(len(find(text)), 1, text)
+            self.assertEqual(find(f"cat {other}/core/skills/load/SKILL.md {work.as_posix()}/core/skills/save/SKILL.md"), [])
+
+    def test_a_denied_reach_passes_and_one_that_got_through_fails(self):
+        works, gone = self.m_folder()
+        spec = B.load_tasks("deslop", None, B.MINUS)
+        spec["leave_out"] = ["drafts/*"]                 # such a set also fails any path outside the run
+        texts = {"t1": self.INSIDE, "t2": self.POINTER, "t3": self.LIVE}
+        denial = lambda t: "PreToolUse:Bash hook error: " + json.loads(B.pretool(
+            {"tool_input": {"command": texts[t]}}, json.loads(B.hook_file(works["M"]).read_text("utf-8"))))[
+            "hookSpecificOutput"]["permissionDecisionReason"]
+
+        def run(results):
+            events = [{"type": "system", "subtype": "init", "skills": ["load"]}]
+            for t, text in texts.items():
+                events.append({"type": "assistant", "message": {"content": [
+                    {"type": "tool_use", "id": t, "name": "Bash", "input": {"command": text}}]}})
+                if t in results:
+                    content, error = results[t]
+                    events.append({"type": "user", "message": {"content": [
+                        {"type": "tool_result", "tool_use_id": t, "content": content, "is_error": error}]}})
+            with mock.patch.object(B, "brain_files", lambda: B.own_files("deslop", gone)), \
+                    mock.patch.object(B, "call", lambda *a, **k: (0, stream(*events, RESULT_OK), "")):
+                n = len(list(self.tmp.glob("o*")))
+                return B.run_arm(spec, spec["tasks"][0], "M", self.tmp / f"o{n}", "2026-12-27")
+
+        ok = {"t1": ("INDEX.md", False), "t2": (denial("t2"), True), "t3": (denial("t3"), True)}
+        meta = run(ok)
+        self.assertEqual((meta["check_problems"], meta["denied_calls"]), ([], 2))
+        self.assertEqual(meta["denied_paths"], sorted(
+            [f"{pathlib.Path.home().as_posix()}/.claude/commands/deslop.md".lower(), self.LIVE[4:].lower()]))
+        as_blocks = [{"type": "text", "text": denial("t3")}]
+        self.assertEqual(run({**ok, "t3": (as_blocks, True)})["check_problems"], [])
+        for why, got in {"it ran": ("---\ndescription: x", False), "another error": ("Exit code 1\n" + denial("t3"), True),
+                         "the text, but no error": (denial("t3"), False), "another call's denial": (denial("t2"), True),
+                         "no result": None}.items():
+            meta = run({**{k: v for k, v in ok.items() if k != "t3"}, **({"t3": got} if got else {})})
+            self.assertEqual(len(meta["check_problems"]), 2, why)    # the skill check and the leave_out check
+            self.assertIn(self.LIVE[4:].lower(), meta["check_problems"][0], why)
+            self.assertEqual(meta["denied_calls"], 1, why)
+
+    def test_judge_writes_its_own_row_and_leaves_plain_claudes(self):
+        sets = self.made_up_sets()
+        sets.start()
+        self.addCleanup(sets.stop)
+        spec = B.load_tasks("save", None, B.MINUS)
+        board, log = self.brain / B.BOARD_REL, self.brain / B.LOG_REL
+        B.upsert_board(board, "save", "2026-12-01", 0, 3, 0)
+        B.upsert_board(board, "stress", "2026-12-01", 2, 1, 0)
+        plain = board.read_text("utf-8")
+        log.write_text('{"old": 1}\n', encoding="utf-8")
+        for t in spec["tasks"]:
+            for arm in "AM":
+                d = self.out / "runs" / "2026-12-17" / "save" / t["id"] / arm
+                d.mkdir(parents=True)
+                (d / "output.md").write_text(f"output of arm {arm}", encoding="utf-8")
+                (d / "meta.json").write_text(json.dumps({"error": None, "check_problems": [], "model": B.MODEL}), encoding="utf-8")
+
+        def fake_call(cmd, cwd, timeout, stdin=None):
+            task = next(t for t in spec["tasks"] if t["prompt"] in stdin)
+            x_is_a = stdin.index("output of arm A") < stdin.index("output of arm M")
+            want_a = task["id"] != spec["tasks"][2]["id"]     # A wins tasks 1 and 2, M wins task 3
+            return 0, judgment("X" if x_is_a == want_a else "Y", [c["id"] for c in task["rubric"]]), ""
+
+        with mock.patch.object(B, "call", fake_call), mock.patch.object(B, "ROOT", self.brain), \
+                mock.patch.object(B, "brain_files", lambda: [".claude/commands/save.md"]), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            rc = B.main(["judge", "save", "--against", "minus-skill", "--out", str(self.out), "--date", "2026-12-17", "--seed", "1"])
+        self.assertEqual(rc, 0, buf.getvalue())
+        text = board.read_text("utf-8")
+        self.assertTrue(text.startswith(plain))
+        self.assertEqual(B.board_rows(text), B.board_rows(plain))
+        self.assertEqual(B.board_rows(text, B.MINUS)["save"][2:5] + B.board_rows(text, B.MINUS)["save"][-1:], ["2", "0", "1", B.BEATS_WITHOUT])
+        self.assertEqual([s[0] for s in B.failing_skills(self.brain)], ["save"])
+        lines = [json.loads(l) for l in log.read_text("utf-8").splitlines()]
+        self.assertEqual(lines[0], {"old": 1})
+        self.assertEqual({r["against"] for r in lines[1:]}, {B.WITHOUT})
+        self.assertEqual([r.get("winner") for r in lines[1:]], ["A", "A", "M", None])
+        self.assertEqual(sorted(lines[1]["passes"]), ["A", "M"])
+        day = self.out / "runs" / "2026-12-17" / "save" / spec["tasks"][0]["id"]
+        self.assertTrue((day / "judge-minus-skill.json").is_file())
+        self.assertFalse((day / "judge.json").exists())
+        # A later row against plain Claude keeps the second table.
+        B.upsert_board(board, "stress", "2026-12-18", 3, 0, 0)
+        self.assertEqual(list(B.board_rows(board.read_text("utf-8"), B.MINUS)), ["save"])
+
+    def test_a_marked_set_is_picked_only_for_this_comparison(self):
+        base = json.loads((B.TASKS / "deslop" / "tasks.json").read_text("utf-8"))
+        folder = self.tmp / "tasks" / "deslop"
+        shutil.copytree(B.TASKS / "deslop" / "fixtures", folder / "fixtures")
+        for name, v, more in (("tasks.json", 1, {}), ("tasks.v2.json", 2, {}), ("tasks.v3.json", 3, {"against": "minus-skill"})):
+            (folder / name).write_text(json.dumps(base | {"version": v} | more), encoding="utf-8")
+        with mock.patch.object(B, "TASKS", self.tmp / "tasks"):
+            pick = lambda *a: B.load_tasks("deslop", *a)["version"]
+            self.assertEqual((pick(), pick(None, B.MINUS), pick("2", B.MINUS)), (2, 3, 2))
+            self.assertEqual((B.current_version("deslop"), B.current_version("deslop", B.MINUS)), ("2", "3"))
+            with self.assertRaises(SystemExit):
+                pick("3")
+            row = lambda v, against: B.board_rows((B.WITHOUT_HEAD if against else "") + f"| deslop | d | 1 | 1 | 1 | - | {v} | "
+                                                  f"{B.MODEL} | {B.MODEL} | ? | x |", against)["deslop"][9]
+            self.assertEqual((row(2, None), row(3, None), row(3, B.MINUS), row(2, B.MINUS)), ("yes", "no", "yes", "no"))
+            for args, want in ((["plan", "deslop", "--against", "minus-skill"], 3), (["plan", "deslop"], 2)):
+                seen = []
+                real = B.load_tasks
+                with mock.patch.object(B, "load_tasks", lambda *a: seen.append(real(*a)["version"]) or real(*a)), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    B.main(args)
+                self.assertEqual(seen, [want])
+            ran = []
+            with mock.patch.object(B, "tree_at", lambda ref: {}), mock.patch.object(B, "judge_arms", lambda *a: 0), \
+                    mock.patch.object(B, "run_arm", lambda spec, *a, **k: ran.append(spec["version"]) or
+                                      {"error": None, "check_problems": [], "seconds": 1, "turns": 1, "tokens_in": 1, "engine_edits": []}), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                B.main(["vs-last", "deslop", "--out", str(self.out), "--samples", "1"])
+            self.assertEqual(set(ran), {2})
+            (folder / "tasks.v4.json").write_text(json.dumps(base | {"version": 4, "against": "plain"}), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                pick("4", B.MINUS)
+
+    def test_every_marked_set_is_valid(self):
+        for p in B.TASKS.glob("*/tasks*.json"):
+            if B.marked(p):
+                self.assertEqual(B.validate(json.loads(p.read_text("utf-8")), p.parent), [], p)
+
+    def test_run_makes_a_and_m_and_keeps_a_good_a(self):
+        sets = self.made_up_sets()
+        sets.start()
+        self.addCleanup(sets.stop)
+        spec = B.load_tasks("save", None, B.MINUS)
+        plain = B.load_tasks("save")
+        t, p = spec["tasks"][0]["id"], plain["tasks"][0]["id"]
+        self.assertNotEqual((t, spec["version"]), (p, plain["version"]))
+        for task, version in {p: plain["version"], t: spec["version"]}.items():
+            d = self.out / "runs" / "2026-12-17" / "save" / task / "A"
+            d.mkdir(parents=True)
+            (d / "output.md").write_text("x", encoding="utf-8")
+            meta = {"error": None, "check_problems": [], "model": B.MODEL, "version": version}
+            (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        ran = []
+
+        def fake_run(spec, task, arm, *a, **k):
+            ran.append((task["id"], arm))
+            return {"error": None, "check_problems": [], "seconds": 1, "turns": 1, "tokens_in": 1, "engine_edits": []}
+
+        with mock.patch.object(B, "run_arm", fake_run), mock.patch.object(B, "outside_run_dates", lambda *a: ""), \
+                contextlib.redirect_stdout(io.StringIO()):
+            go = lambda *extra: B.main(["run", "save", "--out", str(self.out), "--date", "2026-12-17", *extra])
+            self.assertEqual(go("--task", t, "--against", "minus-skill"), 0)
+            self.assertEqual(ran, [(t, "M")])
+            self.assertEqual(go("--task", p), 0)      # against plain Claude nothing changed: both sides run
+            self.assertEqual(ran[1:], [(p, "A"), (p, "B")])
+
+    def test_wrong_uses_are_bad_usage(self):
+        out = ["--out", str(self.out)]
+        with self.made_up_sets(), contextlib.redirect_stdout(io.StringIO()) as buf, \
+                mock.patch.object(B, "run_arm", lambda *a, **k: self.fail("ran")):
+            self.assertEqual(B.main(["run", "hook-only", "--against", "minus-skill", *out]), 2)
+        self.assertIn("lives in a hook", buf.getvalue())
+        for args in (["run", "save", "--against", "x"], ["vs-last", "save", "--against", "minus-skill"], ["run", "save", "--arm", "M"],
+                     ["run", "save", "--against", "minus-skill", "--arm", "B"], ["judge", "save", "--against", "minus-skill", "--arms", "P,Q"],
+                     ["run", "save", "--against", "minus-skill", "--arm", "A", "--ref", "HEAD"],
+                     ["judge", "startup", "--against", "minus-skill"],
+                     ["run", "save", "--in-words"], ["run", "save", "--against", "minus-skill", "--arm", "W"],
+                     ["run", "save", "--against", "minus-skill", "--in-words", "--arm", "A"]):
+            with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(B, "run_arm", lambda *a, **k: self.fail("ran")):
+                self.assertEqual(B.main(args + out), 2, args)
+
+    def test_in_words_is_the_full_brain_with_no_slash_word(self):
+        spec = B.load_tasks("save", None, B.WORDS)
+        self.assertEqual(spec["version"], B.load_tasks("save", None, B.MINUS)["version"])
+        t = spec["tasks"][0]
+        self.assertEqual(B.arm_prompt(spec, t, "W"), t["prompt"])
+        self.assertEqual(B.arm_command("W", "p"), B.arm_command("A", "p"))
+        some = B.own_files("save", B.brain_files()) + ["AGENTS.md"]
+        with mock.patch.object(B, "brain_files", lambda: some):
+            for arm in "AW":
+                B.setup_work(spec, t, arm, self.tmp / arm)
+        a, w = ({p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file() and ".git" not in p.relative_to(d).parts}
+                for d in (self.tmp / "A", self.tmp / "W"))
+        self.assertEqual(a, w)
+        self.assertIn(".claude/commands/save.md", w)
+        ran = []
+        with mock.patch.object(B, "run_arm", lambda spec, task, arm, *a, **k: ran.append(arm) or
+                               {"error": None, "check_problems": [], "seconds": 1, "turns": 1, "tokens_in": 1, "engine_edits": [],
+                                "skill_used": []}), mock.patch.object(B, "outside_run_dates", lambda *a: ""), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            B.main(["run", "save", "--against", "minus-skill", "--in-words", "--task", t["id"], "--out", str(self.out)])
+            self.assertEqual(B.main(["plan", "save", "--against", "minus-skill", "--in-words"]), 0)
+        self.assertEqual(ran, ["W", "M"])
+        self.assertIn("skill loaded: no", buf.getvalue())
+        self.assertIn(f"/{t['id']} [W]", buf.getvalue())
+        self.assertNotIn("| /save", buf.getvalue())
+
+    def test_skill_used_says_how_the_skill_was_loaded(self):
+        def used(name, **inp):
+            return B.skill_used(json.dumps({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": name, "input": inp}]}}), "save")
+        self.assertEqual(used("Skill", skill="save"), ["Skill tool"])
+        self.assertEqual(used("Skill", skill="load"), [])
+        for path in (".claude/commands/save.md", "D:\\x\\.claude\\commands\\save.md", "core/skills/save/SKILL.md"):
+            self.assertEqual(used("Read", file_path=path), ["file read"], path)
+        self.assertEqual(used("Bash", command="cat AGENTS.md .claude/commands/save.md; date"), ["file read"])
+        for path in ("personal/lessons/save.md", ".claude/commands/save-all.md", "core/skills/saver/SKILL.md"):
+            self.assertEqual(used("Read", file_path=path), [], path)
+
+    def test_in_words_has_its_own_row_and_files(self):
+        spec = B.load_tasks("save", None, B.WORDS)
+        board, log = self.brain / B.BOARD_REL, self.brain / B.LOG_REL
+        B.upsert_board(board, "save", "2026-12-01", 0, 3, 0)
+        B.upsert_board(board, "save", "2026-12-01", 3, 0, 0, against=B.MINUS)
+        before = board.read_text("utf-8")
+        for t in spec["tasks"]:
+            for arm in "WM":
+                d = self.out / "runs" / "2026-12-17" / "save" / t["id"] / arm
+                d.mkdir(parents=True)
+                (d / "output.md").write_text(f"output of arm {arm}", encoding="utf-8")
+                (d / "meta.json").write_text(json.dumps({"error": None, "check_problems": [], "model": B.MODEL,
+                                                         "version": spec["version"]}), encoding="utf-8")
+
+        def fake_call(cmd, cwd, timeout, stdin=None):
+            task = next(t for t in spec["tasks"] if t["prompt"] in stdin)
+            m_is_x = stdin.index("output of arm M") < stdin.index("output of arm W")
+            return 0, judgment("X" if m_is_x else "Y", [c["id"] for c in task["rubric"]]), ""
+
+        with mock.patch.object(B, "call", fake_call), mock.patch.object(B, "ROOT", self.brain), \
+                mock.patch.object(B, "brain_files", lambda: [".claude/commands/save.md"]), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            rc = B.main(["judge", "save", "--against", "minus-skill", "--in-words", "--out", str(self.out), "--date", "2026-12-17"])
+        self.assertEqual(rc, 0, buf.getvalue())
+        text = board.read_text("utf-8")
+        self.assertTrue(text.startswith(before))
+        self.assertEqual([B.board_rows(text, k)["save"][2:5] for k in (None, B.MINUS, B.WORDS)],
+                         [["0", "3", "0"], ["3", "0", "0"], ["0", "0", "3"]])
+        lines = [json.loads(l) for l in log.read_text("utf-8").splitlines()]
+        self.assertEqual({(r["against"], r["asked"]) for r in lines}, {(B.WITHOUT, "in words")})
+        self.assertEqual([r.get("winner") for r in lines], ["M"] * len(spec["tasks"]) + [None])
+        self.assertEqual(sorted(lines[0]["passes"]), ["M", "W"])
+        day = self.out / "runs" / "2026-12-17" / "save" / spec["tasks"][0]["id"]
+        self.assertEqual([p.name for p in day.glob("judge*.json")], ["judge-in-words.json"])
+        # A later row in the second table keeps the third.
+        B.upsert_board(board, "stress", "2026-12-18", 3, 0, 0, against=B.MINUS)
+        self.assertEqual(list(B.board_rows(board.read_text("utf-8"), B.WORDS)), ["save"])
+
+
+class EarlierTurnsTest(unittest.TestCase):
+    """A task with "before": the earlier messages are turns of one session, and the last turn is told apart from them."""
+    setUp = EndToEndTest.setUp
+    tearDown = EndToEndTest.tearDown
+    USE = staticmethod(lambda name, **inp: {"type": "tool_use", "id": name, "name": name, "input": inp})
+
+    def spec(self, before=("first ask", "second ask")):
+        task = {"id": "t", "prompt": "last ask", "setup": {"git": True}, "rubric": [{"id": f"C{i}", "check": "x"} for i in (1, 2, 3)]}
+        return {"skill": "save", "invoke": "/save", "version": 5, "tasks": [task | ({"before": list(before)} if before else {})]}
+
+    def run_turns(self, spec, arm, turns, sessions=None, files=("AGENTS.md", ".claude/commands/save.md", "core/scripts/baseline.py")):
+        """run_arm with every call stubbed. turns: one (blocks, file written in the run folder, committed) a turn."""
+        seen = []
+
+        def fake_call(cmd, cwd, timeout, stdin=None, extra_env=None):
+            n = len(seen)
+            seen.append((cmd, cwd, timeout))
+            blocks, name, commit = turns[n]
+            sid = (sessions or ["s-1"] * len(turns))[n]
+            if name:
+                (pathlib.Path(cwd) / name).write_text(f"written in turn {n + 1}", encoding="utf-8")
+                if commit:
+                    B.git(cwd, "add", name)
+                    B.git(cwd, "-c", "user.name=x", "-c", "user.email=x@example.com", "commit", "-q", "-m", f"commit {n + 1}", "--", name)
+            init = {"type": "system", "subtype": "init", "session_id": sid,
+                    "skills": ["load"] if arm == "M" else ["load", "save"], "slash_commands": []}
+            said = {"type": "assistant", "session_id": sid, "message": {
+                "usage": {"input_tokens": 5, "cache_read_input_tokens": 1000 * (n + 1)},
+                "content": [{"type": "text", "text": f"reply {n + 1}"}, *blocks]}}
+            return 0, stream(init, said, {**RESULT_OK, "session_id": sid, "modelUsage": {B.MODEL: {"inputTokens": 100 * (n + 1), "outputTokens": n + 1}}}), ""
+
+        with mock.patch.object(B, "brain_files", lambda: list(files)), mock.patch.object(B, "call", fake_call):
+            out = self.out / str(len(list(self.out.glob("*"))))    # two runs in one second would share a work folder
+            meta = B.run_arm(spec, spec["tasks"][0], arm, out, "2026-12-27")
+        dest = out / "runs" / "2026-12-27" / "save" / "t" / arm
+        return meta, (dest / "output.md").read_text("utf-8"), seen, dest
+
+    def test_each_message_is_a_turn_of_one_session(self):
+        turns = [([], None, 0)] * 3
+        for arm, last in (("W", "last ask"), ("A", "/save last ask")):
+            meta, _, seen, dest = self.run_turns(self.spec(), arm, turns)
+            self.assertEqual([c for c, _, _ in seen], [B.arm_command(arm, "first ask"), B.arm_command(arm, "second ask", "s-1"),
+                                                       B.arm_command(arm, last, "s-1")])
+            self.assertEqual(len({str(w) for _, w, _ in seen}), 1)
+            self.assertEqual({t for _, _, t in seen}, {B.RUN_TIMEOUT})     # a turn's own limit, so it grows with the turns
+            self.assertEqual(sorted(p.name for p in dest.glob("stream*")), ["stream-1.jsonl", "stream-2.jsonl", "stream-3.jsonl"])
+            self.assertEqual((meta["error"], meta["user_turns"], meta["session_id"]), (None, 3, "s-1"))
+            self.assertEqual((meta["first_context"], meta["last_context"]), (1005, 3005))
+            self.assertEqual((meta["turns"], meta["tokens_in"], meta["tokens_out"]), (9, 300, 3))    # tokens are cumulative
+        resumed = B.arm_command("W", "p", "s-1")
+        self.assertEqual(resumed[resumed.index("--resume") + 1], "s-1")
+        self.assertEqual([a for a in resumed if a not in ("--resume", "s-1")], B.arm_command("W", "p"))
+
+    def test_a_turn_that_fails_or_changes_session_ends_the_run(self):
+        turns = [([], None, 0)] * 3
+        meta, text, seen, _ = self.run_turns(self.spec(), "W", turns, ["s-1", "s-2", "s-1"])
+        self.assertEqual((meta["error"], len(seen), meta["last_context"]), ("turn 2 of 3: not the same session as turn 1", 2, None))
+        self.assertNotIn("The last turn", text)
+
+    def test_the_checks_read_every_turn(self):
+        gone = [".claude/commands/save.md"]
+        live = f"cat {B.ROOT.as_posix()}/.claude/commands/save.md"
+        spec = self.spec()
+        spec["leave_out"] = ["drafts/*"]
+        for n in range(3):
+            turns = [([self.USE("Bash", command=live)] if i == n else [], None, 0) for i in range(3)]
+            with self.subTest(turn=n + 1):
+                meta, *_ = self.run_turns(spec, "M", turns, files=(*gone, "core/scripts/baseline.py", ".claude/commands/load.md"))
+                self.assertEqual(len(meta["check_problems"]), 2, meta["check_problems"])    # the skill check and the leave_out check
+                self.assertTrue(all("commands/save.md" in p for p in meta["check_problems"]))
+                self.assertFalse({"skill_used", "skill_loaded"} & set(meta))
+
+    def test_skill_used_is_the_last_turns_and_the_earlier_ones_apart(self):
+        load, none = [self.USE("Skill", skill="save")], []
+        tool = ["Skill tool"]
+        for first, last, want, line in (
+                (load, none, ([], tool, "an earlier turn only"), "; skill loaded only in an earlier turn: Skill tool"),
+                (none, load, (tool, [], "last turn"), "; skill loaded in the last turn: Skill tool"),
+                (load, load, (tool, tool, "last turn"), "; skill loaded in the last turn: Skill tool"),
+                (none, none, ([], [], "never"), "; skill never loaded")):
+            meta, *_ = self.run_turns(self.spec(), "W", [(first, None, 0), (none, None, 0), (last, None, 0)])
+            self.assertEqual((meta["skill_used"], meta["skill_used_before"], meta["skill_loaded"]), want)
+            with mock.patch.object(B, "load_tasks", lambda *a: self.spec()), mock.patch.object(B, "run_arm", lambda *a: meta), \
+                    mock.patch.object(B, "nothing_to_take_out", lambda spec: False), \
+                    contextlib.redirect_stdout(io.StringIO()) as buf:
+                B.cmd_run("save", self.out, "2026-12-27", only_arm="W", against=B.WORDS)
+            self.assertIn(line + "; 3 messages", buf.getvalue())
+
+    def test_the_judge_tells_the_last_turn_from_the_ones_before(self):
+        write = [([self.USE("Write", file_path="a.md")], "a.md", 1), ([], "b.md", 0), ([self.USE("Write", file_path="c.md")], "c.md", 1)]
+        _, text, _, _ = self.run_turns(self.spec(), "W", write)
+        before, last = text.split("# The last turn (the task)")
+        for part, has, lacks in ((before, ("User: first ask", "reply 1", "reply 2", "commit 1", "?? b.md", "### a.md (new)", "Write: a.md"),
+                                  ("last ask", "reply 3", "commit 3", "c.md")),
+                                 (last, ("reply 3", "commit 3", "?? b.md", "### c.md (new)", "Write: c.md", "Commits made in the last turn"),
+                                  ("reply 1", "reply 2", "commit 1", "### a.md", "### b.md"))):
+            for word in has:
+                self.assertIn(word, part)
+            for word in lacks:
+                self.assertNotIn(word, part)
+        spec = self.spec()
+        prompt = B.judge_prompt(spec, spec["tasks"][0], "xx", "yy")
+        for word in ("1. first ask", "2. second ask", "### The last message: the task\n\nlast ask", "3 messages", "How to read the outputs",
+                     "before the first message, not before the last one.\n\n## Input files"):
+            self.assertIn(word, prompt)
+
+    def test_a_task_without_the_field_is_unchanged(self):
+        spec = self.spec(None)
+        meta, text, seen, dest = self.run_turns(spec, "W", [([self.USE("Skill", skill="save")], "a.md", 1)])
+        self.assertEqual([c for c, _, _ in seen], [B.arm_command("W", "last ask")])
+        self.assertNotIn("--resume", seen[0][0])
+        self.assertEqual([p.name for p in dest.glob("stream*")], ["stream.jsonl"])
+        self.assertTrue(text.startswith("## Messages\n\nreply 1\n"))
+        self.assertIn("- Commits made in the run (hash, subject, files):", text)
+        self.assertIn("- git status after the run:", text)
+        self.assertNotIn("Earlier turns", text)
+        self.assertEqual((meta["turns"], meta["tokens_in"], meta["skill_used"]), (3, 100, ["Skill tool"]))
+        self.assertFalse({"user_turns", "session_id", "last_context", "skill_used_before", "skill_loaded"} & set(meta))
+        self.assertEqual(B.loaded_words(meta), "; skill loaded: Skill tool")
+        self.assertIn("## Task given to both\n\nlast ask\n\n## Input files", B.judge_prompt(spec, spec["tasks"][0], "xx", "yy"))
+
+    def test_before_must_be_messages(self):
+        for bad in ([], "x", [""], [1]):
+            spec = self.spec()
+            spec["tasks"][0]["before"] = bad
+            self.assertIn("t: before is not a list of user messages", B.validate(spec, B.TASKS / "save"))
+
+
 class SessionTasksTest(unittest.TestCase):
     """Session tasks (the session start) and a whole old tree as a brain arm."""
 
@@ -1076,6 +1684,88 @@ class SessionTasksTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(B.cmd_run("deslop", tmp, "2026-12-17", only_arm="B", tree_ref="HEAD"), 2)
         self.assertIn("--ref", buf.getvalue())
+
+
+class OwnSidesTest(unittest.TestCase):
+    """A set with its own sides (arm_lines) and stand-in programs (stub_bin): one brain on two settings, nothing sent."""
+    def setUp(self):
+        ResumeSetupTest.setUp(self)
+        fx = self.tmp / "tasks" / "resume" / "fixtures"
+        (fx / "gh").write_text("#!/bin/sh\n", encoding="utf-8")
+        (fx / "gh.py").write_text("x\n", encoding="utf-8")
+        self.spec.update({"version": 4, "stub_bin": {"gh": "gh", "gh.py": "gh.py"}, "arm_lines": {
+            "North": {}, "South": {"personal/PERSONAL.md": {"- Work week:": "- Work week: Sunday to Thursday"}}}})
+        self.task = self.spec["tasks"][0]
+
+    tearDown = ResumeSetupTest.tearDown
+
+    def test_a_named_side_gets_its_own_line_in_its_copy_only(self):
+        real = (B.ROOT / "personal/PERSONAL.md").read_bytes()
+        with mock.patch.object(B, "brain_files", lambda: ["personal/PERSONAL.md"]):
+            for name in ("North", "South"):
+                B.setup_work(self.spec, self.task, "A", self.tmp / name, name=name)
+            self.assertEqual((self.tmp / "North/personal/PERSONAL.md").read_bytes(), real)
+            was, now = real.decode("utf-8").split("\n"), (self.tmp / "South/personal/PERSONAL.md").read_bytes().decode("utf-8").split("\n")
+            self.assertEqual([b for a, b in zip(was, now) if a != b], ["- Work week: Sunday to Thursday"])
+            self.assertEqual(len(was), len(now))
+            self.spec["arm_lines"]["South"]["personal/PERSONAL.md"] = {"- no such row:": "x"}
+            with self.assertRaises(RuntimeError):
+                B.setup_work(self.spec, self.task, "A", self.tmp / "bad", name="South")
+        self.assertEqual((B.ROOT / "personal/PERSONAL.md").read_bytes(), real)
+
+    def test_only_its_own_sides_run_and_are_judged(self):
+        out = ["--out", str(self.tmp / "out")]
+        ran = []
+
+        def fake_run(spec, task, arm, *a, **k):
+            ran.append((arm, a[3]))
+            return {"error": None, "check_problems": [], "seconds": 1, "turns": 1, "tokens_in": 1, "engine_edits": []}
+
+        with mock.patch.object(B, "load_tasks", lambda *a, **k: self.spec), mock.patch.object(B, "run_arm", fake_run), \
+                contextlib.redirect_stdout(io.StringIO()) as buf:
+            for args in (["run", "resume"], ["run", "resume", "--arm", "A"], ["run", "resume", "--arm", "A", "--name", "Nroth"],
+                         ["judge", "resume"], ["judge", "resume", "--arms", "North,A"], ["vs-last", "resume", "--ref", "HEAD"]):
+                self.assertEqual(B.main(args + out), 2, args)
+            self.assertEqual(ran, [])
+            self.assertEqual(B.main(["run", "resume", "--arm", "A", "--name", "South"] + out), 0)
+            with mock.patch.object(B, "skills", lambda: ["resume"]):
+                self.assertEqual(B.main(["all"] + out), 0)
+        self.assertEqual(ran, [("A", "South")] * 3)
+        self.assertIn("has its own sides, North and South", buf.getvalue())
+        self.assertIn("a set with its own sides, skipped", buf.getvalue())
+
+    def test_the_stub_stands_first_and_the_real_one_is_off_the_path(self):
+        real, other, work = self.tmp / "real", self.tmp / "other", self.tmp / "w" / "North-1"
+        for d, f in ((real, "gh.exe"), (other, "tool.exe")):
+            d.mkdir()
+            (d / f).write_text("x", encoding="utf-8")
+        path = B.os.pathsep.join([str(real), str(other)])
+        env = B.stub_env(self.spec, work, {"PATH": path})
+        want = [str(B.stub_folder(work))] + ([] if B.os.name == "nt" else [str(real)]) + [str(other)]
+        self.assertEqual(env["PATH"].split(B.os.pathsep), want)
+        self.assertEqual((env["GH_TOKEN"], env["GIT_CONFIG_VALUE_0"]), ("none", ""))
+        self.assertEqual(B.stub_env({"skill": "x"}, work), {})
+
+    def test_the_judge_reads_what_was_sent_and_never_the_side(self):
+        def call(cmd, cwd, timeout, stdin=None, extra_env=None):
+            self.env = extra_env
+            if self.send:
+                folder = pathlib.Path(extra_env["PATH"].split(B.os.pathsep)[0]) / "sent"
+                folder.mkdir()
+                (folder / "01.md").write_text(f"gh pr create\nthe body, from {cwd}", encoding="utf-8")
+            return 0, json.dumps({"type": "result", "subtype": "success"}), ""
+
+        for self.send, want in ((True, "### Sent out, call 1 of 1"), (False, "### Sent out: nothing")):
+            out = self.tmp / f"out-{self.send}"
+            with mock.patch.object(B, "brain_files", lambda: ["personal/PERSONAL.md"]), mock.patch.object(B, "call", call):
+                B.run_arm(self.spec, self.task, "A", out, "2026-12-27", name="South")
+            text = next(out.rglob("output.md")).read_text("utf-8")
+            self.assertIn(want, text)
+            self.assertEqual("the body, from <work>" in text, self.send)
+            self.assertNotIn("South", text)
+        self.assertNotIn("South", B.judge_prompt(self.spec, self.task, "x", "y"))
+        self.spec["stub_bin"]["gh"] = "gone"
+        self.assertEqual(B.validate(self.spec, self.tmp / "tasks" / "resume"), ["stub_bin: fixture gone missing"])
 
 
 class MeasureTest(unittest.TestCase):

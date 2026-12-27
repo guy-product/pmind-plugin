@@ -721,10 +721,11 @@ def build(brain, source, offline, today):
     light = source in ("clear", "compact")  # context only: no fetch, no orientation
     lines.append(f"PM Brain startup load (core/scripts/startup.py, {today.isoformat()}, session {source or 'load'}).")
     if no_company(brain):
-        lines.append("Read in full before the first reply: personal/PERSONAL.md and INDEX.md. COMPANY.md says Name: none, "
+        lines.append("Read in full before the first reply: personal/PERSONAL.md. Read INDEX.md only when a lookup needs it. "
+                     "COMPANY.md says Name: none, "
                      "so skip every company/ file and company skill (core/rules/no-company.md). AGENTS.md overrides default behavior.")
     else:
-        lines.append("Read in full before the first reply: company/COMPANY.md, personal/PERSONAL.md and INDEX.md. "
+        lines.append("Read in full before the first reply: company/COMPANY.md and personal/PERSONAL.md. Read INDEX.md only when a lookup needs it. "
                      "AGENTS.md overrides default behavior for the session.")
 
     notes = []  # the Python launcher is in .claude/commands/load.md, not printed each session

@@ -150,7 +150,7 @@ DEFAULT_WRITING = {"emDashes": "allowed", "bareLines": False, "bulletPeriods": "
                    "neverWords": [], "deslop": "always"}
 WRITING_CHOICES = {
     "emDashes": ("allowed", "avoid", "zero"),
-    "deslop": ("always", "on ask"),
+    "deslop": ("always", "on release", "on ask"),
     "bulletPeriods": ("keep", "drop"),
     "emoji": ("none", "allowed"),
     "exclamation": ("allowed", "none", "greetings and titles"),
