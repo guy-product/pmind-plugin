@@ -1,6 +1,6 @@
 {
   "name": "command-fixes",
-  "version": "0.2.5",
+  "version": "0.2.9",
   "description": "Rewrites known-bad Bash commands before they run and splits one-off variables and loops so the allow list can match each command, with notes on two-repo commits and scratchpad removals.",
   "author": {
     "name": "guy-product"

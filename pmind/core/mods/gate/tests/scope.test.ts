@@ -20,13 +20,14 @@ const NO_TICKET = 'There is no ticket for this.'
 type T = any
 type World = { $: T; writes: string[]; sets: string[]; toasts: string[]; asks: string[]; ran: string[]; dialogs: string[]; at: (cwd: string) => void }
 
-function world(t: T, on0: On, cwd: string, o: { config?: BrainConfig; home?: string; windows?: boolean; failDialog?: boolean } = {}): World {
+function world(t: T, on0: On, cwd: string, o: { config?: BrainConfig; home?: string; windows?: boolean; failDialog?: boolean; root?: () => string } = {}): World {
   const { $, on } = withFixture(t, on0, o.config ?? FIXTURE)
   const home = o.home ?? HOME
   let here = cwd
   const w: World = { $, writes: [], sets: [], toasts: [], asks: [], ran: [], dialogs: [], at: c => void (here = c) }
   on('env.get', (_, e) => ({ value: e.name === 'HOME' || e.name === 'USERPROFILE' ? home : undefined }))
   on('session.cwd', () => ({ value: here }))
+  on('session.root', () => ({ value: o.root?.() ?? here }))
   on('session.id', () => ({ value: 's1' }))
   on('session.info', () => ({ value: { platform: o.windows ? 'windows' : 'darwin', isHosted: false } as never }))
   on('clock.now', () => ({ value: Date.UTC(2026, 10, 29, 10, 0, 0) }))
@@ -146,13 +147,18 @@ test('outside the brain a dialog hook beneath that fails is not answered by the 
   expect(w.dialogs).toEqual(['Bash'])
 })
 
-test('a session that moves into the brain is checked from then on, and one that leaves is not', async (t, on) => {
-  const w = world(t, on, OTHER)
+test('a session whose own folder moves into the brain is checked from then on, and one that leaves is not; a shell cd switches nothing', async (t, on) => {
+  let root = OTHER
+  const w = world(t, on, OTHER, { root: () => root })
   const denied = async () => (await spawn(w.$, 'general-purpose')).deny !== undefined
   expect(await denied()).toBe(false)
-  w.at(`${BRAIN}/notes`)
+  w.at(`${BRAIN}/notes`) // the shell moves in
+  expect(await denied()).toBe(false)
+  root = `${BRAIN}/notes` // the session moves in (/cd, a worktree)
   expect(await denied()).toBe(true)
-  w.at(OTHER)
+  w.at(OTHER) // the shell leaves
+  expect(await denied()).toBe(true)
+  root = OTHER
   expect(await denied()).toBe(false)
 })
 

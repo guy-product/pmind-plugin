@@ -431,7 +431,8 @@ def corrections_line(brain, config, today):
     seen, n = set(), 0
     for d in fire_dirs(brain, config):
         for month in months:
-            for line in read(d / f"{month}.jsonl").split("\n"):
+            parts = [d / f"{month}.jsonl", *sorted(d.glob(f"{month}-*.jsonl"))]   # -2: the month's next part
+            for line in "\n".join(read(p) for p in parts).split("\n"):
                 if '"correction"' not in line or line in seen:
                     continue
                 seen.add(line)

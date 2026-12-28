@@ -1,6 +1,6 @@
 # Review persona panel
 
-When the owner asks to review, pressure-test or "go over with the personas" an artifact (spec, PRD, plan, project, doc), use the panel in COMPANY.md § Review panel (default: Product, Engineering, CTO, Domain expert), each adversarial, each poking holes. Internal personas only; no customer personas unless the owner asks.
+When the owner asks to review, pressure-test or "go over with the personas" an artifact (spec, plan, project, doc), use the panel in COMPANY.md § Review panel (default: Product, Engineering, CTO, Domain expert), each adversarial, each poking holes. Internal personas only; no customer personas unless the owner asks.
 
 What each default seat tests; a seat COMPANY.md § Review panel adds names what it tests there ("Seat: what it tests"):
 
@@ -11,4 +11,4 @@ What each default seat tests; a seat COMPANY.md § Review panel adds names what 
 
 How to run: spawn the panel in parallel, one dimension each. Synthesize the holes, never average them, then propose fixes. Reuse prior review work.
 
-For a PRD, deck or changelog, the `stress` skill runs instead.
+For a PRD, deck, changelog or analysis, the `stress` skill runs instead.

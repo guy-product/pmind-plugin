@@ -737,7 +737,7 @@ Already recorded, not picks (1): a rule item already holds these messages.
         prompt = (HERE.parents[1] / "scripts/jobs/prompts/corrections.md").read_text(encoding="utf-8")
         form = next(ln.strip().strip("`") for ln in prompt.splitlines() if ln.strip().startswith("`- bump <ref>"))
         line = (form.replace("<ref>", "core/skills/stress/lessons.md:3").replace("helpful|harmful", "harmful")
-                .replace("<session>", "0a1b2c3d-4e5f").replace('<his words verbatim, or "kept">', '"no table"'))
+                .replace("<session>", "0a1b2c3d-4e5f").replace('<their words verbatim, or "kept">', '"no table"'))
         m = C.COUNT_LINE.match(line)
         self.assertIsNotNone(m, line)
         self.assertEqual(m.groups(), ("core/skills/stress/lessons.md:3", "harmful", "0a1b2c3d-4e5f", '"no table"'))

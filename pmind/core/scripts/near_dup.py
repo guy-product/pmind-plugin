@@ -32,7 +32,7 @@ from collections import defaultdict
 DEFAULT_THRESHOLD = 0.8
 MIN_WORDS = 6
 MIN_TEXT_WORDS = 3  # words that are not numbers; a list of dates is not a rule
-SKIP_DIRS = {"archive", ".git", "node_modules"}
+SKIP_DIRS = {"archive", ".git", "node_modules", ".pm-brain"}
 
 STOPWORDS = frozenset("""
 a about above after again against all am an and any are as at be because been before being

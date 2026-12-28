@@ -14,7 +14,8 @@ Two licenses apply to the original, and this fork keeps both notices:
 
 Changes in this fork (see README.md, Credit, and the header of
 hooks/register.tsx): the excludeCommands option, the all of the above button
-(key 4), tests (tests/register.test.tsx) and the version and description in
+(key 4), no suggestions after a subagent's turn or while an agent is still
+running, tests (tests/register.test.tsx) and the version and description in
 .claude-plugin/plugin.json. The changes are
 Copyright (c) 2026 guy-product, under the same MIT terms.
 

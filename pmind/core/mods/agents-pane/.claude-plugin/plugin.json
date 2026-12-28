@@ -1,6 +1,6 @@
 {
   "name": "agents-pane",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "author": { "name": "guy-product" },
   "license": "MIT",
   "description": "An Agents pane listing every agent launched in this session: status (running, done, failed), agent type, goal and elapsed time.",

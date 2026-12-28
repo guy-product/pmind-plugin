@@ -21,7 +21,7 @@ const CONFIG = { brainRoot: '.' }
 test('fillOf: the newest main-thread usage; sidechains, synthetic records and junk are skipped; a compaction since means 0', () => {
   expect(fillOf(at(61))).toEqual({ tokens: 244_000, model: 'claude-opus-5-5' })
   expect(fillOf(transcript(assistant(244_000), assistant(5_000, { isSidechain: true }), '{bad json "usage"'))).toMatchObject({ tokens: 244_000 })
-  expect(fillOf(transcript(assistant(244_000), JSON.stringify({ type: 'system', subtype: 'compact_boundary' })))).toEqual({ tokens: 0 })
+  expect(fillOf(transcript(assistant(244_000), JSON.stringify({ type: 'system', subtype: 'compact_boundary' })))).toEqual({ tokens: 0, compacted: true })
   expect(fillOf('')).toEqual({ tokens: 0 })
 })
 
@@ -33,6 +33,18 @@ test('the window: config, then CLAUDE_CODE_AUTO_COMPACT_WINDOW, then 200k on old
   expect(windowOf(undefined, '500k', 'claude-opus-5-5')).toBe(500_000)
   expect(windowOf(undefined, undefined, 'claude-sonnet-4-6')).toBe(200_000)
   expect(windowOf(undefined, undefined, 'claude-opus-5-5')).toBe(400_000)
+})
+
+const MB = 1024 * 1024
+const row = (bytes: number) => JSON.stringify({ type: 'user', message: { content: 'x'.repeat(bytes) } })
+test('a transcript past 4 MiB still gets the note, also with a pasted image after the last usage', async ($, on) => {
+  const w = engine(on, { config: CONFIG, files: { [T]: transcript(row(5 * MB), assistant(244_000)) } })
+  expect((await $.classic.UserPromptSubmit(prompt())).additionalContext?.[1]).toBe(fillNote(1, 61, 244_000, 400_000, false, undefined))
+  w.files[key(T)] = transcript(row(5 * MB), assistant(284_000), row(3 * MB))
+  expect((await $.classic.UserPromptSubmit(prompt())).additionalContext?.[1]).toMatch(/^CONTEXT CRITICAL: 71% full/)
+  // A compaction since: the older usage before it is not read as today's fill.
+  w.files[key(T)] = transcript(assistant(300_000), row(5 * MB), JSON.stringify({ type: 'system', subtype: 'compact_boundary' }), row(3 * MB))
+  expect((await $.classic.UserPromptSubmit(prompt({ session_id: 's2' }))).additionalContext).toEqual(['from beneath'])
 })
 
 test('50% nothing; 61% the warn note once; 71% the critical note once; a subagent prompt never', async ($, on) => {

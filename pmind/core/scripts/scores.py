@@ -315,7 +315,7 @@ def read_fires(b: Brain) -> tuple[list[dict], dict]:
         if not d.is_dir():
             continue
         for f in sorted(d.glob("*.jsonl")):
-            m = re.fullmatch(r"(\d{4})-(\d{2})\.jsonl", f.name)
+            m = re.fullmatch(r"(\d{4})-(\d{2})(?:-\d+)?\.jsonl", f.name)   # -2: the month's next part
             # a file named for a UTC month can hold the first local hours of the next one
             if not m or dt.date(int(m.group(1)), int(m.group(2)), 1) + dt.timedelta(days=31) < since:
                 continue

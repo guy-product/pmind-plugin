@@ -43,7 +43,7 @@ Read first: [`../../rules/metric-definition-lock.md`](../../rules/metric-definit
 12. **Before start,** fill and freeze the template's top half. Success metric: a locked KPI or a one-off defined the same way.
 13. **No success metric, no start.** Tell the owner what is missing.
 14. **Readout.** At the end date, `data-pull` ([`reference.md`](../data-pull/reference.md) § Experiment and feature-flag readout) runs the numbers, the frozen top half as its pinned question. Fill the readout from its output. Verdict against the metric as frozen. Name what else changed in the window: search the brain by its dates, not the experiment's topic.
-15. **Close.** Update the hypothesis file (`discovery` § E). A win that ships gets a launch watch (`release-notes` § Launch watch, W1), whose check date sets the post-launch review ([`../../templates/post-launch-review.md`](../../templates/post-launch-review.md)), first two answers copied from the readout.
+15. **Close.** Update the hypothesis file (`discovery` § E). A win that ships gets a launch watch (`release-notes` § Launch watch, W1), whose check date sets the post-launch review ([`../../templates/post-launch-review.md`](../../templates/post-launch-review.md)), first and third answers copied from the readout (verdict, measurement).
 
 ### D. Review KPIs
 

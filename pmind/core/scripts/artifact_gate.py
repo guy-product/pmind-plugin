@@ -9,8 +9,8 @@ Usage:
 Reads the text a reader gets from a built file and runs two things on it:
   rows      the check library's rows for --place (default ship) from the merged checks.json
             next to brain.config.json (core/scripts/checks/lib.py), code rows left out
-  measured  the code rows whose `in` is core/scripts/artifact_gate.py, group `measured`
-            (id ai-voice in the layers): on prose paragraphs, SAME_START (3 or more sentences
+  measured  only when a layer adds a code row whose `in` is core/scripts/artifact_gate.py, group
+            `measured` (core/scripts/checks/SCHEMA.md, code rows): on prose paragraphs, SAME_START (3 or more sentences
             in a row open with the same word), EVEN_LENGTH (5 or more sentences, mean 6 words
             or more, lengths within a 0.25 coefficient of variation) and, over the whole text,
             INLINE_HEADER (2 or more bullets that open with a bold label and a colon)

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Copy the shared hook files from core/mods/shared/ into every mod that lists them, or check the copies.
 
-Usage: sync_shared.py [--root DIR] [--check] [--mod NAME ...]
+Usage: sync_shared.py [--root DIR] [--check] [--mod NAME]...
   --root   the engine (or brain) root that holds core/mods/ (default: the repo that holds this script)
   --check  change nothing; exit 1 when any copy differs, is missing or is stale
-  --mod    only these mods (default: every mod)
+  --mod    only this mod; repeat it for more (default: every mod)
 
 Plugins cannot import each other, so each mod carries its own copy of the shared files. The one
 copy to edit is core/mods/shared/<file>.ts. A mod names the files it uses in hooks/shared.list, one

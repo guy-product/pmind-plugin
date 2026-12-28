@@ -948,6 +948,9 @@ def main(argv):
         print(INTRO)
 
     if args.answers:
+        if not pathlib.Path(args.answers).is_file():
+            print(f"start.py: answers file not found: {args.answers}", file=sys.stderr)
+            return 2
         raw = json.loads(pathlib.Path(args.answers).read_text(encoding="utf-8-sig"))
         if isinstance(raw.get("answers"), dict):
             raw = dict(raw["answers"], _overwrite=raw.get("_overwrite", raw.get("overwrite")))

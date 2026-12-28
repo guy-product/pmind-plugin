@@ -15,6 +15,8 @@ export const BRAIN = '/work/brain'
 
 export type World = {
   cwd?: string | (() => string)
+  /** The session's own folder when the shell has moved; `cwd` unless set. */
+  root?: string
   config?: Record<string, unknown> | string | null
   env?: Record<string, string>
   files?: Record<string, string>
@@ -54,7 +56,7 @@ export function engine(on: On, w: World = {}) {
   on('env.get', (_, e) => ({ value: env[e.name] }))
   const cwd = () => (typeof w.cwd === 'function' ? w.cwd() : w.cwd) ?? BRAIN
   on('session.cwd', () => ({ value: cwd() }))
-  on('session.root', () => ({ value: cwd() }))
+  on('session.root', () => ({ value: w.root ?? cwd() }))
   on('session.info', () => ({ value: { platform: w.platform ?? 'linux', isHosted: false } as never }))
   on('session.start', (_, e) => ({ cwd: e.cwd }) as never)
   on('clock.now', () => ({ value: Date.UTC(2026, 10, 29, 10, 0, 0) }))
@@ -78,10 +80,17 @@ export function engine(on: On, w: World = {}) {
     if (!names.size) return { deny: 'ENOENT' }
     return { value: [...names].map(([name, kind]) => ({ name, kind, size: 1, mtimeMs: kind === 'file' ? 5 : 0, isLink: false })) }
   })
-  on('fs.read', (_, e) => {
+  // As the engine does: an answer over 4 MiB rejects, a range is cut to its bytes (ASCII files here).
+  on('fs.read', (_, e: any) => {
     w.reads?.push(key(e.path))
+    let t = files[key(e.path)]
+    if (t === undefined) return { deny: 'ENOENT' }
+    if (e.offset !== undefined || e.length !== undefined) t = t.slice(e.offset ?? 0, (e.offset ?? 0) + (e.length ?? t.length))
+    return t.length > 4 * 1024 * 1024 ? { deny: 'over 4 MiB' } : { value: t }
+  })
+  on('fs.stat', (_, e) => {
     const t = files[key(e.path)]
-    return t === undefined ? { deny: 'ENOENT' } : { value: t }
+    return t === undefined ? { deny: 'ENOENT' } : { value: { kind: 'file', size: t.length, mtimeMs: 5, isLink: false, version: 1 } as never }
   })
   on('fs.write', (_, e) => {
     files[key(e.path)] = e.text

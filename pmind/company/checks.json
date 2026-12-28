@@ -440,7 +440,8 @@
       "in": "core/mods/reply-check",
       "unlessConfig": {
         "writing.deslop": [
-          "on ask"
+          "on ask",
+          "on release"
         ]
       },
       "message": "draft text shown or offered for a yes with no ship.py receipt for its current bytes: run /deslop and core/scripts/ship.py first",

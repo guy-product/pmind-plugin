@@ -332,7 +332,9 @@ def claude_home(brain, home, dry_run, force, consent=None):
         elif cur is None:
             actions.append(("add", rel, kind, src, None, None))
         elif cur == new:
-            if not mine:
+            if not mine and rel in others:
+                actions.append(("skip", rel, kind, src, None, f"installed by another brain, {others[rel]}; same content"))
+            elif not mine:
                 actions.append(("adopt", rel, kind, src, None, None))
             elif items[rel].get("sha256") != new:
                 actions.append(("record", rel, kind, src, None, None))

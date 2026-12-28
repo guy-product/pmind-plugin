@@ -89,6 +89,9 @@ def main(argv=None) -> int:
             text = pathlib.Path(t).read_text(encoding="utf-8", errors="replace")
             cases += [{"name": f"{t} @ {p}", "place": p, "text": text} for p in PLACES]
         return compare(rows, config, cases)
+    if not pathlib.Path(a.fixture).is_file():
+        print(f"parity: no fixture at {a.fixture}", file=sys.stderr)
+        return 2
     fx = json.loads(pathlib.Path(a.fixture).read_text(encoding="utf-8"))
     return compare(fx["rows"], fx.get("config") or {}, fx["cases"])
 

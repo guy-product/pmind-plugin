@@ -1,9 +1,27 @@
 # Changelog
 
-Versions, newest first. Before `git pull --no-rebase upstream main`, read the entries newer than your brain's `VERSION`. Each entry says what changed for the owner, and any step the owner must take.
+Versions, newest first. Before `git pull --no-rebase -X subtree=brain upstream main`, read the entries newer than your brain's `core/VERSION`. Each entry says what changed for the owner, and any step the owner must take.
 
-## Unreleased
+## 0.1.1 (2026-12-28)
 
+- The de-slop check of a cut also keeps a one-word name inside a sentence ("approved by Dana", "signed Acme", "in the EU") and short times ("7 days"). Cut one on purpose with `--allow-drop`. Not read: a name that opens a sentence, bullet or table cell, and a name in capitals that is no region ("IBM")
+- The session notes stay on when a shell `cd` leaves the brain or your home folder: the folder the session started in decides (context 0.4.7). The gate and the reply check follow the same rule, so they also stay off when a session started elsewhere only moves its shell into the brain
+- auto-title 0.2.7: "add a modal, the title should be X" and "keep the title bar visible" are about the page, not the session's title
+- A new brain can only fetch from the public repo: `deploy.sh` sets the push address of `upstream` to `no-push`. Step, for a brain made earlier: `git remote set-url --push upstream no-push`
+- `/start` offers the more-setup questions after the core ones
+- The size check starts from what the shipped files measure, so a warning is growth since. Step, to get the same: copy the `size-budget` rows of the new `personal/PERSONAL.md` § Check settings into yours
+- The reply check's receipt row is also off when `writing.deslop` is `on release`
+- Job runners no longer print what a run cost; `logs/jobs.jsonl` still holds it
+- The de-slop fact checks also refuse a plain "not", "never" or "unless" cut or added, "all plans except Free" said as "all plans", "some" said as "most", "fell 12%" said as "rose 12%", and "at least two" said as "at most two". "Smaller than 20 MB" as "under 20 MB", "12 or more" as "at least 12" and "15 minutes" as "15 min" now pass. Changed on purpose: `--allow-drop` with the words shown
+- `/connect`: Enter keeps the default Docs pick, a hidden kind you answer again shows again, and names in any alphabet print as written
+- `core/scripts/answer_check.py` reads a sentence that opens with a digit or a non-Latin letter as its own sentence, which needs its own source. `check_answer` counts only a file under `knowledge/`, `decisions/`, `source/`, `notes/` or `drafts/` as a source
+- context mod: the context-fill note also comes in a session whose transcript is over 4 MiB; before, it stopped there. Update with `claude plugin update context@pmind`
+- Mods: two sessions that log a fire at the same moment keep both lines, and a month's log past 3 MiB goes on in `<YYYY-MM>-2.jsonl`
+- command-fixes writes out one-off variables and simple loops on Windows again (it probes Git Bash when `SHELL` names none), and leaves a value as written where it would turn into a regex, a brace range, a home folder or an assignment, and a quoted `sed -i` suffix on a Mac
+- The self-test no longer fails on the backups `core/scripts/upgrade.py` leaves in `.pm-brain/`
+- `core/scripts/share_copy.py` carries only the pmind version your brain is on, not every branch of its `upstream`
+
+- The de-slop fact checks refuse a limit lifted or added ("Only managers may approve refunds" to "Everyone may approve refunds") and "before" a clock time, weekday or date turned into "after" it. "Before the migration" turned into "after" prints a note. "The second quarter of 2027" now counts as Q2 2027, and "the first half" as H1. Changed on purpose: `--allow-drop` with the words shown
 - `/whats-open` lists an item from meeting notes as meeting notes, keeps unclear items off the numbered list, and shows one list with no headings in it
 - `/strategy-check` no longer stops on an empty `strategy.md`: it says so, offers the roadmap steps and goes on
 - `/notes` files a date or number with no subject as written, and says its subject is open

@@ -114,7 +114,7 @@ def main(argv):
             if cur is None:
                 plan.append(("forget", rel, "already gone"))
             elif item.get("adopted") and rel != lib.CONFIG_POINTER:  # a pointer at this brain is its own
-                plan.append(("forget", rel, "was there before install and identical; left in place"))
+                plan.append(("forget", rel, "was there before install; left in place"))
             elif rel in (lib.ROOT_POINTER, lib.CONFIG_POINTER) and not points_here(path, brain):
                 plan.append(("forget", rel, "no longer points at this brain; left in place"))
             elif rel == lib.CONFIG_POINTER:

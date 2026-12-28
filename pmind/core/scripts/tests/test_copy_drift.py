@@ -37,6 +37,10 @@ class CopyDrift(unittest.TestCase):
         self.assertIn("from line 4", line)
         self.assertIn("(4 vs 3 lines)", line)
 
+    def test_missing_canonical(self):
+        self.copy.write_bytes(b"x\n")
+        self.assertTrue(D.check(self.tmp / "none.md", self.copy).startswith("FAILED: copy drift: canonical"))
+
     def test_missing_copy(self):
         self.assertIn("is missing", D.check(self.canon, self.copy))
 

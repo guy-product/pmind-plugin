@@ -11,7 +11,7 @@ It only reads. It sees `knowledge/`, `decisions/`, `source/`, `notes/` and `draf
 | `about` | Returns this page | "What can the brain do?" |
 | `search` | Lines that hold every word of the query, with file, line number and the heading above. One folder with `folder` | "Search the brain for export pricing" |
 | `read` | One file by its path from the brain root; one heading and what is under it with `section` | "Read decisions/2026-01-05-export.md, section Backing evidence" |
-| `check_answer` | Keeps each line or sentence of a drafted answer that cites a brain file that exists or a said, relayed, measured, code or local tag; drops the rest; "Not in the sources." when nothing is left | Runs on its own when the model follows the server's instructions |
+| `check_answer` | Keeps each line or sentence of a drafted answer that cites a file in the folders above that exists or a said, relayed, measured, code or local tag; drops the rest; "Not in the sources." when nothing is left | Runs on its own when the model follows the server's instructions |
 | `check_quotes` | Every quote of 20+ characters in a text must be word for word in one `source/` file | "Are these quotes really in source/interviews/2026-01-02-birch.md?" |
 | `fix_shipped` | Open customer pain themes in `knowledge/users/insights.md` whose fix already shipped, for you to close, keep open or call wrong. Closes nothing | "Which customer pains might already be fixed?" |
 

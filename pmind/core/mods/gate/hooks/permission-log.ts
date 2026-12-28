@@ -403,7 +403,8 @@ async function dateOf($: EngineInterface): Promise<string> {
 
 /** The settings files of the home folder and of the session's folder, as text. */
 async function settingsTexts($: EngineInterface, home: string): Promise<(string | undefined)[]> {
-  const cwd = await Promise.resolve().then(() => $.session.cwd()).catch(() => undefined)
+  const at = (f: () => Promise<string>) => Promise.resolve().then(f).catch(() => undefined)
+  const cwd = (await at(() => $.session.root())) || (await at(() => $.session.cwd()))
   const folders = [...new Set([home, (cwd ?? '').replace(/\\/g, '/').replace(/\/$/, '')])].filter(Boolean)
   return Promise.all(folders.flatMap(d => [`${d}/.claude/settings.json`, `${d}/.claude/settings.local.json`]).map(f => readOr($, f)))
 }

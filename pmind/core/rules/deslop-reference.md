@@ -63,7 +63,7 @@ The full cycle runs once. After it: owner-dictated text goes in as written; any 
 
 ## What the verifier refuses
 
-Every number, percentage, date, ticket id, URL, path, backticked identifier and multi-word proper name in the original must still be present, by value: "$1.2M" may become "$1.2 million", and code may lose its backticks. A "not all" may not become "all". Any span in `*"..."*` (the brain's form for quoting the owner) must survive byte for byte. A fact cut on purpose passes only by name with `--allow-drop`.
+Every number (one digit only with a time unit or a currency: "7 days", "$5"), percentage, date, ticket id, URL, path, backticked identifier and proper name in the original must still be present (a one-word name only inside a sentence; check by eye one that opens a sentence, bullet or table cell), by value: "$1.2M" may become "$1.2 million", and code may lose its backticks. A "not all" may not become "all", "only managers" may not become "everyone" (nor the other way round), and "before" a clock time, weekday or date may not become "after" it; "before the migration" turned into "after" is a printed note. Any span in `*"..."*` (the brain's form for quoting the owner) must survive byte for byte. A fact cut or a claim changed on purpose passes only by name with `--allow-drop`.
 
 ## Scope
 

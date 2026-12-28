@@ -25,7 +25,7 @@ claude plugin install next-steps@pmind
 
 It is a function-hooks plugin (`hooks/register.tsx`):
 
-- `turn.complete`: forks the session with `$.model.fork` to ask for likely next prompts. The fork shares the session's prompt cache, so it costs about one short reply.
+- `turn.complete`: forks the session with `$.model.fork` to ask for likely next prompts. The fork shares the session's prompt cache, so it costs about one short reply. Skipped after a subagent's turn, and while any agent is still running.
 - `$.command.list`: the session's skills and slash commands (plugin, user and MCP ones with their descriptions) go into the fork's question, so a suggestion can be `/skill arguments`. A suggestion that names a command the session does not have is dropped.
 - `ui.render` on `AbovePrompt`: draws the suggestions as buttons.
 - A press calls `$.prompt.fill`; the top suggestion goes to `$.prompt.suggest`.
@@ -43,4 +43,4 @@ Suggestions draw in the terminal. Other surfaces show nothing.
 
 ## Credit
 
-Forked from `next-steps` 1.0.0 by Thariq Shihipar in [anthropics/claude-plugins-community](https://github.com/anthropics/claude-plugins-community); its `.claude-plugin/plugin.json` declares the MIT license, and that repository is under the Apache License 2.0. This folder keeps both notices: [`LICENSE`](LICENSE) (MIT, with the original author's credit) and [`LICENSE-APACHE`](LICENSE-APACHE); the pmind LICENSE at the repo root does not cover it. Added here: the `excludeCommands` option and the all of the above button.
+Forked from `next-steps` 1.0.0 by Thariq Shihipar in [anthropics/claude-plugins-community](https://github.com/anthropics/claude-plugins-community); its `.claude-plugin/plugin.json` declares the MIT license, and that repository is under the Apache License 2.0. This folder keeps both notices: [`LICENSE`](LICENSE) (MIT, with the original author's credit) and [`LICENSE-APACHE`](LICENSE-APACHE); the pmind LICENSE at the repo root does not cover it. Added here: the `excludeCommands` option, the all of the above button, and no suggestions after a subagent's turn or while an agent is still running.

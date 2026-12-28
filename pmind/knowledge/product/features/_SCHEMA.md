@@ -14,7 +14,7 @@ One file per feature, named `<slug>.md`. It is the hub for the feature: its deci
 <!-- The user pain or business gap, in two or three sentences -->
 
 ## Who it is for
-<!-- Links into knowledge/users/, a theme by its anchor: ../../users/insights.md#<theme-anchor>. Once the Stage is rolling out, live or measuring, core/scripts/fix_shipped.py asks whether those themes can close -->
+<!-- Links into knowledge/users/. Name a theme the brain's way, by section: [insights.md](../../users/insights.md) § <theme>, linked or bare. An anchor link, ../../users/insights.md#<theme-anchor>, also counts. Once the Stage is rolling out, live or measuring, core/scripts/fix_shipped.py asks whether those themes can close -->
 
 ## What it should move
 <!-- The numbers it should change. A value only when a source gives it. -->

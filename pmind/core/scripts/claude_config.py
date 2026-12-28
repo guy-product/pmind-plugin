@@ -9,7 +9,7 @@
                      CLAUDE_CONFIG_DIR was read still sits (core/mods/shared/brain-config.ts
                      pointerFiles, same order)
 
-Imported by ship.py, deslop.py, artifact_gate.py, gates.py, install.py, uninstall.py and make_config.py.
+Imported by the scripts that read the brain pointer or Claude's config folder.
 Plain Python 3, standard library only.
 """
 import os

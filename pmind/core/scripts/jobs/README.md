@@ -26,8 +26,8 @@ The `brief` job reads only the files in the brain until you add your tools' read
 ## Run one by hand
 
 ```bash
-core/scripts/jobs/run-job.sh --dry-run weekly-digest   # prints the command, calls nothing
-core/scripts/jobs/run-job.sh weekly-digest
+bash core/scripts/jobs/run-job.sh --dry-run weekly-digest   # prints the command, calls nothing
+bash core/scripts/jobs/run-job.sh weekly-digest
 ```
 
 ```powershell
@@ -68,13 +68,13 @@ Why `dontAsk`: in a `-p` run nobody answers a permission prompt. `dontAsk` denie
 
 ## Schedule it
 
-A weekly job runs on the first day of PERSONAL.md § Cadence settings, the `Work week:` row (default Monday to Friday, so Monday, as in the examples below). Another first day: change the day in the cron line (`1` is Monday, `0` Sunday), the launchd `Weekday` and the `-DaysOfWeek` value to match.
+A weekly job runs on the first day of PERSONAL.md § Cadence settings, the `Work week:` row (default Monday to Friday, so Monday, as in the examples below). Another first day: change the day in the cron line (`1` is Monday, `0` Sunday), the launchd `Weekday` and the `-DaysOfWeek` value to match. With a script-built done log, schedule the digest after the first `/load full` of the week, which builds the log.
 
 ### cron (Linux, macOS)
 
 ```cron
 # Mondays 08:30. cron has a short PATH: give the full path to claude's folder.
-30 8 * * 1  PATH=/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin  /path/to/brain/core/scripts/jobs/run-job.sh weekly-digest >> /path/to/brain/core/scripts/jobs/logs/cron.log 2>&1
+30 8 * * 1  PATH=/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin  /bin/bash /path/to/brain/core/scripts/jobs/run-job.sh weekly-digest >> /path/to/brain/core/scripts/jobs/logs/cron.log 2>&1
 ```
 
 cron does not run a job the machine was off for. On a laptop, use launchd or a catch-up check in the job.
@@ -131,11 +131,11 @@ Register-ScheduledTask -TaskName 'Brain weekly digest' -Action $action -Trigger 
 
 The same three schedulers, daily before your workday starts. Each line swaps `weekly-digest` for `brief` and the weekly trigger for a daily one:
 
-- cron: `0 8 * * 1-5  PATH=/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin  /path/to/brain/core/scripts/jobs/run-job.sh brief >> /path/to/brain/core/scripts/jobs/logs/cron.log 2>&1`
+- cron: `0 8 * * 1-5  PATH=/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin  /bin/bash /path/to/brain/core/scripts/jobs/run-job.sh brief >> /path/to/brain/core/scripts/jobs/logs/cron.log 2>&1`
 - launchd: Label `com.example.brain.brief`, the job argument `brief`, and `StartCalendarInterval` with only `Hour` 8 and `Minute` 0
 - Task Scheduler: the job argument `brief`, `$trigger = New-ScheduledTaskTrigger -Daily -At 8:00am`, task name `'Brain daily brief'`
 
-Set the weekdays to your work week. A missed run is caught by the next `/load`, which starts the job when the row is overdue (its step 6).
+Set the weekdays to your work week. A missed run is caught by the next `/load`, which starts the job when the row is overdue (its § Recurring reads).
 
 ## Check the runs
 

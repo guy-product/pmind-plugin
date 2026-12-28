@@ -35,7 +35,8 @@ class DeployTest(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k.upper() != "PATH" and not k.startswith(("GIT_", "PMIND_"))}
         env.update(PATH=os.pathsep.join(dirs), GIT_CONFIG_GLOBAL=os.devnull)
         for args in (["init", "-q"], ["config", "user.email", "you@example.com"], ["config", "user.name", "You"],
-                     ["config", "core.autocrlf", "false"], ["add", "-A"], ["commit", "-q", "-m", "clone"]):
+                     ["config", "core.autocrlf", "false"], ["add", "-A"], ["commit", "-q", "-m", "clone"],
+                     ["remote", "add", "origin", "https://example.com/pmind.git"]):
             subprocess.run([git, *args], cwd=clone, check=True, env=env, capture_output=True)
         if subprocess.run([bash, "-c", "command -v py"], capture_output=True, env=env).returncode == 0:
             self.skipTest("a py launcher sits next to bash or git here")
@@ -43,6 +44,9 @@ class DeployTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue((clone / "AGENTS.md").is_file())
         self.assertEqual(pathlib.Path(log).read_text("utf-8").split(), ["new"])
+        # The public repo is for new versions only: fetched from, never pushed to.
+        remotes = subprocess.run([git, "remote", "-v"], cwd=clone, capture_output=True, text=True, env=env).stdout.split("\n")
+        self.assertEqual([r.split("\t")[1] for r in remotes if r], ["https://example.com/pmind.git (fetch)", "no-push (push)"])
 
 
 if __name__ == "__main__":

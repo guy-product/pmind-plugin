@@ -376,7 +376,10 @@ class GatesTest(unittest.TestCase):
         write_market = self.brain / ".claude-plugin/marketplace.json"
         write_market.parent.mkdir()
         write_market.write_text('{"name": "pmind", "plugins": []}\n', encoding="utf-8")
-        deploy = (ENGINE / "core/installer/plugin/commands/deploy.md").read_text("utf-8")
+        kit = ENGINE / "core/installer/plugin/commands/deploy.md"
+        if not kit.is_file():
+            self.skipTest("a brain set up from the plugin: deploy.md is not in it")
+        deploy = kit.read_text("utf-8")
         row = "| `mods.marketplace` | `pmind-plugin` |"
         self.assertIn(row, deploy)
         text = (ENGINE / "core/scripts/tests/fixtures/templates/company/COMPANY.md").read_text("utf-8")

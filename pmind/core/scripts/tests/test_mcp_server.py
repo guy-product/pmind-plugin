@@ -92,6 +92,9 @@ class McpServerTest(unittest.TestCase):
         self.assertIn("Dropped by the answer check", text)
         text, _ = self.call("check_answer", answer="- Everyone wants it\n")
         self.assertTrue(text.startswith("Not in the sources."))
+        # a file that exists but that this server may not read is no source
+        text, _ = self.call("check_answer", answer="- A  [a](self/review.md)\n- B `docs/mcp.md`\n- C  [c](../)\n")
+        self.assertTrue(text.startswith("Not in the sources."), text)
 
     def test_a_private_folder_is_never_searched_or_read(self):
         (self.root / "knowledge/private").mkdir()

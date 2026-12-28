@@ -13,7 +13,8 @@ export const DEFAULT_WINDOW = 400_000
 export const OLD_WINDOW = 200_000
 const OLD_MODEL = /claude-(?:3|(?:opus|sonnet)-4(?:-[0-6]\b|[-@]\d{8}\b|$)|haiku-4)|claude-[a-z]+-4-[0-6]\b/i
 
-export type Fill = { tokens: number; model?: string }
+/** compacted: a compaction is the newest record, so the fill is unknown. */
+export type Fill = { tokens: number; model?: string; compacted?: true }
 
 /** The newest main-thread fill in a transcript's JSONL text; tokens 0 when none or a compaction since. */
 export function fillOf(jsonl: string): Fill {
@@ -27,7 +28,7 @@ export function fillOf(jsonl: string): Fill {
     } catch {
       continue
     }
-    if (r?.type === 'system' && r?.subtype === 'compact_boundary') return { tokens: 0 }
+    if (r?.type === 'system' && r?.subtype === 'compact_boundary') return { tokens: 0, compacted: true }
     if (r?.type !== 'assistant' || r?.isSidechain === true) continue
     const u = r?.message?.usage
     if (!u || r?.message?.model === '<synthetic>') continue

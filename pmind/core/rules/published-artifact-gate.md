@@ -24,7 +24,7 @@ No length or informality carve-out. One line is exempt: a PRD's `Changes since k
    grep -niE "what changed|what's new|changelog|revision|version|updated|revised|since last|diff|\bv[0-9]+\b|draft|\bWIP\b|methodology|how (this|it) was (built|made)|audience|purpose|goal of|TODO|TBD|placeholder|confirm with|I've|let me know|hope this helps|as requested|generated with|Claude|AI\b" <file>
    ```
 
-   Or run [`../scripts/artifact_gate.py`](../scripts/artifact_gate.py) on the file: it extracts the text of PDF, PPTX, DOCX, XLSX and HTML itself, runs the check library's rows and the measured voice checks, and names each hit's rule. It does not look for bare `v2`, methodology, "how this was built" or "confirm with": run the grep for those. For PDF, PPTX or DOCX with the grep, extract the text first. The gate mod runs this scan before a send or publish: [`../../docs/mods.md`](../../docs/mods.md).
+   Or run [`../scripts/artifact_gate.py`](../scripts/artifact_gate.py) on the file: it extracts the text of PDF, PPTX, DOCX, XLSX and HTML itself, runs the check library's rows, and the measured voice checks when a layer adds their code row, and names each hit's rule. It does not look for bare `v2`, methodology, "how this was built" or "confirm with": run the grep for those. For PDF, PPTX or DOCX with the grep, extract the text first. The gate mod runs this scan before a send or publish: [`../../docs/mods.md`](../../docs/mods.md).
 2. Read every hit. A hit is guilty until its sentence proves it is about the subject. "Updated the policy" may be subject matter; "updated this doc" is not.
 3. Read the first and last screen in full. Meta clusters in title blocks and footers.
 4. Check names by eye against COMPANY.md § People and roles

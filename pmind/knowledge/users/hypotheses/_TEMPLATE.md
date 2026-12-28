@@ -58,6 +58,6 @@ Whatever the four above miss, such as regulation, ethics, a partner we depend on
 - Before launch, fill all five sections; "nothing found, watching" is an answer, an empty section is not
 - After launch, beliefs come from the numbers, for example a drop in week-2 retention, and Came from names that data
 - A new belief starts open and low; nothing is promoted on the day it is written
-- With no outside signal, tag it [src: hunch, <owner>, YYYY-MM-DD]; never make up a source
+- The owner's belief with no outside signal is the hypothesis to test, never a row under Evidence: tag it [src: hunch, <owner>, YYYY-MM-DD] on the belief or its Came from; never make up a source
 - On promotion: mark it, write the decision record with the `prioritize` skill § B, and link it under Closed by
 - States: open, promoted, demoted (keep it, say why), killed (the feature changed shape), archived (shipped, measured, moved to `archive/`)

@@ -5,7 +5,8 @@
 
 For a lookup answer (core/rules/sources-and-homes.md § Lookup asks). Each bullet, each table row, and each
 sentence of a plain paragraph, wrapped lines joined, is kept only when it cites at least one source that
-holds up (a source written after a sentence's full stop is that sentence's):
+holds up (a source written after a sentence's full stop is that sentence's; a sentence that opens with a
+lowercase Latin letter counts as part of the one before it):
   - a relative markdown link to a file that exists (resolved from the answer file, then the brain root)
   - a backticked brain path with a folder and an extension that exists, optionally with "§ Section"
     inside or after the backticks
@@ -39,35 +40,38 @@ TAG_RES = (
 BULLET_RE = re.compile(r"^(\s*)(?:[-*+]|\d+\.)\s+")
 HEADING_RE = re.compile(r"^#{1,6}\s")
 GAP_RE = re.compile(r"^\s*(?:(?:[-*+]|\d+\.)\s+)?\**not in the sources:\**\s*\S", re.I)
-SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(\[`])")
+# A new sentence opens with a digit, a quote or bracket, or any letter but a lowercase Latin one (Hebrew included).
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[^\Wa-z_]|[\"'(\[`])")
+NUMBER_ABBREV_RE = re.compile(r"(?:^|[\s(])(?:[Nn]os?|[Ff]igs?|[Aa]pprox|vs|ca|cf|v|ver|vol|[Ss]ec|pp?|[Cc]h|min|max|avg|est|incl|etc|al"
+                              r"|e\.g|i\.e|a\.m|p\.m|U\.S|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.$")
 # Sources at the start of a split-off sentence, with nothing or a new sentence after them: they close the one before.
 TRAILING_CITE_RE = re.compile(
-    r"(?:\(?(?:\[src:[^\]]*\]|\[[^\]]*\]\([^)]*\)|`[^`\s]+/[^`]+`(?:\s+§[^.\n\[]*)?)\)?[.,;]?\s*)+(?=$|[A-Z\"'(])")
+    r"(?:\(?(?:\[src:[^\]]*\]|\[[^\]]*\]\([^)]*\)|`[^`\s]+/[^`]+`(?:\s+§[^.\n\[]*)?)\)?[.,;]?\s*)+(?=$|[^\Wa-z_]|[\"'(])")
 TABLE_RULE_RE = re.compile(r"^\s*\|?(?:\s*:?-+:?\s*\|)+\s*(?::?-+:?\s*)?$")
 BREAK_RE = re.compile(r"^\s*(?:$|#{1,6}\s|\||```|~~~)")   # a line that never continues the one above it
 URL_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 
 
-def resolves(target, base, root):
+def resolves(target, base, root, allowed=None):
     if URL_RE.match(target) or target.startswith("#"):
         return False
     path = unquote(target.split("#", 1)[0])
-    return bool(path) and ((base / path).exists() or (root / path).exists())
+    return bool(path) and any(p.exists() and (allowed is None or allowed(p)) for p in (base / path, root / path))
 
 
-def judge(unit, base, root):
-    """(kept text or None, reason)."""
+def judge(unit, base, root, allowed=None):
+    """(kept text or None, reason). allowed(path), when given, says which existing files count as sources."""
     broken = []
 
     def strike(m):
-        if URL_RE.match(m.group(2)) or resolves(m.group(2), base, root):
+        if URL_RE.match(m.group(2)) or resolves(m.group(2), base, root, allowed):
             return m.group(0)
         broken.append(m.group(2))
         return m.group(1)
 
     text = LINK_RE.sub(strike, unit)
-    cites = sum(1 for _, target in LINK_RE.findall(text) if resolves(target, base, root))
-    cites += sum(1 for t in TICK_RE.findall(text) if (root / t).exists() or (base / t).exists())
+    cites = sum(1 for _, target in LINK_RE.findall(text) if resolves(target, base, root, allowed))
+    cites += sum(1 for t in TICK_RE.findall(text) if resolves(t, base, root, allowed))
     cites += sum(1 for rx in TAG_RES if rx.search(text))
     if cites:
         return text, ""
@@ -86,10 +90,21 @@ def blocks(lines):
     return out
 
 
+def split_sentences(para):
+    """Cut at each sentence start; "No. 5" and "approx. 40" are not one."""
+    out, last = [], 0
+    for m in SENTENCE_RE.finditer(para):
+        if para[m.end()].isdigit() and NUMBER_ABBREV_RE.search(para[last:m.start()]):
+            continue
+        out.append(para[last:m.start()])
+        last = m.end()
+    return out + [para[last:]]
+
+
 def sentences(para):
     """The sentences of a paragraph; a source after a sentence's full stop stays with that sentence."""
     out = []
-    for part in SENTENCE_RE.split(para):
+    for part in split_sentences(para):
         m = TRAILING_CITE_RE.match(part) if out else None
         if m:
             out[-1] += " " + m.group(0).rstrip()
@@ -99,13 +114,13 @@ def sentences(para):
     return out
 
 
-def check(text, base, root):
+def check(text, base, root, allowed=None):
     """(kept lines, drops)."""
     kept, drops, cited = [], [], False
 
     def keep(u):
         nonlocal cited
-        k, why = judge(u, base, root)
+        k, why = judge(u, base, root, allowed)
         if k is None and GAP_RE.match(u):
             return LINK_RE.sub(r"\1", u)
         cited = cited or k is not None

@@ -17,7 +17,7 @@ The Stop check on each main-thread reply, and the checks on each question dialog
 - A code check (colorful replies, bare lines, greetings, A or B questions and the other reply habits in `hooks/notes.ts` ROW_ID) runs only when the brain's merged checks.json holds a row with its id at that place (`register.ts` `codeOn`); a question check needs an `ask` tier
 - The engine's starter rows (`company/checks.json`) turn on only the receipt, word-count and line-cite checks; an owner turns on their own habits with rows in their personal layer
 - The em dash rows follow config `writing.emDashes` (`whenConfig`): zero blocks, avoid warns, allowed runs none
-- A code row honours `whenConfig` and `unlessConfig` like a pattern row. The receipt row is off when `writing.deslop` is `on ask` (PERSONAL.md § Writing taste, De-slop). PERSONAL.md § Replies sets `replies.freeTextPointer` (the `a-or-b` row takes `whenConfig {"replies.freeTextPointer": ["true"]}`) and `replies.callsPerQuestion` (the `second-ask` row takes `whenConfig {"replies.callsPerQuestion": ["all in one ask"]}`)
+- A code row honours `whenConfig` and `unlessConfig` like a pattern row. The receipt row is off when `writing.deslop` is `on ask` or `on release` (PERSONAL.md § Writing taste, De-slop). PERSONAL.md § Replies sets `replies.freeTextPointer` (the `a-or-b` row takes `whenConfig {"replies.freeTextPointer": ["true"]}`) and `replies.callsPerQuestion` (the `second-ask` row takes `whenConfig {"replies.callsPerQuestion": ["all in one ask"]}`)
 
 ## Block tier
 

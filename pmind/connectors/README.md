@@ -16,7 +16,7 @@ A connector lets Claude read one of your work tools: tickets, meeting transcript
 
 - `company/COMPANY.md` § Work tools: the Tool cell of that kind's Domain row; kinds without a row get one added
 - `company/connectors.md`: kind, tool, status (connected, not tested, later, none) and date
-- `py -3 core/scripts/connect.py --pending` lists the kinds left for later, one line each; `/load` shows them
+- `py -3 core/scripts/connect.py --pending` lists the kinds left for later, one line each; `/load full` shows them
 - `company/connectors-extra.json`: your own tools and kinds, and what you hid, only when you say so (§ Add your own tools)
 - All three files are yours: edit them by hand any time, upgrades never touch them
 
@@ -47,7 +47,7 @@ The extra file has the catalog's schema and `connect.py` merges it over the cata
 - Add one option to its category in [`catalog.json`](./catalog.json); `connect.py` and `/connect` pick it up with no other edit
 - An option lists each way to connect it (claude.ai connector, MCP server, export) with its tool prefix when the vendor's docs state one; `connect.py` writes the prefix in brackets in the Tool cell, as in `Jira (mcp__atlassian__)`, and asks which route when there are two. Add a source URL for every command or prefix
 - A new kind of tool is one new category; its `domain` becomes a § Work tools row on the first pick
-- Option fields: `name`, `kind` (`claude.ai connector`, `MCP server` or `export/paste`), `connect`, `test` (read-only, plain words), `reads`, `writes` (always `ask`); optional `aliases`, `command`, `source`, `cell` (the text written to § Work tools when it differs from the name)
+- Option fields: `name`, `kind` (`claude.ai connector`, `MCP server` or `export/paste`), `connect`, `test` (read-only, plain words), `reads`, `writes` (always `ask`); optional `aliases`, `command`, `source`, `prefixes` (the tool prefix per route, as in `{"MCP server": "mcp__x__", "claude.ai connector": null}`; `null` when no page states it), `can_write` (what the tool can write), `cell` (the text written to § Work tools when it differs from the name)
 - A `command` or server URL goes in only with a `source`: the vendor's or Anthropic's page that states it
 - No verified source: use the catalog's `unverified` text as `connect`, and no command
 - `used_by` on each category names the skill, command and agent files that read its row

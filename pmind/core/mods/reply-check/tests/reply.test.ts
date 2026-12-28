@@ -331,8 +331,8 @@ test('word-count: a tighten ask with no before and after count is a hit', () => 
 
 test('word-count near-miss: a fix ask, a mod or file name, a code span, or cut aimed at work is no tighten ask', () => {
   const done = 'Fixed two things in the hook and ran the tests.'
-  expect(findWordCount('if you find something to fix do so', done)).toBeUndefined()
-  expect(findWordCount('audit mods/deslop-auto and if you find something to fix do so', done)).toBeUndefined()
+  expect(findWordCount('fix whatever needs fixing', done)).toBeUndefined()
+  expect(findWordCount('audit mods/deslop-auto and fix whatever needs fixing', done)).toBeUndefined()
   expect(findWordCount('check why deslop-auto timed out, and deslop_verify.py too', done)).toBeUndefined()
   expect(findWordCount('look at the `deslop` errors log', done)).toBeUndefined()
   expect(findWordCount('cut a ticket for it and cut scope to the MVP', done)).toBeUndefined()

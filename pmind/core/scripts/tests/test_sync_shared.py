@@ -43,6 +43,9 @@ class Base(unittest.TestCase):
         (self.root / ".claude-plugin").mkdir()
         (self.root / ".claude-plugin" / "marketplace.json").write_text(
             json.dumps({"name": "engine", "plugins": []}), encoding="utf-8")
+        (self.root / "docs").mkdir()
+        (self.root / "docs" / "mods.md").write_text(
+            "# Mods\n\n## The mods\n\n| Mod | What it does |\n| --- | --- |\n| old | x |\n\n## Next\n", encoding="utf-8")
 
     def tearDown(self):
         for k, v in self.env.items():
@@ -153,7 +156,9 @@ class NewMod(Base):
         market = json.loads((self.root / ".claude-plugin/marketplace.json").read_text("utf-8"))
         self.assertEqual(market["plugins"], [{"name": "word-check", "source": "./core/mods/word-check",
                                               "description": "Denies a Write holding a listed word."}])
-        self.assertIn("[`word-check`](./word-check/README.md)", (self.root / "core/mods/README.md").read_text("utf-8"))
+        self.assertIn("| old | x |\n| [word-check](../core/mods/word-check/README.md) | Denies a Write holding a listed word. |\n\n## Next",
+                      (self.root / "docs/mods.md").read_text("utf-8"))
+        self.assertFalse((self.root / "core/mods/README.md").exists())
         self.assertEqual(self.check()[0], 0)
         self.assertEqual(quiet(new_mod.make, self.root, "word-check")[0], 1)
         for bad in ("Word", "shared", "_x", "a--b", "-a"):

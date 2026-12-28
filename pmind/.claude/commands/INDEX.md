@@ -1,3 +1,6 @@
+---
+description: "Every command and when to run it"
+---
 # Command list
 
 | Command | When to run it |

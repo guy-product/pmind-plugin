@@ -30,11 +30,11 @@ Copy to `knowledge/metrics/experiments/YYYY-MM-DD-<slug>.md` and add a row to `k
 - Else that changed in the window: <launches, outages, seasonality, a big account joining>
 - What users said: <digest links, or none>
 - Decision: <the branch above it lands on, or the owner's call>
-- Decision record: [the record](../decisions/YYYY-MM-DD-<slug>.md)
+- Decision record: [the record](../../../decisions/YYYY-MM-DD-<slug>.md)
 
 ## Limits
 
 - No success metric written before start: the readout is Not met
 - Moving the success metric or the threshold after start voids the test
 - A shipped change from this experiment gets a post-launch review from `core/templates/post-launch-review.md` about 30 days later
-- That review copies the verdict and result lines from this readout as its first two answers
+- That review copies the verdict line from this readout as its first answer and the result line as its third (what the measurement shows)

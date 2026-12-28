@@ -99,8 +99,10 @@ export type Loaded = {
   dir: string
   /** The brain root, absolute, forward slashes, no trailing slash. */
   brainRoot: string
-  /** The session folder, absolute, forward slashes, or null when unknown. */
+  /** The shell's folder, absolute, forward slashes, or null when unknown: for relative paths. A `cd` moves it. */
   cwd: string | null
+  /** The session's own folder, for scope: where it started, or where `/cd` or a worktree move took it. */
+  root: string | null
   /** The home folder, forward slashes ('' when unknown). */
   home: string
   /** True when the engine runs on Windows. */
@@ -264,6 +266,15 @@ export async function pointerFiles($: Pick<EngineInterface, 'env'>, cwd: string 
   return out
 }
 
+/** $.session.root(), which a shell `cd` does not move, or null when the engine has none. */
+async function sessionRoot($: $, home: string, win: boolean): Promise<string | null> {
+  try {
+    return norm((await $.session.root()) ?? '', null, home, win) || null
+  } catch {
+    return null
+  }
+}
+
 /** The config, or a hint that says why there is none. Never throws. */
 export async function loadOrHint($: $, mod: string): Promise<LoadedOrHint> {
   let file: string | undefined
@@ -271,7 +282,8 @@ export async function loadOrHint($: $, mod: string): Promise<LoadedOrHint> {
     const win = await windowsOf($)
     const home = await homeOf($, win)
     const cwd = norm((await $.session.cwd()) ?? '', null, home, win)
-    file = await locate($, cwd, home, win)
+    const root = (await sessionRoot($, home, win)) ?? cwd
+    file = (await locate($, root, home, win)) ?? (root === cwd ? undefined : await locate($, cwd, home, win))
     if (!file) {
       return {
         config: undefined,
@@ -285,7 +297,7 @@ export async function loadOrHint($: $, mod: string): Promise<LoadedOrHint> {
     const config = parsed.value as BrainConfig
     const dir = file.slice(0, file.lastIndexOf('/')) || '/'
     const brainRoot = brainRootOf({ config, dir }, home, win)
-    return { config, raw: config, file, path: file, dir, brainRoot, cwd, home, win, inScope: inScope({ config, brainRoot, cwd }) }
+    return { config, raw: config, file, path: file, dir, brainRoot, cwd, root, home, win, inScope: inScope({ config, brainRoot, cwd: root }) }
   } catch (err) {
     const why = (err instanceof Error ? err.message : String(err)).replace(/\s+/g, ' ').slice(0, 160)
     return { config: undefined, hint: `${mod}: could not read ${file ?? CONFIG_NAME} (${why}), so this mod is off.` }
@@ -302,7 +314,8 @@ export async function loadConfig($: $): Promise<Loaded | undefined> {
 export async function brainWithoutConfig($: $): Promise<string | undefined> {
   try {
     const win = await windowsOf($)
-    const cwd = norm((await $.session.cwd()) ?? '', null, await homeOf($, win), win)
+    const home = await homeOf($, win)
+    const cwd = (await sessionRoot($, home, win)) ?? norm((await $.session.cwd()) ?? '', null, home, win)
     if (!cwd) return undefined
     for (const d of ancestors(cwd)) if (await exists($, `${d}/company/COMPANY.md`)) return d
   } catch {
@@ -312,7 +325,7 @@ export async function brainWithoutConfig($: $): Promise<string | undefined> {
 }
 
 export function hintText(mod: string, root: string): string {
-  return `${mod}: no ${CONFIG_NAME} for the brain at ${root}, so it checks nothing. Run: python3 core/scripts/make_config.py`
+  return `${mod}: no ${CONFIG_NAME} for the brain at ${root}, so it checks nothing. Run core/scripts/make_config.py in the brain root (py -3 on Windows, python3 elsewhere).`
 }
 
 /** At session start: one toast when the session runs inside a brain that has no config. */

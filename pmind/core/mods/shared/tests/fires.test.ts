@@ -126,6 +126,37 @@ test('checkRule reads checks.<id>.rule, undefined when missing or blank', () => 
   expect(checkRule(undefined, 'em-dash')).toBe(undefined)
 })
 
+test('another session writes between the read and the write: both lines stay', async () => {
+  resetConfigCache()
+  const w = inBrain()
+  const file = `${BRAIN}/.pm-brain/mod-fires/2026-11.jsonl`
+  for (const start of [undefined, '{"check":"first"}\n']) {
+    if (start === undefined) w.files.delete(file)
+    else w.files.set(file, start)
+    const write = w.$.fs.write
+    let other = true
+    w.$.fs.write = async (p: string, ...rest: unknown[]) => {
+      if (other) w.files.set(file, `${w.files.get(file) ?? ''}{"check":"other"}\n`)
+      other = false
+      return write(p, ...rest)
+    }
+    expect(await fire(w.$, { mod: 'gate', check: 'mine', answer: 'warn' })).toBe(true)
+    w.$.fs.write = write
+    expect(lines(w.files.get(file)).map(l => l.check)).toEqual([...(start ? ['first'] : []), 'other', 'mine'])
+  }
+})
+
+test('a month past 3 MiB goes on in a second file', async () => {
+  resetConfigCache()
+  const w = inBrain()
+  const file = `${BRAIN}/.pm-brain/mod-fires/2026-11.jsonl`
+  const full = `${'x'.repeat(3 * 1024 * 1024)}\n`
+  w.files.set(file, full)
+  for (const check of ['a', 'b']) expect(await fire(w.$, { mod: 'gate', check, answer: 'warn' })).toBe(true)
+  expect(w.files.get(file)).toBe(full)
+  expect(lines(w.files.get(file.replace('.jsonl', '-2.jsonl'))).map(l => l.check)).toEqual(['a', 'b'])
+})
+
 test('a log that is there but cannot be read is not overwritten', async () => {
   resetConfigCache()
   const w = inBrain()

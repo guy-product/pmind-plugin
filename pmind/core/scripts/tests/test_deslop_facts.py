@@ -423,6 +423,35 @@ class Weekdays(unittest.TestCase):
         for bad in ("Dev starts Monday 29 Dec", "Dev starts Monday the 29.", "Dev starts Monday 29th", "Monday the 29th of December"):
             self.assertEqual(len(self.probs(bad)), 1, bad)
 
+    def test_a_one_word_name_and_a_short_time_may_not_be_cut(self):
+        for before, after, want in (
+                ("The budget was approved by Dana on Monday.", "The budget was approved on Monday.", 1),
+                ("Last week we signed Acme.", "Last week we signed a customer.", 1),
+                ("The alert goes to admins in the EU.", "The alert goes to admins.", 1),
+                ("All Enterprise plans include SSO.", "All plans include SSO.", 1),
+                ("Admins can undo a delete within 7 days.", "Admins can undo a delete.", 1),
+                ("Retry after 5-minute waits.", "Retry after waits.", 1),
+                ("Yesterday Priya approved the budget.", "The budget was approved yesterday.", 1),
+                ("Only Enterprise plans include SSO.", "Only some plans include SSO.", 1),
+                ("Paid seats are billed, and Free is not.", "Paid seats are billed.", 1),
+                ("Refunds take 5 business days.", "Refunds take days.", 1),
+                ("The job runs for 1 min.", "The job runs for a minute.", 0),
+                ("We sell in the USA.", "We sell in the US.", 0),
+                ("Click the Export button to export.", "Click the button to export.", 0),
+                ("Click the Export button.", "Click Export.", 0),
+                ("Ask Dana's team first.", "Dana first.", 0),
+                ("The alert goes to admins in the EU.", "Admins in Europe get the alert.", 0),
+                ("It costs US$40 a seat.", "It costs $40 a seat.", 0),
+                ("All plans except Free include SSO.", "Every paid plan includes SSO.", 0),
+                ("We meet on Monday, 6 April.", "We meet on 6 April.", 0),
+                ("Refunds take 7 days.", "Refunds take a week.", 0),
+                ("The job runs every 1 day.", "The job runs daily.", 0),
+                ("We shipped 3 fixes.", "We shipped fixes.", 0),
+                ("It retries for 2 minutes.", "It retries for two minutes.", 0)):
+            with self.subTest(before=before, after=after):
+                self.assertEqual(F.verify(before, after, -1000)[1], want)
+        self.assertEqual(F.verify("We signed Acme.", "We signed a customer.", -1000, ["Acme"])[1], 0)
+
     def test_name_in_a_cut_hype_title_still_counts(self):
         before = "Welcome Maren Holt Today!\n\nShe joins the team on the platform today and will be working with us here."
         after = "She joins the platform team today."

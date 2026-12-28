@@ -4,7 +4,7 @@
   py -3 core/scripts/copy_drift.py <canonical> <copy>
 
 Prints nothing and exits 0 when the two match (line endings and trailing blank lines ignored).
-Prints one FAILED line and exits 1 when they differ or the copy is missing. Fix by editing the
+Prints one FAILED line and exits 1 when they differ or either file is missing. Fix by editing the
 canonical file and copying it over the copy by hand; this script never writes either file.
 Used by personal/home-startup.py for personal/home-CLAUDE.md against ~/CLAUDE.md.
 """
@@ -18,6 +18,8 @@ def _norm(text):
 def check(canonical, copy):
     """Return None when the copy matches the canonical file, else one FAILED line."""
     canonical, copy = pathlib.Path(canonical), pathlib.Path(copy)
+    if not canonical.is_file():
+        return f"FAILED: copy drift: canonical {canonical} is missing"
     if not copy.is_file():
         return f"FAILED: copy drift: {copy} is missing; canonical is {canonical}"
     a = _norm(canonical.read_text(encoding="utf-8", errors="replace"))
@@ -41,4 +43,7 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):  # a cp1252 console or pipe on Windows cannot print every line
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main(sys.argv))

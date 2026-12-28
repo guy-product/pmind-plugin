@@ -26,7 +26,7 @@ Run `/reload-plugins` in an open session. To work on the mod itself, `claude --p
 
 ## Config
 
-The first repo is `brainRoot` from `brain.config.json` (see [`docs/mods.md`](../../../docs/mods.md)). Generate the file with `python3 core/scripts/make_config.py`.
+The first repo is `brainRoot` from `brain.config.json` (see [`docs/mods.md`](../../../docs/mods.md)). Generate the file with `py -3 core/scripts/make_config.py` (`python3` on Mac and Linux).
 
 The file is found in this order ([docs/mods.md](../../../docs/mods.md) § Config lookup): `PM_BRAIN_CONFIG`, then `BRAIN_CONFIG`, then `brain.config.json` in the session folder or a folder above it, then the `pm-brain.json` pointer that `make_config.py --register` writes (in the `.claude` folder of `PM_BRAIN_HOME`, or in `CLAUDE_CONFIG_DIR`, when set; then in `~/.claude`). No file found: it shows the repos in the options, else the working directory's repo. Inside a brain with no file, one toast per session says to run `core/scripts/make_config.py`.
 

@@ -24,9 +24,11 @@ test('codeOn: a code check runs only with its row at the place', () => {
   configure(settingsOf({ ...CONFIG }, starter, BRAIN, TOPS))
   expect(codeOn('draft-receipt')).toBe(true)
   // A code row honours unlessConfig like a pattern row: De-slop on ask turns the receipt check off.
-  const gated = parseRows({ checks: [{ ...starter[0], unlessConfig: { 'writing.deslop': ['on ask'] } }] })
-  configure(settingsOf({ ...CONFIG, writing: { deslop: 'on ask' } }, gated, BRAIN, TOPS))
-  expect(codeOn('draft-receipt')).toBe(false)
+  const gated = parseRows({ checks: [{ ...starter[0], unlessConfig: { 'writing.deslop': ['on ask', 'on release'] } }] })
+  for (const deslop of ['on ask', 'on release']) {
+    configure(settingsOf({ ...CONFIG, writing: { deslop } }, gated, BRAIN, TOPS))
+    expect([deslop, codeOn('draft-receipt')]).toEqual([deslop, false])
+  }
   configure(settingsOf({ ...CONFIG, writing: { deslop: 'always' } }, gated, BRAIN, TOPS))
   expect(codeOn('draft-receipt')).toBe(true)
   configure(settingsOf({ ...CONFIG }, starter, BRAIN, TOPS))

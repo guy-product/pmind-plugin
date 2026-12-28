@@ -15,7 +15,7 @@ The rest of these [AGENTS.md](../../AGENTS.md) sections, moved word for word. AG
 
 - The 3-pass on one artifact (draft, self-critique, revise) runs single-threaded
 - Fan out for batches of artifacts and for a deep adversarial critique of one
-- Lookups across sources: one agent per source
+- Lookups across sources: one agent per source. Deep research on one question: [`core/templates/deep-research.md`](../../core/templates/deep-research.md)
 - A sweep over many items (every competitor, file or account): one agent per item from the start, within PERSONAL.md § Agents, Fan-out limit; leftovers go to the first agent free. Each writes its own file; commits follow § Agents, Agent commits (default: the main session commits once), and the roll-up does not wait on one straggler.
 - Agents that change an app's code get their own git worktree; brain-file fixes (the `fix` agent) work in place, under the shared-repo rules below
 - Use the brain's agent types in `.claude/agents/` (Claude Code; elsewhere brief a plain agent the same way), one per goal: `audit`, `fix`, `research` (plus `code-read` and `prod-pull` if configured)

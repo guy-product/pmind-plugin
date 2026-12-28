@@ -168,7 +168,16 @@ def tool_read(root, args):
 
 
 def tool_check_answer(root, args):
-    kept, drops = answer_check.check(str(args.get("answer", "")), root, root)
+    hidden = private_dirs(root)
+
+    def allowed(p):   # a source is a file this server may read
+        try:
+            parts = p.resolve().relative_to(root).parts
+        except ValueError:
+            return False
+        return bool(parts) and parts[0] in READABLE and not private(root, p.resolve(), hidden)
+
+    kept, drops = answer_check.check(str(args.get("answer", "")), root, root, allowed)
     out = "\n".join(kept)
     if drops:
         out += "\n\n---\nDropped by the answer check (do not repeat these):\n" + "\n".join("- " + d for d in drops)

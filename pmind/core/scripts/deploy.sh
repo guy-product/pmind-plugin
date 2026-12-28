@@ -31,6 +31,7 @@ if ! git config user.email >/dev/null || ! git config user.name >/dev/null; then
 fi
 if git remote get-url origin >/dev/null 2>&1 && ! git remote get-url upstream >/dev/null 2>&1; then
   git remote rename origin upstream
+  git remote set-url --push upstream no-push  # fetch only: git push upstream fails
   git branch --unset-upstream 2>/dev/null || true
 fi
 git rm -q README.md

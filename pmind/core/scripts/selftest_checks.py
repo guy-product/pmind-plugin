@@ -237,7 +237,7 @@ def check_structure(root):
     return FAIL if problems else PASS
 
 
-RULES_SKIP = {"archive", "editions", "examples", "node_modules", ".git", ".claude", "fixtures",
+RULES_SKIP = {"archive", ".pm-brain", "editions", "examples", "node_modules", ".git", ".claude", "fixtures",
               "drafts", "templates", "__pycache__"}
 RULES_EXEMPT = {"INDEX.md", "README.md", "lessons.md", "_SCHEMA.md"}
 INBOX_INDEX = "MEMORY.md"

@@ -395,6 +395,9 @@ def main(argv: list[str]) -> int:
             return 2
         answer_file = Path(args[i + 1])
         del args[i:i + 2]
+        if not answer_file.is_file():
+            print(f"no such answer file: {answer_file}", file=sys.stderr)
+            return 2
     if len(args) != 1 or args[0] in ("-h", "--help"):
         print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
         return 2

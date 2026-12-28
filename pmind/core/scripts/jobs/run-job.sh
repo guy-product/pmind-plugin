@@ -1,9 +1,9 @@
 #!/bin/bash
 # run-job.sh: run one brain job unattended with `claude -p`, log cost and duration, exit non-zero on failure.
 #
-#   core/scripts/jobs/run-job.sh weekly-digest              # runs core/scripts/jobs/prompts/weekly-digest.md
-#   core/scripts/jobs/run-job.sh --dry-run weekly-digest    # prints the command, calls nothing
-#   core/scripts/jobs/run-job.sh --tools "Read,Grep" --budget 1 weekly-digest
+#   bash core/scripts/jobs/run-job.sh weekly-digest              # runs core/scripts/jobs/prompts/weekly-digest.md
+#   bash core/scripts/jobs/run-job.sh --dry-run weekly-digest    # prints the command, calls nothing
+#   bash core/scripts/jobs/run-job.sh --tools "Read,Grep" --budget 1 weekly-digest
 #
 # The prompt file may start with a front matter block that sets the job's limits:
 #   ---
@@ -120,6 +120,6 @@ printf '{"job":"%s","start":"%s","wall_s":%s,"exit":%s,"status":"%s","subtype":%
   "$JOB" "$START_ISO" "$WALL" "$RC" "$STATUS" "$SUBTYPE" "$ISERR" "$COST" "$DUR" "$TURNS" "$SESSION" "logs/$(basename "$OUT")" >> "$LOGS/jobs.jsonl"
 [ -s "$ERR" ] || rm -f "$ERR"
 
-echo "$JOB: $STATUS, cost \$$COST, ${WALL}s, log $OUT"
+echo "$JOB: $STATUS, ${WALL}s, log $OUT"
 [ "$STATUS" = "ok" ] || exit 1
 exit 0

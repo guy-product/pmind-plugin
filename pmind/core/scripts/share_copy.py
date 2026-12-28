@@ -73,6 +73,9 @@ def main(argv):
     argv = list(argv)
     if "--root" in argv:          # the brain to copy; default: the brain this script sits in
         i = argv.index("--root")
+        if i + 1 >= len(argv):
+            print("--root needs a folder")
+            return 2
         ROOT = pathlib.Path(argv[i + 1]).resolve()
         del argv[i:i + 2]
     if len(argv) != 1 or argv[0].startswith("-"):
@@ -114,8 +117,9 @@ def main(argv):
     # writes no FETCH_HEAD: nothing in .git names this computer or its owner.
     steps = [("init", "-q", "--template=", "-b", "main"), ("config", "core.logAllRefUpdates", "false")]
     if base:
+        full = out_of(ROOT, "rev-parse", "--symbolic-full-name", ref)
         steps.append((*NO_LOG, "fetch", "-q", "--no-tags", "--no-write-fetch-head", str(ROOT),
-                      "+refs/remotes/upstream/*:refs/remotes/upstream/*"))
+                      f"+{full}:{full}"))   # that one ref: a side branch of a private fork stays out
     for step in steps:
         r = git(dest, *step)
         if r.returncode != 0:

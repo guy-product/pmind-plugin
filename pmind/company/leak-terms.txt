@@ -1,6 +1,8 @@
 # Leak terms: words that must never appear in a copy of this brain you share.
-# core/scripts/selftest.sh step "leaks" greps every repo file for each line below. The daily run warns on hits in
-# your own folders; bash core/scripts/selftest.sh --share, before a copy leaves the machine, fails on any hit.
+# core/scripts/selftest.sh step "leaks" looks for each line below. The daily run reads only company/, personal/,
+# decisions/ and your other files outside the content folders, and a hit there warns; knowledge/, source/, notes/,
+# drafts/ and archive/ are counted, not read. bash core/scripts/selftest.sh --share, before a copy leaves the
+# machine, reads every file and fails on any hit.
 # Emails and home-folder paths are always checked; you do not list them here.
 #
 # One term per line. Lines starting with # are comments.

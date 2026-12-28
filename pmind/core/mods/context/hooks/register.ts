@@ -25,7 +25,7 @@ import {
   fillNote,
   fillToast,
 } from './texts'
-import { fillOf, fillSettings, levelDue, resetFill, windowOf } from './fill'
+import { fillOf, fillSettings, levelDue, resetFill, windowOf, type Fill } from './fill'
 import { excerpt, openBrowser, openFault, pageOpen, replyWords, wordCut } from './watch'
 
 // The context mod: what the model reads, never what it may do. Denies are the gate's.
@@ -76,6 +76,20 @@ export function resetWatch(): void {
   resetFill()
 }
 
+const TAIL_BYTES = 2 * 1024 * 1024
+
+/** The newest fill, read from the transcript's end. $.fs.read rejects an answer over 4 MiB, so a long
+ *  session is read by ranges, going back until one holds a usage or compaction record. The ranges
+ *  overlap by half, so a record cut by one edge is whole in the next, up to 1 MiB of it. */
+async function lastFill($: Any$, path: string): Promise<Fill> {
+  const { size } = await $.fs.stat(path)
+  if (size <= TAIL_BYTES) return fillOf(String(await $.fs.read(path)))
+  for (let offset = size - TAIL_BYTES; ; offset = Math.max(0, offset - TAIL_BYTES / 2)) {
+    const f = fillOf(String(await $.fs.read(path, { offset, length: TAIL_BYTES })))
+    if (f.tokens > 0 || f.compacted || offset === 0) return f
+  }
+}
+
 /** context-fill, main thread only: the transcript's newest fill against the window; one note at
  *  checks.context-fill.warn and one at .critical per session. "log": one allow fire, no note. */
 async function fillCheck($: Any$, l: Loaded, e: any, add: string[]): Promise<void> {
@@ -83,7 +97,7 @@ async function fillCheck($: Any$, l: Loaded, e: any, add: string[]): Promise<voi
   const mode = checkMode(cfg(l), CHECK.contextFill)
   if (mode === 'off') return
   const s = fillSettings(section(section(cfg(l), 'checks'), CHECK.contextFill))
-  const f = fillOf(String(await $.fs.read(e.transcript_path)))
+  const f = await lastFill($, e.transcript_path)
   const window = windowOf(s.window, await $.env.get('CLAUDE_CODE_AUTO_COMPACT_WINDOW'), f.model)
   const percent = Math.floor((f.tokens * 100) / window)
   const level = levelDue(String(e.session_id ?? e.transcript_path), percent, s)
@@ -185,7 +199,7 @@ function rulesOf($: Any$, l: Loaded): Promise<Rule[]> {
 // nothing else loads it, so the loader keeps it.
 export const NATIVE_ROOT = '.claude/rules'
 const folderOf = (p: string | null | undefined) => (p ?? '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
-export const nativeLoads = (l: Pick<Loaded, 'cwd' | 'brainRoot'>): boolean => folderOf(l.cwd) !== '' && folderOf(l.cwd) === folderOf(l.brainRoot)
+export const nativeLoads = (l: Pick<Loaded, 'cwd' | 'brainRoot'> & Partial<Pick<Loaded, 'root'>>): boolean => folderOf(l.root ?? l.cwd) !== '' && folderOf(l.root ?? l.cwd) === folderOf(l.brainRoot)
 
 // ---------------------------------------------------------------------------
 // tool.call links

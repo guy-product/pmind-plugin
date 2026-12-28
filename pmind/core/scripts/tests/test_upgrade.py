@@ -331,7 +331,21 @@ class SchemaOwnershipTest(unittest.TestCase):
         self.assertIn("knowledge/product/features/_SCHEMA.md", st["files"])
         self.assertNotIn("decisions/_SCHEMA.md", st["seeds"])
 
+    def test_a_file_that_was_there_first_is_recorded_as_the_owners_edit(self):
+        tmp = pathlib.Path(tempfile.mkdtemp(prefix="pm-brain-kit-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        engine, brain = make_engine(tmp / "engine"), tmp / "brain"
+        make_brain(engine, brain)
+        write(brain / "core/rules/a.md", "# mine, from before the deploy\n")
+        run("install.py", "--record", "--brain", brain, "--engine", engine)
+        write(engine / "core/VERSION", "0.2.0\n")
+        write(engine / "core/rules/a.md", "# A\n\nnew rule\n")
+        code, out, err = run("upgrade.py", brain, engine, "--dry-run")
+        self.assertRegex(out, r"CONFLICT\s+core/rules/a.md", err)
 
+
+@unittest.skipUnless((ENGINE / "core/installer/plugin").is_dir(),
+                     "a brain set up from the plugin: tools/plugin_copy.sh moves these files out of core/installer/plugin/")
 class PluginKitTest(unittest.TestCase):
     """The plugin's own files (core/installer/plugin/): what /pmind:deploy tells Claude to run."""
     KIT = ENGINE / "core/installer/plugin"
@@ -352,7 +366,7 @@ class PluginKitTest(unittest.TestCase):
         plugin, folder = tmp / "plugin", tmp / "folder"
         for rel in ("INDEX.md", "AGENTS.md", ".gitignore", ".claude/commands/load.md", "core/hooks/x.md",
                     ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
-                     "hooks/hooks.json", "commands/deploy.md"):
+                     "hooks/hooks.json", "commands/deploy.md", ".in_use/x"):
             write(plugin / rel, "engine\n")
         for rel in ("INDEX.md", "hooks/mine.sh", "commands/mine.md", ".claude/settings.json"):
             write(folder / rel, "MINE\n")
@@ -370,20 +384,8 @@ class PluginKitTest(unittest.TestCase):
         for rel in ("AGENTS.md", ".gitignore", ".claude/commands/load.md", "core/hooks/x.md",
                     ".claude-plugin/marketplace.json"):
             self.assertEqual(read(folder / rel), "engine\n", rel)
-        for rel in (".claude-plugin/plugin.json", "hooks/hooks.json", "commands/deploy.md"):
+        for rel in (".claude-plugin/plugin.json", "hooks/hooks.json", "commands/deploy.md", ".in_use"):
             self.assertFalse((folder / rel).exists(), rel)
-
-    def test_a_file_that_was_there_first_is_recorded_as_the_owners_edit(self):
-        tmp = pathlib.Path(tempfile.mkdtemp(prefix="pm-brain-kit-"))
-        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        engine, brain = make_engine(tmp / "engine"), tmp / "brain"
-        make_brain(engine, brain)
-        write(brain / "core/rules/a.md", "# mine, from before the deploy\n")
-        run("install.py", "--record", "--brain", brain, "--engine", engine)
-        write(engine / "core/VERSION", "0.2.0\n")
-        write(engine / "core/rules/a.md", "# A\n\nnew rule\n")
-        code, out, err = run("upgrade.py", brain, engine, "--dry-run")
-        self.assertRegex(out, r"CONFLICT\s+core/rules/a.md", err)
 
     def test_update_step_names_the_record_schemas(self):
         text = (self.KIT / "commands/deploy.md").read_text("utf-8")

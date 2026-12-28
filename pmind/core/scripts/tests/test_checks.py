@@ -74,6 +74,12 @@ class ParityTest(unittest.TestCase):
 
 
 class LibTest(unittest.TestCase):
+    def test_the_shipped_receipt_row_is_off_for_on_ask_and_on_release(self):
+        shipped = json.loads((HERE / "fixtures/templates/company/checks.json").read_text("utf-8"))["checks"]
+        receipt = next(r for r in shipped if r.get("id") == "draft-receipt")
+        for deslop, want in (("on ask", False), ("on release", False), ("always", True)):
+            self.assertEqual(lib.config_allows(receipt, {"writing": {"deslop": deslop}}), want, deslop)
+
     def test_scopes_keep_line_numbers(self):
         text = "a `x` b\n```\ncode\n```\n> quoted\n\"said\" it\n- bullet"
         self.assertEqual(lib.scoped_lines(text, "text"), text.split("\n"))

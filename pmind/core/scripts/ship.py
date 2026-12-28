@@ -540,12 +540,12 @@ def step_facts(text, sources_texts, n_paths, meetings, missing, names, answer, c
                        "--source): the fact check did not run", rule_for("sources", config, rows)))
         return out, notes
     srcs = F.Sources(sources_texts)
-    for no, claim, msg in F.not_all(text, srcs, allow):
+    for no, _kind, claim, msg in F.turned_claims(text, srcs, allow):
         if keep is None or no in keep:
             out.append(hit("facts", "facts", answer, no, claim, msg, rule))
     for no, kind, item, line in F.check(masked(text, keep), srcs, names):
-        if kind in ("name", "negation"):
-            continue  # the names step reads names, against the terms file too; not_all is read above
+        if kind == "name" or kind in F.FLIP_KINDS.values():
+            continue  # the names step reads names, against the terms file too; turned_claims is read above
         out.append(hit("facts", "facts", answer, no, item, f"{kind} \"{item}\" is in none of the {n_paths} source(s)", rule))
     return out, notes
 

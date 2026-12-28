@@ -112,6 +112,6 @@ $Entry = [ordered]@{
 Add-Content -Path (Join-Path $Logs 'jobs.jsonl') -Value ($Entry | ConvertTo-Json -Compress) -Encoding utf8
 if ((Test-Path $Err) -and (Get-Item $Err).Length -eq 0) { Remove-Item $Err }
 
-Write-Output "${Job}: $Status, cost `$$($R.total_cost_usd), ${Wall}s, log $Out"
+Write-Output "${Job}: $Status, ${Wall}s, log $Out"
 if ($Status -ne 'ok') { exit 1 }
 exit 0

@@ -1,6 +1,6 @@
 # Mods
 
-Mods are Claude Code plugins with hooks: they turn rules the model can forget into checks that run on every tool call. There are 8, one plugin per folder in the brain's `core/mods/` folder (`core/mods/_template/` and `core/mods/shared/` are the starting point and the shared code, not mods). Each reads one shared config, `brain.config.json` at the brain root, generated from the config files.
+Mods are Claude Code plugins with hooks: they turn rules the model can forget into checks that run on every tool call. There are 8, one plugin per folder in the brain's `core/mods/` folder (`core/mods/_template/` and `core/mods/shared/` are the starting point and the shared code, not mods). All but next-steps read one shared config, `brain.config.json` at the brain root, generated from the config files.
 
 ## Installing a mod
 
@@ -106,13 +106,13 @@ Every mod finds the file the same way, first hit wins:
 4. `pm-brain.json`, the pointer `{ "brainConfig": "<path>" }` that `make_config.py --register` writes to `~/.claude`. A mod looks in Claude Code's config folder first: `PM_BRAIN_HOME/.claude` when set, else `CLAUDE_CONFIG_DIR`; then `~/.claude`
 
 - A variable that names a missing file is skipped
-- No file, or one that does not parse: the mod passes every call and shows one hint to run `core/scripts/make_config.py`. command-fixes and auto-title need no config: they keep working and show no hint. save-check shows the hint and keeps working from its own options
+- No file, or one that does not parse: the mod passes every call and shows one hint to run `core/scripts/make_config.py`. command-fixes, auto-title and agents-pane need no config: they keep working and show no hint. next-steps reads none. save-check shows the hint and keeps working from its own options
 - The loader is one file, `core/mods/shared/brain-config.ts`; `core/scripts/sync_shared.py` copies it, and the other shared hook files a mod lists in `hooks/shared.list`, into the mod's `hooks/shared/`, so each installs alone; `bash core/scripts/selftest.sh` runs `sync_shared.py --check`, which fails when a copy differs ([`core/mods/shared/README.md`](../core/mods/shared/README.md))
 - A new mod starts from `core/mods/_template/`: `py -3 core/scripts/new_mod.py <name>`
 
 ## Where a mod acts
 
-- The gate and the context mod's session notes act when the session folder is the brain root, a folder below it, or your home folder itself. A folder below home that is not in the brain is outside. reply-check acts in the brain root and below it only
+- The gate and the context mod's session notes act when the session folder is the brain root, a folder below it, or your home folder itself. A folder below home that is not in the brain is outside. The session folder is where the session started, or where `/cd` or a worktree move took it; a shell `cd` does not change it. reply-check acts in the brain root and below it only
 - The pointer from `--register` lets a session outside the brain find the config; it does not turn the gate on there. In your other projects the gate denies nothing, asks nothing, answers no permission dialog and writes nothing
 - The gate does not guard the brain's files from a session in another folder. Open the session in the brain, or in your home folder, for work on them
 - To have these mods act in every project, set `"scope": "global"` under `"overrides"` and run `make_config.py`. The gate then answers permission dialogs in every project too

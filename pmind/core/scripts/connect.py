@@ -78,7 +78,7 @@ class InputError(Exception):
 
 
 def out(msg: str = "") -> None:
-    print(msg.encode("ascii", "replace").decode("ascii"))
+    print(msg)
 
 
 # ---------- catalog ----------
@@ -383,7 +383,8 @@ def pick_route(opt, route):
 def find_option(cat: dict, name: str):
     key = bare(name).lower()
     for opt in cat["options"]:
-        if key == opt["name"].lower() or key in [a.lower() for a in opt.get("aliases", [])]:
+        if key == opt["name"].lower() or key in [a.lower() for a in opt.get("aliases", [])] \
+                or key == str(opt.get("cell") or "").lower():  # the cell text comes back as the current pick
             return opt
     return None
 
@@ -552,6 +553,9 @@ class Brain:
     def record(self, cat: dict, tool: str, status: str, date: str, route: str | None = None) -> None:
         if status not in STATUSES:
             raise InputError(f"{cat['id']}: status must be one of {', '.join(STATUSES)}")
+        if status != "none" and cat["id"] in self.hidden_categories():  # answered again: the kind shows again
+            self.extra.data["hide"]["categories"].remove(cat["id"])
+            self.extra.dirty = True
         notes = cat.get("notes")
         if status == "none":
             self.company = set_tool(self.company, cat["domain"], "none", clear=notes)
@@ -722,6 +726,9 @@ def interactive(brain: Brain, catalog: dict, cats: list, date: str) -> None:
                 tool = cur
             elif a.isdigit() and 1 <= int(a) <= len(cat["options"]):
                 tool = cat["options"][int(a) - 1]["name"]
+            elif a.isdigit():
+                out(f"  Pick 1 to {len(cat['options'])}, n, l, or type the tool's name.")
+                continue
             elif a.lower() in ("n", "none"):
                 tool = "none"
             elif a.lower() in ("l", "later"):
@@ -822,7 +829,7 @@ def rebuild_config(root: Path) -> bool:
     if not script.is_file():
         script = Path(__file__).resolve().parent / "make_config.py"
     cmd = [sys.executable, str(script), "--brain", str(root)]
-    shown = f"{PY} {script} --brain {root}"
+    shown = f'{PY} "{script}" --brain "{root}"'
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     except OSError as err:
@@ -842,6 +849,9 @@ def rebuild_config(root: Path) -> bool:
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Connect your tools, one kind at a time.")
     ap.add_argument("--answers", metavar="FILE")
     ap.add_argument("--dry-run", action="store_true")

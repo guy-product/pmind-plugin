@@ -119,8 +119,8 @@ class JobPromptTest(unittest.TestCase):
         self.assertIn("the headings say nothing", body)
         self.assertIn("Confirmation, not a correction", body)
         self.assertIn("Real data, not invented", body)
-        # every lesson pick is a complete line: the skill step by number and name, his words, the rule, the counters
-        self.assertIn("`<date> | <step> | <his words verbatim> | <rule it implies> | count 1 helpful 0 harmful 0 last <date>`", body)
+        # every lesson pick is a complete line: the skill step by number and name, their words, the rule, the counters
+        self.assertIn("`<date> | <step> | <their words verbatim> | <rule it implies> | count 1 helpful 0 harmful 0 last <date>`", body)
         self.assertIn("by number and name as that skill's SKILL.md", body)
         self.assertNotIn("in the _learn.md format", body)
         # the pick forms are the ones corrections.py apply reads

@@ -7,7 +7,7 @@ import { loadConfig, norm } from './brain-config'
 //
 //   await fire($, { mod: 'gate', check: 'git-history', answer: 'block', rule: checkRule(config, 'git-history') })
 //
-// appends to <fires dir>/<YYYY-MM>.jsonl (the month of the fire, UTC), where the fires dir is
+// appends to <fires dir>/<YYYY-MM>.jsonl (the month of the fire, UTC; <YYYY-MM>-2.jsonl past 3 MiB), where the fires dir is
 // the one core/scripts/ship.py and core/scripts/artifact_gate.py write to (ship.py resolve_fires):
 // config fires.dir (a relative one is read from the brain root, `~/` from home), else
 // <brain>/.pm-brain/mod-fires. No brain.config.json found: no fire log.
@@ -67,6 +67,29 @@ async function safe<T>(f: () => Promise<T> | T, fallback: T): Promise<T> {
   }
 }
 
+// $.fs.read rejects a file over 4 MiB, so a month past this size goes on in <YYYY-MM>-2.jsonl, then -3.
+const PART_BYTES = 3 * 1024 * 1024
+const TRIES = 5
+
+/** One try at adding text to the log: false when another session's mod wrote it first, so read again.
+ *  Two sessions' mods take turns (ifVersion); ship.py's own append can still land between the two. */
+async function append($: $, path: string, text: string): Promise<boolean> {
+  let to = path
+  let at = await safe(() => $.fs.stat(to), undefined)
+  for (let n = 2; at && at.size >= PART_BYTES; n++) {
+    to = path.replace(/\.jsonl$/, `-${n}.jsonl`)
+    at = await safe(() => $.fs.stat(to), undefined)
+  }
+  // A log that is there but cannot be read now is left alone, by the throw: writing would drop its lines.
+  const old = at || (await safe(() => $.fs.exists(to), false)) ? String(await $.fs.read(to)) : ''
+  const next = `${old}${old === '' || old.endsWith('\n') ? '' : '\n'}${text}`
+  if (!at && old !== '') {
+    await $.fs.write(to, next)
+    return true
+  }
+  return (await $.fs.write(to, next, { ifVersion: at?.version ?? 0 }))?.isSet !== false
+}
+
 /** Appends one fire line. Resolves true when the line was written, false otherwise; never throws. */
 export function fire($: $, f: Fire): Promise<boolean> {
   return serial(async () => {
@@ -92,17 +115,8 @@ export function fire($: $, f: Fire): Promise<boolean> {
         ...(f.detail ? { detail: String(f.detail).replace(/\s+/g, ' ').slice(0, 200) } : {}),
         ...(typeof session === 'string' && session ? { session } : {}),
       }
-      const path = fireFile(dir, now)
-      let old = ''
-      try {
-        old = String(await $.fs.read(path))
-      } catch {
-        // A log that is there but cannot be read now is left alone: writing would drop its lines.
-        if (await safe(() => $.fs.exists(path), false)) return false
-      }
-      const sep = old === '' || old.endsWith('\n') ? '' : '\n'
-      await $.fs.write(path, `${old}${sep}${JSON.stringify(line)}\n`)
-      return true
+      for (let i = 0; i < TRIES; i++) if (await append($, fireFile(dir, now), `${JSON.stringify(line)}\n`)) return true
+      return false
     } catch {
       return false
     }

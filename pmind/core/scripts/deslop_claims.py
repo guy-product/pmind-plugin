@@ -45,9 +45,12 @@ QUALIFIER_GROUPS = [{"all", "every", "each", "entire", "everything"}, {"always"}
                     {"never", "none", "nobody", "nothing"}, {"only", "solely", "just"}, {"any", "anyone", "anything"}]
 # By direction: "at most 500" and "up to 500" say the same thing, "at least 500" the opposite.
 DIRECTION = {w: d for d, ws in {
-    "lower": ("over", "above", "more than", "at least", "exceed", "exceeds", "exceeding", "beyond", "min", "minimum", ">", ">="),
-    "upper": ("under", "below", "less than", "fewer than", "at most", "up to", "upto", "max", "maximum", "<", "<="),
+    "lower": ("larger than", "greater than", "bigger than", "higher than", "longer than", "over", "above", "more than", "at least", "exceed", "exceeds", "exceeding", "beyond", "min", "minimum", ">", ">="),
+    "upper": ("smaller than", "lower than", "shorter than", "under", "below", "less than", "fewer than", "at most", "up to", "upto", "max", "maximum", "<", "<="),
     "about": ("around", "about", "approximately", "roughly", "nearly", "almost")}.items() for w in ws}
+# After the number: "12 or more", "20 MB or smaller".
+AFTER_NUMBER = {"more": "lower", "greater": "lower", "larger": "lower", "above": "lower", "over": "lower", "longer": "lower",
+                "fewer": "upper", "less": "upper", "smaller": "upper", "below": "upper", "under": "upper", "shorter": "upper"}
 OPPOSITE = {"lower": "upper", "upper": "lower", "about": "about"}
 NEGATE = {"no", "not", "never", "cannot", "can't", "don't", "doesn't", "won't", "mustn't", "shouldn't"}
 I_WORDS = {"i", "me", "my", "mine", "i'm", "i've", "i'll", "i'd", "myself"}
@@ -102,8 +105,12 @@ def tokens(text: str, spans=None, heads=()):
     return parts if spans else parts[0]
 
 
+UNITS = {w: ws[0] for ws in (("minut", "min", "mins"), ("hour", "hours", "hr", "hrs"), ("secon", "sec", "secs"), ("day", "days"),
+                              ("week", "weeks", "wk", "wks"), ("month", "mo", "mos"), ("year", "years", "yr", "yrs")) for w in ws}
+
+
 def stem(w: str) -> str:
-    return w if w[0].isdigit() else w[:5]
+    return UNITS.get(w) or (w if w[0].isdigit() else w[:5])
 
 
 def content(toks):
@@ -132,25 +139,35 @@ def clauses(text: str):
 
 
 def comparator(toks, i):
-    """(the comparator ending right before position i, its direction), or (None, None). "no more than" turns
-    it round, and so does "not to exceed"."""
+    """(the comparator ending right before position i or in an "or more" after it, its direction), or (None,
+    None). "no more than" turns it round, and so does "not to exceed"."""
     for k in (2, 1):
         p = " ".join(toks[i - k:i]) if i >= k else ""
         if p in DIRECTION:
             before = toks[max(0, i - k - 2):i - k]
-            no = bool(before) and (before[-1] in NEGATE or (before[-1] == "to" and before[0] in NEGATE))
+            no = bool(before) and (before[-1] in NEGATE or (before[-1] in ("to", "be") and before[0] in NEGATE))
+            if before[-1:] == ["much"] and before[0] in NEGATE:  # "not much larger than"
+                return p, "about"
             return p, OPPOSITE[DIRECTION[p]] if no else DIRECTION[p]
+    for j in (i + 1, i + 2):  # the unit may stand between: "20 MB or larger"
+        if toks[j:j + 1] == ["or"] and toks[j + 1:j + 2] and toks[j + 1] in AFTER_NUMBER:
+            return f"or {toks[j + 1]}", AFTER_NUMBER[toks[j + 1]]
     return None, None
 
 
 def numbers(toks):
-    """[(value, (comparator, direction) or None, unit or None)] for each number in a clause."""
+    """[(value, (comparator, direction) or None, unit or None)] for each number in a clause, a spelled one under
+    ten only when it has a comparator ("at least two")."""
     out = []
     for i, t in enumerate(toks):
-        if not t[0].isdigit():
+        if not (isinstance(t, Value) or t[0].isdigit()):  # a clock time is a digit token and no Value
             continue
         comp = comparator(toks, i)
         comp = comp if comp[0] else None
+        if not t[0].isdigit():
+            if comp and " " in comp[0]:  # "over two years", "about two risks": a preposition, no limit
+                out.append((t, comp, None))
+            continue
         unit = toks[i + 1] if i + 1 < len(toks) and toks[i + 1][0].isalpha() and toks[i + 1] not in STOP else None
         if len(getattr(t, "keys", ())) > 1 and (unit in F.MAYBE_SCALE or unit in ("pp", "percentage")):  # "5m users": a scale or a unit
             unit = None
@@ -166,7 +183,8 @@ def has_number(src_toks, value, comp, unit):
         if not keys & getattr(t, "keys", {t}):
             continue
         found = True
-        if comp is None or comparator(src_toks, i)[1] == comp[1]:
+        theirs = comparator(src_toks, i)[1]
+        if comp is None or theirs == comp[1] or (theirs is None and comp[0].startswith("or ")):
             comp_ok = True
         # "a $1.2M budget" is "the budget is $1.2M": a sum may stand on either side of its noun.
         near = src_toks[max(0, i - 5) if getattr(value, "scaled", False) else i + 1:i + 6]
@@ -204,9 +222,11 @@ def check(rewrite: str, sources):
         mset = set(mapped)
         for value, comp, unit in numbers(toks):
             found, comp_ok, unit_ok = has_number(mapped, value, comp, unit)
+            counted = value[0].isdigit()  # read before the shown text replaces it: "$9,000" and "twenty" are numbers
             value = getattr(value, "shown", value)
             if not found:
-                out.append((no, "number", value, text))
+                if counted:  # "more than one team" for "several teams" is no new number
+                    out.append((no, "number", value, text))
             elif not comp_ok:
                 out.append((no, "range", f"{comp[0]} {value}", text))
             elif not unit_ok:

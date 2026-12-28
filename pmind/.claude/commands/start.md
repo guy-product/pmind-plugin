@@ -16,6 +16,7 @@ The talking version of `core/scripts/start.py`. Same questions, same writes: the
    - "skip", an empty answer or "keep" moves on and writes nothing
    - Multi questions (`"multi": true`) take one item per line; people lines are `name; what they own; what they read`
    - Never fill an answer the owner did not give; never guess a name or a goal from other files
+   - After the last core question, ask once whether to go on with the more-setup questions (product and calendar, more tools, gates, decks, build, your settings). On a yes, ask `installer_questions` the same way; their answers go in the same file and `start.py` writes them. With no company, only the "Your settings" group. Other tools are named later with `/connect`
 5. **Review screen.** Show every answer as a numbered list, skips marked "(skipped)". The owner can change any number. Write nothing until they say write.
 6. **Write the answers file.** Save the answers as JSON, keys are question ids, to a temp file outside the brain (the session's scratch folder). Multi answers are lists.
 7. **Dry run.** Run it and show the Changes block as printed:
@@ -38,7 +39,6 @@ The talking version of `core/scripts/start.py`. Same questions, same writes: the
 
 - Write to COMPANY.md or PERSONAL.md by hand in this command when Python is there; `start.py` does the writes, so the two paths never drift
 - Push, or commit a file this command did not write
-- The extra questions under `installer_questions` (product and calendar, more tools, gates, decks, build, your settings) run after the core interview when the owner says yes; `start.py` writes them too. The tools go through `/connect`; for the rest, point the owner at the file and section each question names
 
 ## Learn and improve
 

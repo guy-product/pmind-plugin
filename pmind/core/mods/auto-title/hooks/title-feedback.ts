@@ -74,7 +74,7 @@ const DIRECTS = new RegExp(
 // Words that style a title on a page: "the title should be bold". Lowercase only: "Dark Mode" is a name.
 const STYLES = new RegExp(
   String.raw`^(?:(?:also|always|all|not|more|a\s+bit|slightly|vertically|horizontally|left|right)[\s-]+)*`
-  + String.raw`(?:bold|italic|underlined|center(?:ed)?|centred?|aligned|align|(?:in|on|at|to|above|below|under|inside|next)\b|top|bottom|left|right|sticky|fixed`
+  + String.raw`(?:bold|italic|underlined|center(?:ed)?|centred?|aligned|align|(?:in|on|at|to|above|below|under|inside|next)\b(?!-)|top|bottom|left|right|sticky|fixed`
   + String.raw`|visible|hidden|shown|displayed|removed|clickable|editable|optional|required|responsive|translated|truncated|wrapped|escaped`
   + String.raw`|(?:big|small|larg|dark|light|thick|thin|wid|narrow)(?:e|er|ger)?|uppercase|lowercase|capitalized|(?:upper|lower|all)[\s-]+(?:case|caps)`
   + String.raw`|black|white|gray|grey|red|green|blue|yellow|orange|purple|pink|\d+\s*(?:px|r?em|pt)|h[1-6])\b`
@@ -99,13 +99,23 @@ const STOP_AT = /\s+(?:instead|please|thanks|because|since|not|so\s+that)\b|[.!?
 const OTHER_TITLES = new Set(
   ('page post issue pr ticket email mail doc document slide deck chart graph column window html meta '
     + 'prd spec readme presentation dashboard modal dialog form memo paper '
-    + 'section job book song video card blog article product file report table figure plot app site').split(' '),
+    + 'hero banner popup section job book song video card blog article product file report table figure plot app site').split(' '),
 )
 
 const isOther = (word: string): boolean => {
   const w = word.replace(/\W/g, '').toLowerCase()
   return OTHER_TITLES.has(w) || OTHER_TITLES.has(w.replace(/s$/, ''))
 }
+// What the prompt asks to work on: "add a modal", "make a bar chart", "build the landing hero".
+const WORKED_ON = /\b(?:add|make|build|create|open|write|draft|design|redesign|update|fix|change|edit|redo|insert|generate|render|draw|plot|show|file|need|want)\s+(?:me\s+|us\s+)?(?:(?:a|an|the|this|that|another|my|our)\s+)?((?:[\w-]+\s+){0,3}[\w-]+)/gi
+// Work on these says nothing about a title: "fix the app", "open the file", "change the window".
+const NO_TITLE_OF_ITS_OWN = new Set('app site file job window column product html meta'.split(' '))
+const isTitled = (word: string): boolean => isOther(word) && !NO_TITLE_OF_ITS_OWN.has(word.replace(/\W/g, '').toLowerCase().replace(/s$/, ''))
+// "stop changing the title", "the title keeps changing": only the session's title changes by itself.
+const CHANGES_ITSELF = /\b(?:stop\s+changing|never\s+change|keeps\s+changing)\b|\b(?:should(?:\s+not|n't)|shouldn't|must\s+not)\s+change\b/i
+const THIS_SESSION = /\b(?:this|the|my)\s+(?:session|tab|chat)\b/i
+// "keep the title bar visible": a part of a page, not the session's title.
+const TITLE_PART = /^\s+(?:bar|case|tag|attribute|field|prop)s?\b/i
 const OWN_NOUN = /\b(?:session|tab|chat)\b/i
 const PLACED = /\b(?:in|on|of|for|from|inside|at)\s+(?:(?:the|this|that|these|those|my|our|your|a|an|each|every|all|both)\s+)?(?:[\w-]+\s+)?([\w-]+)/gi
 
@@ -119,15 +129,35 @@ const otherNamed = (own: string, m: RegExpExecArray): boolean => {
   return [...sentence.matchAll(/([\w-]+)\s+(?:titles?|names?)\b/gi)].some(x => isOther(x[1]!))
 }
 
+/** Does the prompt first ask for work on another titled thing ("add a modal, the title should be X")? */
+const workedOn = (own: string, m: RegExpExecArray): boolean => {
+  if (OWN_NOUN.test(m[0].slice(0, m[0].length - (m.groups?.rest ?? '').length))) return false
+  if (CHANGES_ITSELF.test(m[0])) return false
+  const before = own.slice(0, m.index).replace(new RegExp(QUOTED.source, 'g'), ' ')
+  if (THIS_SESSION.test(before.slice(Math.max(...['. ', '! ', '? ', '\n'].map(s => before.lastIndexOf(s))) + 1))) return false
+  return [...before.matchAll(WORKED_ON)].some(x => x[1]!.split(/\s+/).some(isTitled))
+}
+
 /** False when the title word in the match belongs to another thing ("page title"). */
 const aboutSession = (own: string, m: RegExpExecArray | null): boolean => {
-  if (m === null || otherNamed(own, m)) return false
+  if (m === null || otherNamed(own, m) || workedOn(own, m)) return false
+  if (/\btitles?$/i.test(m[0]) && TITLE_PART.test(own.slice(m.index + m[0].length))) return false
   const before = own.slice(0, m.index).split(/\s+/).filter(Boolean)
   const words = [...before.slice(-1), ...m[0].split(/\s+/).filter(Boolean)]
   for (let i = 1; i < words.length; i++) {
     if (/^(?:titles?|names?)\b/i.test(words[i]!) && isOther(words[i - 1]!)) return false
   }
   return true
+}
+
+/** The first match that is about the session: an earlier one about another thing does not hide it. */
+const find = (re: RegExp, own: string): RegExpExecArray | null => {
+  const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
+  for (let m = g.exec(own); m !== null; m = g.exec(own)) {
+    if (aboutSession(own, m)) return m
+    g.lastIndex = m.index + 1
+  }
+  return null
 }
 
 const trimChars = (s: string, chars: string): string => {
@@ -148,10 +178,9 @@ const isCode = (call: string | undefined, rest: string): boolean =>
 /** What a prompt says about the session title, or undefined when it says nothing about it. */
 export const titleFeedback = (own: string): TitleFeedback | undefined => {
   if (!own || own.length > 600) return undefined
-  if (aboutSession(own, NOT_KEPT.exec(own) ?? KEEP_HOW.exec(own))) return { kind: 'judge' }
-  if (aboutSession(own, KEEP_IT.exec(own))) return { kind: 'keep' }
-  const m = NAME_IT.exec(own)
-  if (m !== null && !aboutSession(own, m)) return undefined
+  if (find(NOT_KEPT, own) !== null || find(KEEP_HOW, own) !== null) return { kind: 'judge' }
+  if (find(KEEP_IT, own) !== null) return { kind: 'keep' }
+  const m = find(NAME_IT, own)
   const rest = (m?.groups?.rest ?? '').trim()
   if (m !== null && !isCode(m.groups?.call, rest)) {
     const describes = DESCRIBES.test(rest) || DIRECTS.test(rest)
@@ -177,7 +206,7 @@ export const titleFeedback = (own: string): TitleFeedback | undefined => {
     if (isName && title !== '' && title.split(/\s+/).length <= 6 && !DESCRIBES.test(title)) return { kind: 'name', title }
     return { kind: 'judge' }
   }
-  if (aboutSession(own, JUDGED.exec(own))) return { kind: 'judge' }
+  if (find(JUDGED, own) !== null) return { kind: 'judge' }
   return undefined
 }
 

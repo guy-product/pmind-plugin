@@ -206,6 +206,11 @@ test('a session outside the brain and the home folder gets no prompt notes; the 
   expect(acts({ inScope: true, cwd: '/a', home: HOME })).toBe(true)
 })
 
+test('a shell cd out of the home folder keeps the notes', async ($, on) => {
+  engine(on, { config: CONFIG, root: HOME, cwd: `${HOME}/Documents/x`, files: { [`${HOME}/.claude/pm-brain.json`]: JSON.stringify({ brainConfig: `${BRAIN}/brain.config.json` }) } })
+  expect((await $.classic.UserPromptSubmit({ prompt: 'read CLAUDE.md and INDEX.md' })).additionalContext).toEqual(['from beneath', GATE])
+})
+
 test('a session started in the home folder gets the notes through the pointer', async ($, on) => {
   engine(on, { config: CONFIG, cwd: HOME, files: { [`${HOME}/.claude/pm-brain.json`]: JSON.stringify({ brainConfig: `${BRAIN}/brain.config.json` }) } })
   expect((await $.classic.UserPromptSubmit({ prompt: 'no, read CLAUDE.md and INDEX.md' })).additionalContext).toEqual(['from beneath', GATE, CHECK])

@@ -760,6 +760,7 @@ class ShareCopyTest(unittest.TestCase):
                  "-m", "limits")
         code, out = run("leaks", "--root", str(self.root), "--share")
         self.assertRegex(out, r"history \w+: \d+ hits; .*author and committer: .*email")
+        self.git("update-ref", "refs/remotes/upstream/side", "HEAD")   # a side branch of the upstream stays out
         import subprocess
         dest = Path(tempfile.mkdtemp()) / "copy"
         try:
@@ -773,6 +774,7 @@ class ShareCopyTest(unittest.TestCase):
             self.assertFalse((gd / "logs").exists())
             self.assertFalse((gd / "FETCH_HEAD").exists())
             self.assertFalse((gd / "hooks").exists())
+            self.assertNotIn("side", self.git("for-each-ref", root=dest))
             import share_copy  # the brain's own upstream, https://example.com/pmind.git here, can be a private fork
             self.assertEqual(self.git("remote", "get-url", "upstream", root=dest), share_copy.PUBLIC_UPSTREAM)
             for f in gd.rglob("*"):

@@ -4,14 +4,14 @@
 Usage: new_mod.py <name> [--root DIR] [--description TEXT]
   <name>         the mod's folder and plugin name: lower case letters, digits and dashes
   --root         the engine (or brain) root that holds core/mods/ (default: the repo that holds this script)
-  --description  one line for plugin.json, the marketplace row and the core/mods/README.md line
+  --description  one line for plugin.json, the marketplace row and the docs/mods.md row
 
 Steps:
   1. copies core/mods/_template/ to core/mods/<name>/ (not its hooks/shared/ copies), naming the plugin
      <name> wherever the template says mod-template
   2. runs sync_shared.py for the new mod, so hooks/shared/ holds the files hooks/shared.list names
   3. adds the mod's row to .claude-plugin/marketplace.json (when that file exists)
-  4. adds a line to core/mods/README.md, starting the file when it is missing
+  4. adds a row to the table in docs/mods.md § The mods (when that file has one)
 
 Refuses a bad name or a mod folder that exists. Exit 0 on success, 1 on a refusal or failure.
 Then: write the mod's check in hooks/register.ts, and run
@@ -74,16 +74,24 @@ def add_market_row(root, name, description):
     return f"marketplace row added: {name}"
 
 
-def add_readme_line(root, name, description):
-    readme = root / "core" / "mods" / "README.md"
-    line = f"- [`{name}`](./{name}/README.md): {description}\n"
-    text = readme.read_text(encoding="utf-8") if readme.is_file() else "# Mods\n\n"
-    if f"[`{name}`]" in text:
-        return f"core/mods/README.md already names {name}"
-    if not text.endswith("\n"):
-        text += "\n"
-    readme.write_bytes((text + line).encode("utf-8"))
-    return f"core/mods/README.md line added: {name}"
+def add_docs_row(root, name, description):
+    doc = root / "docs" / "mods.md"
+    lines = doc.read_text(encoding="utf-8").splitlines(keepends=True) if doc.is_file() else []
+    link = f"[{name}](../core/mods/{name}/README.md)"
+    if any(link in l for l in lines):
+        return f"docs/mods.md already names {name}"
+    last, inside = None, False
+    for i, l in enumerate(lines):
+        if l.startswith("## "):
+            inside = l.strip() == "## The mods"
+        elif inside and l.startswith("|"):
+            last = i
+    if last is None:
+        return "no table under docs/mods.md § The mods: no row added"
+    cell = description.replace("|", "\\|")
+    lines.insert(last + 1, f"| {link} | {cell} |\n")
+    doc.write_bytes("".join(lines).encode("utf-8"))
+    return f"docs/mods.md row added: {name}"
 
 
 def make(root, name, description=DEFAULT_DESCRIPTION, say=print):
@@ -105,7 +113,7 @@ def make(root, name, description=DEFAULT_DESCRIPTION, say=print):
         say(f"new_mod: sync_shared.py failed for core/mods/{name}")
         return 1
     say(add_market_row(root, name, description))
-    say(add_readme_line(root, name, description))
+    say(add_docs_row(root, name, description))
     say(f"next: write the check in core/mods/{name}/hooks/register.ts, then "
         f"claude plugin validate --strict core/mods/{name} and claude plugin test core/mods/{name}")
     return 0

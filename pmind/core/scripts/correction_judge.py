@@ -23,7 +23,7 @@ judged; an answer from another model, or one with no model recorded, is not used
 score: precision, recall and F1 of the rules alone and of rules plus judge, per part, and the share of
 messages that went to the model (--gold: your own label file, default core/evals/checks/corrections.gold.jsonl;
 exit 2 when it is missing); writes DIR/score.json and DIR/score.md, each naming the judge model: numbers
-from two judge models are not comparable. --judge-all judges every
+from two judge models are not comparable. Exit 1 when a message sent to the judge got no answer. --judge-all judges every
 message of the part (for tuning the bands on train), not only the unsure ones; the cascade's numbers
 still use only the unsure ones' answers. The default gold set holds the owner's messages and does not ship.
 """
@@ -198,12 +198,18 @@ def score(a) -> int:
         if a.judge_all:
             res["parts"][part]["judge alone"] = prf([labels.get(rows[i]["id"], "other") != "other" for i in idx], gold)
     (out / "score.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
-    lines = [f"Judge model: {MODEL}", "", "| part | lines | to model | rules P/R/F1 | rules+judge P/R/F1 |", "| --- | --- | --- | --- | --- |"]
+    lines = [f"Judge model: {MODEL}", "", "| part | lines | to model | unjudged | rules P/R/F1 | rules+judge P/R/F1 |",
+             "| --- | --- | --- | --- | --- | --- |"]
     for part, v in res["parts"].items():
         f = lambda s: f"{s['P']:.3f} / {s['R']:.3f} / {s['F1']:.3f}"
-        lines.append(f"| {part} | {v['lines']} | {v['to model']} | {f(v['rules'])} | {f(v['rules+judge'])} |")
+        lines.append(f"| {part} | {v['lines']} | {v['to model']} | {v['unjudged']} | {f(v['rules'])} | {f(v['rules+judge'])} |")
     (out / "score.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
+    missed = sum(rows[i]["id"] not in labels for i in send)
+    if missed:
+        print(f"FAILED: {missed} messages sent to the judge got no answer; rules+judge uses the rules alone for them",
+              file=sys.stderr)
+        return 1
     return 0
 
 

@@ -20,6 +20,28 @@ const ZSH: Facts = { ...BASH, isZsh: true }
 const fix = (c: string, f: Facts = BASH) => fixCommand(c, f).command
 const same = (c: string, f: Facts = BASH) => expect(fixCommand(c, f)).toEqual({ command: c, changes: [] })
 
+test('a value that would turn into syntax once written in stays', () => {
+  same("RE='^(a|b)$'; [[ a =~ $RE ]] && echo yes")
+  same('N=3; echo {1..$N}')
+  same('P=img; echo $P{1,2}.png')
+  same('for x in a b; do echo $x{1,2}; done')
+  same('N=3; echo a{b,c}$N{d,e}')
+  same('L=a,b; echo {"x y",$L}')
+  same('L=d,e; echo {a,{b,c},$L}')
+  same('P=/x; echo ~+$P')
+  same('W=User; cat <~$W')
+  same("P='a\\\\b'; [[ ab == $P ]] && echo m")
+  same("P='a\\\\b'; case ab in $P) echo m;; esac")
+  expect(fix('B=/r; ls $B{/one,/two}')).toBe('ls /r{/one,/two}')
+  expect(fix('T=x; echo {1,2}$T')).toBe('echo {1,2}x')
+  same('N=3; for i in {1..$N}; do echo "i=$i"; done')
+  same('E=md,txt; echo file.{$E}')
+  same('U=User; echo ~$U')
+  same('C=a=b; $C 2>/dev/null; echo "$a"')
+  expect(fix('N=3; echo $N {1..3}')).toBe('echo 3 {1..3}')
+  expect(fix('C=a=b; echo $C')).toBe('echo a=b')
+})
+
 test('an assignment the shell or a program reads stays', () => {
   same('HOME=/tmp/fake; ls $HOME; echo ~')
   same('PATH=/opt/n/bin:/usr/bin; node -v; echo $PATH')

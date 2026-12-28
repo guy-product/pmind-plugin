@@ -1,5 +1,5 @@
 ---
-description: "Connect the owner's work tools one kind at a time (tickets, meeting recorder, chat, docs, analytics, session recording, support and CRM, design, calendar, email, slides, product feedback, user research, feature flags, errors, warehouse and BI, spreadsheets, whiteboards, code host), test each with a read-only call, and record the picks in company/COMPANY.md § Work tools and company/connectors.md. Use for /connect, \"connect my tools\", \"set up connectors\", \"connect Linear\", \"which tools are connected\", and for the later lines /load shows."
+description: "Connect the owner's work tools one kind at a time (tickets, meeting recorder, chat, docs, analytics, session recording, support and CRM, design, calendar, email, slides, product feedback, user research, feature flags, errors, warehouse and BI, spreadsheets, whiteboards, code host), test each with a read-only call, and record the picks in company/COMPANY.md § Work tools and company/connectors.md. Use for /connect, \"connect my tools\", \"set up connectors\", \"connect Linear\", \"which tools are connected\", and for the later lines /load full shows."
 ---
 # /connect
 

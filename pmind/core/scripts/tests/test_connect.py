@@ -608,10 +608,23 @@ class ConfigRebuildTest(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertIn("brain.config.json NOT rebuilt", err)
         self.assertIn(f"Run: {connect.make_config.PY} ", err)
-        self.assertIn(f"--brain {self.root.resolve()}", err)
+        self.assertIn(f'--brain "{self.root.resolve()}"', err)
         self.assertIn("make_config: boom", err)
         self.assertEqual(tool_cell(self.company.read_text("utf-8"), "Tickets and projects"), "Jira (mcp__atlassian__)",
                          "the picks are saved before the rebuild")
+
+    def test_the_default_docs_pick_is_known_by_its_cell_text(self):
+        code, out, err = self.answers({"docs": "this brain, `knowledge/`"})
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("not in the catalog", out)
+        self.assertNotIn("drafts are written in this brain first", self.company.read_text("utf-8"))
+
+    def test_a_hidden_kind_answered_again_shows_again(self):
+        self.answers({"tickets": "Linear", "email": "none", "prune": True})
+        extra = self.root / "company" / "connectors-extra.json"
+        self.assertIn("email", json.loads(extra.read_text("utf-8"))["hide"]["categories"])
+        self.answers({"email": "later"})
+        self.assertNotIn("email", json.loads(extra.read_text("utf-8"))["hide"]["categories"])
 
     def test_bare_slack_needs_no_prefix_note(self):
         code, out, err = self.answers({"chat": "Slack"})

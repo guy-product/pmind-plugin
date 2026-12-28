@@ -4,6 +4,7 @@
     ".git/",
     ".github/",
     ".claude-plugin/",
+    ".in_use/",
     "hooks/",
     "commands/",
     "/LICENSE",

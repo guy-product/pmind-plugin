@@ -57,6 +57,16 @@ class AnswerCheckTest(unittest.TestCase):
         self.assertNotIn("Customers love it", out)
         self.assertIn("dropped (no source): - Customers love it", err)
 
+    def test_a_sentence_opening_with_a_digit_or_a_hebrew_letter_needs_its_own_source(self):
+        cite = "`decisions/2026-01-05-export.md`"
+        _, out, err, _ = self.run_on(f"Export shipped in May {cite}. 40 customers churned after it. Nobody objected.\n")
+        self.assertEqual(out.strip(), f"Export shipped in May {cite}.")
+        self.assertEqual(err.count("dropped"), 2)
+        _, out, _, _ = self.run_on(f"\u05d4\u05dc\u05e7\u05d5\u05d7 \u05d0\u05de\u05e8 {cite}. \u05d6\u05d4 \u05d1\u05dc\u05d9 \u05de\u05e7\u05d5\u05e8.\n")
+        self.assertNotIn("\u05d1\u05dc\u05d9", out)
+        for s in (f"Ticket No. 5 took approx. 40 days {cite}.", f"It shipped. {cite} 40 customers asked {cite}."):
+            self.assertEqual(self.run_on(s + "\n")[1].strip(), s)
+
     def test_local_tag_path_may_hold_a_space(self):
         out = self.run_on("- Birch pays yearly  [src: local:docs-export/Team Wiki/a.md]\n- Customers love it\n")[1]
         self.assertIn("Birch pays yearly", out)
@@ -162,6 +172,12 @@ class AnswerCheckTest(unittest.TestCase):
         code, _, err, _ = self.run_on("- It starts in May, see [the page](https://example.com/pilot)\n")
         self.assertEqual(code, 1)
         self.assertIn("dropped (no source)", err)
+
+    def test_a_number_after_an_abbreviation_is_the_same_sentence(self):
+        self.note()
+        for said in ("The release shipped on Dec. 24 after two delays", "We spoke to e.g. 40 customers", "See item no. 5 in the list"):
+            text = said + " [notes](notes.md).\n"
+            self.assertEqual(self.run_on(text)[:3], (0, text, ""))
 
     def test_usage(self):
         with contextlib.redirect_stderr(io.StringIO()):

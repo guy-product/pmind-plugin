@@ -129,6 +129,10 @@ test('sed -i near-misses stay', () => {
   same('sed -i "" "s/a/b/" f')
   same("sed -i .bak 's/a/b/' f")
   same("sed -i '.bak' 's/a/b/' f")
+  for (const s of ["'1d'", "'s|foo|bar|g'", "'$d'"]) expect(fix(`sed -i ${s} /tmp/list.txt`)).toBe(`sed -i '' ${s} /tmp/list.txt`)
+  for (const suffix of ["'bak'", "'~'", "'_old'", '"$BAK"']) same(`sed -i ${suffix} 's/a/b/' f`)
+  expect(fix(`sed -i '1d' "my file.txt"`)).toBe(`sed -i '' '1d' "my file.txt"`)
+  expect(fix(`sed -i "s/a/$B/" f`)).toBe(`sed -i '' "s/a/$B/" f`)
   same("sed -i.bak 's/a/b/' f")
   same("sed -n 's/a/b/p' f")
   same("echo sed -i 's/a/b/' f")
@@ -284,6 +288,8 @@ test('inline-shell-var near-misses stay', () => {
   same('S=/a; ls ${S%/a}') // a modifier
   same('S=/a; ls $S[1]') // a zsh subscript
   same('ls $S; S=/a; ls $S') // used before it is set
+  same("RE='^(a|b)$'; [[ a =~ $RE ]] && echo yes") // quoted after =~, a regex matches as plain text
+  same("RE='(a|b)$'; [[ a =~ ^$RE ]] && echo yes")
   same('S=/a') // nothing after
   same('S=/a; ls $S; echo ${(P)v}') // an indirect use could name it
   same('while x; do S=/a; done; ls $S') // inside a loop

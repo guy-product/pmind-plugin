@@ -65,6 +65,21 @@ class MissingSetTest(unittest.TestCase):
         self.assertFalse(gone.parent.exists(), "nothing is written when the set is missing")
 
 
+class ScoreTest(unittest.TestCase):
+    def test_a_judge_that_never_answers_is_a_failure(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        gold = tmp / "gold.jsonl"
+        gold.write_text(json.dumps({"id": "a", "text": "why is this here", "prev": "r", "label": "correction"}) + "\n",
+                        encoding="utf-8")
+        args = mock.Mock(gold=str(gold), out=str(tmp / "out"), part="all", judge_all=False, batch=20)
+        with mock.patch.object(J, "detector_hits", return_value=[[]]):
+            with mock.patch.object(J, "judge_batch", side_effect=RuntimeError("no login")):
+                self.assertEqual(J.score(args), 1)
+            with mock.patch.object(J, "judge_batch", return_value={"a": "correction"}):
+                self.assertEqual(J.score(args), 0)
+
+
 class JudgeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp())

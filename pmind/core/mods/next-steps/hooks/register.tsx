@@ -15,6 +15,8 @@
 // anthropics/claude-plugins-community. Adds the `excludeCommands` option,
 // default ["save", "saved"]: excluded commands are left out of the list
 // handed to the fork, and a suggestion that starts with one is dropped.
+// Also adds the "all of the above" button, and asks for no suggestions
+// after a subagent's turn or while an agent is still running.
 
 import type { CommandInfo, EngineInterface, Register, RenderElement } from 'claude-code'
 

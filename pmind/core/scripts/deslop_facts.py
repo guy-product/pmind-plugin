@@ -15,6 +15,7 @@ date has invented a fact. This lists every fact in the rewrite that no source ho
   What it pulls out: ticket ids (ABC-866), links, file paths, `code`, "quoted" strings, dates (2026-10-29, Oct 29,
   Q4 2026), percents, numbers with their unit (1,200 customers, $1.2M, 5x), names (capitalised
   runs, a capitalised word mid-sentence, a known name from knowledge/org/team.md or --names).
+  "The second quarter of 2027" is Q2 2027, and "the first half" H1.
   How it matches, liberal on the source side so a flag means something: numbers by value
   (1,200 = 1200 = 1.2k, "two million" = 2M, but $1.2M is not $1.2B or 1.2, nor is 40% or $40 a 40); dates by their digits, a rewrite date may drop a field, never add one
   (except the year); quotes by locate(): words in order, case and punctuation ignored, "..." a
@@ -31,7 +32,19 @@ CLAIMS. Two checks on what the rewrite asserts:
            bullets right under it must match them (distinct first fields for accounts, customers).
 
   negation "not all", "not every" or "not always" in a source, said as "all" or without the hedge, or the
-           other way round. --allow-drop with the words shown lets one through.
+           other way round. So too a plain "not", "no", "never" or "unless" cut or added while the clause keeps
+           its other words ("does not include" said as "includes").
+  limit    "only managers", "some plans" or "limited to owners" in a source, said of everyone, any or all,
+           or with its "only" cut ("only owners can", "only on paid plans"), or the other way round. Also an
+           exception cut from "all" ("all plans except Free"), and "some" said as "most".
+  order    "before" a clock time, weekday, date, month, quarter or year turned into "after" it, or back.
+  direction  a percent or sum that "fell" said to have "risen", or back.
+           --allow-drop with the words shown lets one of these four through.
+
+  Not read, so map each clause yourself: a claim that is also reworded ("only owners can change it" to "anyone
+  can edit it"), who did what ("Dana told Omer"), a word swapped for its opposite ("weekly" to "daily"),
+  certainty ("may" to "will"), the order of steps, "until" to "from", "some" to "the majority", and a "not"
+  moved from one half of a sentence to the other.
 
   added    every clause must map to a source clause with no new number range, actor, condition
            or qualifier (deslop_claims.py: claims, not tokens; no word floor).
@@ -41,14 +54,18 @@ CLAIMS. Two checks on what the rewrite asserts:
 
 LOST FACTS (verify). Proves a tightening pass removed words and lost no facts. A model does the
 cutting; this decides whether the cut was legitimate.
-  1. Facts survived: every number (a bare single digit, or "two" to "nine", aside), percent, date, ticket id, name, URL, file
+  1. Facts survived: every number (a single digit aside, unless it counts time or money: "7 days", "$5"; and "two" to
+     "nine"), percent, date, ticket id, name (one word too: "Dana", "Acme", "EU"; a word that opens a sentence only when
+     knowledge/org/team.md has it in bold, and no weekday or month), URL, file
      path, code identifier and quoted string (4 words or more, and > lines) in BEFORE is still in AFTER
      (AGENTS.md: facts, numbers, names, tickets are never cut). Whole tokens, numbers and written dates by
      value. One-directional on purpose: a split bullet may repeat its subject.
   2. It shrank: the floor is PERSONAL.md § Tightening strength (config writing.floorPercent), 10%
      when unset; --floor overrides it for one run. Measured on prose only: > lines and quoted spans
      are verbatim and left out of the count.
-     A "not all", "not every" or "not always" may not lose its "not", gain one or be cut whole.
+     A "not all", "not every" or "not always" may not lose its "not", gain one or be cut whole. A limit
+     may not be lifted or added, nor "before" a time become "after" it, nor a plain "not" or the direction of
+     a figure turn (CLAIMS above, with what is not read).
   3. The owner's words (*"italic quotes"*) survive byte for byte.
   --allow-drop TEXT lets one named fact go on purpose (exact text, repeatable, listed in the output).
   --grew "<the owner's ask>" accepts a text that grew on the owner's ask: no floor.
@@ -61,6 +78,10 @@ is right in one line under the final text. The exit code does not change.
 
 SHARED DATES. verify notes a date several items shared that fewer items say now, while another date is said
 more often: one item may have taken the other's date. A note; the exit code does not change.
+
+ORDER. Both directions note "before" an event turned into "after" it ("before the migration"), and a time
+turned in a sentence whose other words may turn it back ("closed before 9am", "opens after 9am"). A note;
+the exit code does not change.
 
 BUDGET. deslop_facts.py budget <file> prints the input's word count and the most the rewrite may hold
 (the draft target). Run it before writing: a model cannot count its own words, so the number comes from here.
@@ -439,6 +460,27 @@ def date_hits(line: str):
     return kept
 
 
+QTR = re.compile(r"\b(Q[1-4]|H[12])(?:[ \t]?(?:FY[ \t]?'?(\d{4}|\d{2})|'(\d{2})|(20\d{2})))?\b")
+_NTH = {"first": 1, "second": 2, "third": 3, "fourth": 4, "1st": 1, "2nd": 2, "3rd": 3, "4th": 4}
+# "The second quarter of 2027", "second-quarter 2027 revenue", "the last half of FY27".
+QTR_SAID = re.compile(rf"(?i)(?<![\w-])({'|'.join(_NTH)}|last|final)[\s-]+(quarter|half)(?![\w-])"
+                      r"(?:(?:,?\s+(?:of|in)\s+(?:the\s+)?(?:(?:fiscal|calendar)\s+)?(?:year\s+)?|\s+(?=FY|'|20[1-9]\d))"
+                      r"(?:FY\s?'?(\d{4}|\d{2})|'(\d{2})|((?:19|20)\d\d))(?![\w%]|[.,]\d))?")
+
+
+def quarter_hits(text: str):
+    """[(start, end, raw, (quarter or half, year or None), said in words)]: Q2 2027 is "the second quarter of
+    2027". In words with no year it may be no date at all ("the first quarter of the page")."""
+    out = [(m.start(), m.end(), m.group(0), (m.group(1), _year(m.group(2) or m.group(3) or m.group(4))), False)
+           for m in QTR.finditer(text)]
+    for m in QTR_SAID.finditer(text):
+        nth, half, year = m.group(1).lower(), m.group(2).lower() == "half", _year(m.group(3) or m.group(4) or m.group(5))
+        n = _NTH.get(nth) or (2 if half else 4)
+        if (year or nth in _NTH) and not (half and n > 2):
+            out.append((m.start(), m.end(), m.group(0), (f"{'H' if half else 'Q'}{n}", year), True))
+    return sorted(out)
+
+
 def date_ok(cands, src_dates) -> bool:
     for (y, m, d) in cands:
         for (Y, M, D) in src_dates:
@@ -581,6 +623,7 @@ class Sources:
             for h in date_hits(ln):
                 self.dates.update(h[3])
 
+        self.quarters = {(quarter, said) for _a, _b, _r, quarter, said in quarter_hits(raw)}
         self.qhay = norm(raw)
 
     def has_text(self, s: str) -> bool:
@@ -588,6 +631,11 @@ class Sources:
         if not s:
             return True
         return re.search(rf"(?<![{_LO}0-9])" + re.escape(s) + rf"(?![{_LO}0-9])", self.hay) is not None
+
+    def has_quarter(self, shown: str) -> bool:
+        """A quarter, with its year or both without, where this text or the source says it in words ("the second quarter of 2027")."""
+        return any(((quarter, True) in self.quarters or said and (quarter, False) in self.quarters)
+                   for _a, _b, _r, quarter, said in quarter_hits(shown))
 
     def has_path(self, p: str) -> bool:
         """The path p is said in a source, or is the end of a source file's own path."""
@@ -1417,6 +1465,422 @@ def _hedges_added(before, after):
             for h, s in _turned(hedged, stated, _fresh(partial_b, partial_a), stated_a, same_claim)]
 
 
+# --- limits and order: "only managers" said of everyone, "before 9am" turned into "after 9am" -----------
+
+_ANYBODY = {"anyone", "anybody", "everyone", "everybody"}
+_ALL_OF = {"all", "any", "every", "each"}
+_SOME_OF = {"some", "most", "many", "few", "several"}
+_LIMITED_TO = {"limited", "restricted", "reserved", "exclusive"}
+_ONLY = {"only", "solely", "exclusively"}
+# No limit on who: "not only", "the only risk", "only a minute", and when, not who: "only then", "only after".
+_ONLY_AFTER = {"not", "if", "the", "an", "my", "our", "your", "their", "his", "her", "its"}
+_ONLY_BEFORE = {"a", "an", "then", "now", "fair", "natural", "right", "after", "before", "when", "if", "once", "while",
+                "until", "since", "during", *_WORD_VALUE}
+_PREPS = {"for", "on", "in", "to", "at", "with", "by", "from", "of"}
+_MODAL = {"can", "may", "could", "must", "should", "will", "would", "is", "are", "was", "were", "has", "have", "had",
+          "do", "does", "did", "get", "gets"}
+_WHEN_NOUN = {"time", "day", "week", "month", "quarter", "year", "hour", "minute", "night", "morning", "evening",
+              "afternoon", "sprint", "weekday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+_LIMIT_NOISE = _ANYBODY | _ALL_OF | _SOME_OF | _ONLY | _LIMITED_TO | _MODAL | {"just", "alone", "open", "available", "sees", "saw", "seen"}
+_LIMIT_SAID = _TAKES_BACK | _ONLY | _LIMITED_TO | {"alone", "just", "nobody", "none"}
+_LIMIT_HINT = re.compile(rf"(?i)\b(?:{'|'.join(sorted(_ONLY | _SOME_OF | _LIMITED_TO))}|just|alone)\b")
+
+
+def _limit_word(clause, low):
+    """(kind, place) of the word that says who or what a clause holds for: "only", "some", "all", or ("", -1)."""
+    after = low[1:] + [""]
+    for i, w in enumerate(low):
+        before, nxt = low[i - 1] if i else "", after[i]
+        if w in _ONLY and before not in _ONLY_AFTER and nxt not in _ONLY_BEFORE and \
+                not re.search(rf"(?i)\b{w}[ \t]+\W?\d", clause):
+            return "only", i
+        if w == "just" and nxt not in _ONLY_BEFORE and (not i and _MODAL.intersection(low[2:]) or i and nxt in _PREPS):
+            return "only", i
+        if w == "alone" and i and (not nxt or nxt in _MODAL) or w in _LIMITED_TO and nxt in ("to", "for"):
+            return "only", i
+    for i, w in enumerate(low):
+        if w in _ANYBODY:
+            return "all", i
+        if w in _ALL_OF | _SOME_OF and after[i] and after[i].rstrip("s") not in _WHEN_NOUN and \
+                not (i and low[i - 1] in ("at", "after", "above", "of")):
+            return ("all" if w in _ALL_OF else "some"), i
+    return "", -1
+
+
+@_once
+def _limits(text):
+    """The clauses that state something, each a _Said with its kind (_limit_word), at (the place of that
+    word) and nouns (the stems it counts: "workspace members"). No question or negation, and no "all" that
+    its sentence narrows ("anyone who owns one", "everyone on the team")."""
+    out = []
+    for no, (sent, end, words) in enumerate(_sentences(text)):
+        if end == "?":
+            continue
+        narrow = _NARROW.intersection(words) or _NARROW_PHRASE.search(sent)
+        for clause in _CLAIM_SPLIT.split(sent):
+            toks = ALPHA_WORD.findall(clause)
+            low = [w.lower() for w in toks]
+            if any(_is_negator(w) or w in ("nobody", "none") for w in low):
+                continue
+            kind, at = _limit_word(clause, low)
+            if kind in ("all", "some") and (narrow or {"who", "whose", "else", "other"}.intersection(low)
+                                            or low[at] in _ANYBODY and low[at + 1:at + 2] and low[at + 1] in _PREPS):
+                continue
+            content = [(i, st) for i, st in _content(low) if low[i] not in _LIMIT_NOISE]
+            c = _Said(frozenset(st for _i, st in content), " ".join(toks[max(0, at - 4):max(0, at - 4) + 11]), (), no, low)
+            c.kind, c.at, c.nouns = kind, at, set()
+            if kind and low[at] not in _ANYBODY | {"alone"} and not {"these", "those", "them"}.intersection(low[at + 1:at + 3]):
+                nouns = [(i, st) for i, st in content if i > at][:2]
+                c.nouns = {st for _i, st in nouns[:1]}
+                if len(nouns) == 2 and nouns[1][0] == nouns[0][0] + 1 and \
+                        (nouns[1][0] == len(low) - 1 or low[nouns[1][0] + 1] in _MODAL):
+                    c.nouns.add(nouns[1][1])  # "all workspace members can"
+            if c.stems:
+                out.append(c)
+    return out
+
+
+def _lifted(x, u):
+    """The clause u says the claim of x with its limit gone: said of all, or an "only" that opens it, or
+    stands by "for" or "on", cut with every other word kept."""
+    if x.kind == "some":
+        return u.kind == "all" and len(x.stems) > 1 and x.stems == u.stems
+    if u.stems == x.stems:
+        return (x.at == 0 or x.low[x.at + 1:x.at + 2] and x.low[x.at + 1] in _PREPS) and len(x.stems) > 1
+    shared = len((x.stems & u.stems) - u.nouns)
+    return (u.kind == "all" and (shared > 1 or 0 < 2 * shared >= len(x.stems - x.nouns)) and not u.stems - x.stems - u.nouns
+            and bool(x.stems - u.stems) and not (x.nouns and x.nouns <= u.stems and not x.nouns & u.nouns))
+
+
+def _limit_flips(before, after):
+    """[(claim, msg, words of AFTER, kind)] for each claim BEFORE limits ("only", "some", "limited to") that
+    AFTER says of all ("everyone", "all"), and the other way round. A limit AFTER says another way is none."""
+    if before == after or not (_LIMIT_HINT.search(before) or _LIMIT_HINT.search(after)):
+        return []
+    out, lb, la = [], _limits(before), _limits(after)
+    for mine, theirs, text, src, turned in ((lb, la, after, before, False), (la, lb, before, after, True)):
+        free = [c for c in mine if c.kind in ("all", "")]
+        by_free = _by_stem(free)
+        # A claim src states of all too is no news ("Later everyone could see the log").
+        new = _by_stem([u for u in theirs if u.kind in ("all", "")
+                        and not any(u.stems <= o.stems and o.kind == u.kind for o in _near(u, by_free))])
+        same = {(c.kind, c.stems) for c in theirs}
+        held = None
+        for x in mine if new else ():
+            if x.kind not in ("only", "some") or (x.kind, x.stems) in same:
+                continue
+            u = next((u for u in _near(x, new) if _lifted(x, u)), None)
+            if u is None or x.stems == u.stems and _taken_back(text, u):
+                continue
+            if held is None:  # the sentences of text, not in src, that limit something in any words
+                old = {tuple(low) for _s, _e, low in _sentences(src)}
+                held = _by_stem([_Said({_stem(w) for w in low}, "", (), 0, low) for _s, _e, low in _sentences(text)
+                                 if tuple(low) not in old and any(w in _LIMIT_SAID or _is_negator(w) for w in low)])
+            if any(len(o.stems & x.stems) >= min(2, len(x.stems)) for o in _near(x, held)):
+                continue
+            b, a = (u, x) if turned else (x, u)
+            out.append((a.shown.lower(), f"{b.shown} -> {a.shown} (a limit was {'added' if turned else 'lifted'})",
+                        a.shown, "limit"))
+    return list(dict.fromkeys(out))
+
+
+_ORDER = re.compile(r"(?i)(?<![\w-])(?<!\bthe )(?<!\bbefore or )(?<!\bbefore and )(no later than|no earlier than|earlier than|"
+                    r"later than|prior to|ahead of|before|after|following|by) ")
+_ORDER_LOW = {"after", "following", "later than", "no earlier than"}
+_THE = r"(?:(?:the|a|an|our|your|their|his|her|my|this|next) )?"
+_EDGE = re.compile(rf"(?i){_THE}(?:(end|start|beginning) of {_THE})?")
+_CLOCK_SAID = re.compile(r"(?i)(?:(\d{1,2})(?::([0-5]\d))? ?([ap])\.?m\b|(\d{1,2}):([0-5]\d)(?!\d)|(\d{1,2}) o'clock|(noon|midday|midnight)\b)")
+_DAY_SAID = re.compile(rf"(?=[A-Z])(?i:{_WDAY})s?(?!\w)(?:,? (?:the )?)?")
+_MONTH_SAID = re.compile(rf"(?=[A-Z])(?i:({_MON}))(?!\w)")
+_YEAR_SAID = re.compile(r"(?:19|20)\d\d(?![\w%:.,-]*\d)(?! [a-z]+s\b)")
+_NTH_SAID = re.compile(r"(\d{1,2})(?:st|nd|rd|th)\b(?! [a-z])")
+_EVENT_STOP = LEAD | NOT_UNIT | _MODAL | {"i", "you", "they", "he", "she", "long", "now", "which", "being", "having"}
+# "Closed before 9am" is "open after 9am": one of these on one side alone may turn the order back.
+_ORDER_TURNS = {_stem(w) for w in ("late", "close", "open", "reject", "refuse", "miss", "block", "expire", "wait", "hold",
+                                   "overdue", "ignore", "stop", "end", "start", "begin", "lock", "unavailable", "available",
+                                   "return", "freeze", "resume", "reopen", "fail")}
+
+
+def _clock_minutes(m):
+    """The minutes of the day a clock time may stand for: 3pm is 15:00, and 3:00 is either."""
+    if m.group(7):
+        return {0 if m.group(7).lower() == "midnight" else 720}
+    h, mins = int(m.group(1) or m.group(4) or m.group(6)), int(m.group(2) or m.group(5) or 0)
+    if m.group(3):
+        return {(h % 12 + 12 * (m.group(3).lower() == "p")) * 60 + mins}
+    return {h % 24 * 60 + mins} if h > 12 or not h else {h % 12 * 60 + mins, h % 12 * 60 + mins + 720}
+
+
+def _moment(sent, at):
+    """(keys, end, is a time) of what follows "before" at sent[at:]: a clock time, weekday, date, month,
+    quarter or year, or an event's own words ("the data migration")."""
+    m = _EDGE.match(sent, at)
+    edge, at = (m.group(1) or "").lower(), m.end()
+    clock, day = _CLOCK_SAID.match(sent, at), _DAY_SAID.match(sent, at)
+    keys, end = set(), at
+    if clock:
+        keys, end = {("clock", x) for x in _clock_minutes(clock)}, clock.end()
+    elif day:
+        keys, end = {("day", day.group(1)[:3].lower())}, day.end()
+    if not clock:
+        rest = sent[end:end + 40]
+        date = next((h for h in date_hits(rest) if h[0] == 0), None)
+        month, year, nth = _MONTH_SAID.match(sent, end), _YEAR_SAID.match(sent, end), _NTH_SAID.match(sent, end)
+        qtr = next((h for h in quarter_hits(rest) if h[0] == 0), None)
+        if date:
+            keys, end = keys | {("date", mo, d) for _y, mo, d in date[3]}, end + date[1]
+        elif month:
+            keys, end = keys | {("date", MONTHS[month.group(1).rstrip(".").lower()], None)}, month.end()
+        elif qtr:
+            keys, end = keys | {("quarter", qtr[3][0])}, end + qtr[1]
+        elif year or nth:
+            keys, end = keys | {("nth", (year or nth).group(0))}, (year or nth).end()
+    if keys:
+        return {(edge, *k) for k in keys}, end, True
+    words = []
+    for w in re.finditer(r"[\w'\u2019-]+(?: |\W|$)", sent[at:at + 80]):
+        word = re.match(r"[\w'\u2019-]+", w.group(0)).group(0)
+        if word.lower() in _EVENT_STOP or not words and not word[0].isalpha():
+            break
+        words.append(_stem(word))
+        end = at + w.start() + len(word)
+        if len(words) == 3 or not w.group(0).endswith(" "):
+            break
+    return ({(edge, "event", *words)} if words else set()), end, False
+
+
+@_once
+def _orders(text):
+    """{key: {after its time or not: (shown, stems of its sentence, the words that may turn it, is a time)}}."""
+    out = {}
+    for sent, _end, _low in _sentences(text):
+        sent = " ".join(sent.split())
+        for m in _ORDER.finditer(sent):
+            said = m.group(1).lower()
+            keys, end, timed = _moment(sent, m.end())
+            if not timed and said not in ("before", "after", "prior to", "ahead of", "following"):
+                continue
+            low = [w.lower() for w in ALPHA_WORD.findall(sent[:m.start()] + " " + sent[end:])]
+            stems = {st for _i, st in _content(low)}
+            turns = stems & _ORDER_TURNS | ({"not"} if any(_is_negator(w) for w in low) else set())
+            for key in keys:
+                out.setdefault(key, {}).setdefault(said in _ORDER_LOW, (sent[m.start():end], stems, turns, timed))
+    return out
+
+
+def _order_flips(before, after):
+    """([(claim, msg, words of AFTER, kind)], [note]) for each "before" of BEFORE that AFTER turns into "after",
+    or back. Refused: a clock time, weekday, date, month, quarter or year, on a claim that shares a word. A
+    note: an event ("before the migration"), and a time in a sentence whose other words may turn it back."""
+    if before == after:
+        return [], []
+    flips, notes, oa = [], [], _orders(after)
+    for key, b in _orders(before).items() if oa else ():
+        a = oa.get(key, {})
+        if len(b) != 1 or len(a) != 1 or set(a) == set(b):
+            continue
+        (shown, stems, turns, timed), (now, stems_a, turns_a, _t) = *b.values(), *a.values()
+        same = turns == turns_a and (bool(stems & stems_a) or not (stems and stems_a))
+        if timed and same:
+            flips.append((now.lower(), f"{shown} -> {now} (the order was turned)", now, "order"))
+        elif timed or same:
+            notes.append(f"{shown} -> {now}")
+    return list(dict.fromkeys(flips)), list(dict.fromkeys(notes))
+
+
+# --- a plain "not", an exception and a direction ----------------------------------------------------------
+
+_IF = {"if", "when", "whenever", "once", "provided", "assuming", "unless"}
+# "Not only", "not just" and "no more than" negate no claim; "not all" is _universal_flips'.
+_NOT_ONLY = {"only", "just", "merely", "simply", "least", "necessarily", "more", "less", "fewer", "later", "earlier",
+             "larger", "smaller", "greater", "bigger", "higher", "lower", "doubt", "wonder", "matter", "problem", "sooner"}
+# One of these on one side alone may turn the claim back: "can't export without a role", "won't ship until Friday".
+_TURNERS = (_TAKES_BACK - _IF) | {"before", "after", "until", "till", "instead", "rather", "than", "with", "stop", "zero"}
+_NOT_NOISE = {_stem(w) for w in _TIME_FILLER | _ANYBODY | _IF | {"longer", "able", "nobody", "none", "nothing"}}
+_ENDS_REACH = re.compile(r"(?i)^\W*(?:but|while|whereas|although)\W*$")
+
+
+def _negations(low):
+    """How many times a clause negates ("unless" is "if not"), or None where the count says nothing."""
+    n = 0
+    for i, w in enumerate(low):
+        nxt = low[i + 1] if i + 1 < len(low) else ""
+        if w == "nor" and n:
+            continue
+        if w in ("yet", "still") and nxt == "to":  # "has yet to ship" is "has not shipped yet"
+            n += 1
+            continue
+        if w == "neither" and "nor" not in low[i:]:  # "neither is the date": it reaches back to another clause
+            return None
+        if _is_negator(w) or w in ("nobody", "none", "nothing", "unless"):
+            if w != "unless" and (nxt in _NOT_ONLY or _UNIVERSAL_SAID.intersection(low[i + 1:])):
+                return None
+            n += 1
+    return n
+
+
+@_once
+def _polar(text):
+    """{what a clause says without its "not": {True or False: (shown, its sentence said the same way)}}: True where
+    it is negated. A clause a "not" before it may reach ("we do not store passwords or log emails") is both."""
+    out = {}
+    sents = _sentences(text)
+    for at, (sent, end, words) in enumerate(sents):
+        if end == "?":
+            continue
+        # "Security issues found: none." and "Blocked by legal: no." negate the label before the colon.
+        answer = int(end in (":", "|") and at + 1 < len(sents) and set(sents[at + 1][2]) <= {"no", "none", "not", "never", "nothing"})
+        whole = (frozenset(st for _i, st in _content(words)) - _NOT_NOISE, ((_negations(words) or 0) + answer) % 2)
+        cuts = list(_CLAIM_SPLIT.finditer(sent))
+        reach, prev = False, 0
+        for m in cuts + [None]:
+            clause = sent[prev:m.start() if m else len(sent)]
+            if prev and _ENDS_REACH.match(joint):
+                reach = False
+            if m:
+                prev, joint = m.end(), m.group(0)
+            low = [w.lower() for w in ALPHA_WORD.findall(clause)]
+            n = _negations(low)
+            n = n if n is None else n + answer
+            stems = frozenset(st for _i, st in _content(low) if st not in _NOT_NOISE)
+            # "no bold lead-ins" and "never the date" are fragments: a claim of two words needs a verb's "not".
+            weak = n and len(stems) < 3 and not any(w in ("not", "cannot", "unable", "unless", "nobody") or w.endswith(("n't", "n\u2019t")) for w in low)
+            if n is not None and len(stems) > 1 and not weak:
+                key = (stems, _TURNERS.intersection(low), bool(_IF.intersection(low)), frozenset(re.findall(r"\d[\d.,:]*", clause)))
+                key = (key[0], frozenset(key[1]), key[2], key[3])
+                shown = " ".join(clause.split()[:11]).strip(" *_`\"'>-")
+                for side in {n % 2 == 1, True} if reach else {n % 2 == 1}:
+                    out.setdefault(key, {}).setdefault(side, (shown, whole))
+            reach = reach or bool(n)
+    return out
+
+
+def _not_flips(before, after):
+    """[(claim, msg, words of AFTER, kind)] for each claim that loses or gains a plain "not" ("does not include" said
+    as "includes", "unless" as "if") with its other words kept. A claim that is also reworded is not seen."""
+    if before == after:
+        return []
+    out, pa = [], _polar(after)
+    for key, b in _polar(before).items() if pa else ():
+        a = pa.get(key, {})
+        if len(b) != 1 or len(a) != 1 or set(a) == set(b):
+            continue
+        (was, whole_b), (now, whole_a) = *b.values(), *a.values()
+        if whole_a == whole_b:  # "unless it is empty, the job runs" is "if it is empty, the job does not run"
+            continue
+        out.append((now.lower(), f"{was} -> {now} (a negation was {'dropped' if True in b else 'added'})", now,
+                    "dropped" if True in b else "added"))
+    return list(dict.fromkeys(out))
+
+
+_EXCEPT = re.compile(r"(?i)\b(?:except(?: for)?|excluding|besides|other than|apart from|aside from)\b")
+_FEW = {"some", "few", "several"}
+
+
+def _exception_flips(before, after):
+    """[(claim, msg, words of AFTER, kind)] for "all plans except Free" said as "all plans" with Free named nowhere,
+    and "some" said as "most"."""
+    if before == after:
+        return []
+    out, stated = [], _limits(after)
+    full = [u for u in stated if u.kind == "all"]
+    words_a = _words_of(after) if full else set()
+    old = {u.stems for u in _limits(before) if u.kind == "all"}
+    for sent, end, low in _sentences(before) if full else ():
+        m = _EXCEPT.search(sent)
+        if not m or end == "?" or not (_UNIVERSAL_SAID | _ANYBODY).intersection(low) or any(map(_is_negator, low)):
+            continue
+        stems = {st for i, st in _content(low) if low[i] not in _LIMIT_NOISE | {"except", "excluding", "besides", "other", "apart", "aside"}}
+        named = next((w.lower() for w in ALPHA_WORD.findall(sent[m.end():]) if w.lower() not in LEAD), "")  # "EU" too
+        stems |= {_stem(named)} if named else set()
+        for u in full:
+            gone = stems - u.stems
+            if named and _stem(named) in gone and u.stems < stems and len(u.stems) > 1 and u.stems not in old \
+                    and not gone & words_a and not _taken_back(after, u):
+                out.append((u.shown.lower(), f"{' '.join(sent.split())} -> {u.shown} (an exception was cut)", u.shown, "limit"))
+                break
+    most = {c.stems for c in _limits(before) if c.kind == "some" and c.low[c.at] == "most"}
+    few = {c.stems: c for c in _limits(before) if c.kind == "some" and c.low[c.at] in _FEW and len(c.stems) > 1}
+    for u in stated:
+        if u.kind == "some" and u.low[u.at] == "most" and u.stems in few and u.stems not in most:
+            out.append((u.shown.lower(), f"{few[u.stems].shown} -> {u.shown} (some became most)", u.shown, "limit"))
+    return list(dict.fromkeys(out))
+
+
+_NEXT_FIGURE = r"(?=[ \t]+(?:by[ \t]+)?[$\u20ac\u00a3]?\d)"
+_DOWN = re.compile(r"(?i)\b(?:fell|falls?|fallen|falling|drop(?:s|ped|ping)?|declin\w*|decreas\w*|shr[aiu]nk\w*|slid|slip(?:s|ped)?|"
+                   rf"sank|reduc\w*|lower(?:s|ed|ing)?|cuts?|down{_NEXT_FIGURE})\b|(?<=%)[ \t]+down\b")
+_UP_WORD = re.compile(r"(?i)\b(?:rose|rises?|risen|rising|grew|grows?|grown|growing|increas\w*|gain(?:s|ed)?|climb\w*|jump(?:s|ed)?|"
+                      rf"surg\w*|rais(?:es?|ed|ing)|higher|up{_NEXT_FIGURE})\b|(?<=%)[ \t]+up\b")
+
+
+@_once
+def _directions(text):
+    """[(down or not, the figure's values, what moved, shown)] for each percent or sum a clause says went up or down."""
+    out = []
+    for sent, end, low in _sentences(text):
+        if end == "?" or any(map(_is_negator, low)):
+            continue
+        for clause in _CLAIM_SPLIT.split(sent):
+            down, up = _DOWN.search(clause), _UP_WORD.search(clause)
+            if bool(down) == bool(up):
+                continue
+            keys = [n.keys for n in number_hits(clause) if n.pct or n.cur]
+            if keys:
+                at = down or up
+                rest = _DOWN.sub(" ", _UP_WORD.sub(" ", clause))
+                moved = _words_in(clause[:at.start()]) or _words_in(rest)
+                out.append((bool(down), keys[0], moved, " ".join(clause.split()[:11]), _words_in(rest)))
+    return out
+
+
+def _words_in(text):
+    return {st for _i, st in _content([w.lower() for w in ALPHA_WORD.findall(text)])}
+
+
+def _direction_flips(before, after):
+    """[(claim, msg, words of AFTER, kind)] for "churn fell 12%" said as "churn rose 12%". Percents and sums only, and
+    only where both name what moved: "churn fell 12%" as "retention rose 12%" is none."""
+    if before == after:
+        return []
+    out, da = [], _directions(after)
+    db = _directions(before) if da else []
+
+    def said(rows, down, keys, moved):
+        return next((r for r in rows if r[0] == down and r[1] & keys and (r[2] & moved or not (r[2] or moved))), None)
+    by_key = {}
+    for r in db:
+        for k in r[1]:
+            by_key.setdefault(k, []).append(r)
+    for down, keys, moved, shown, every in da:
+        near = [r for k in keys for r in by_key.get(k, ())]
+        was = said(near, not down, keys, moved)
+        # "cut prices 10% and raised wages 10%" in the other order: the second clause names no subject.
+        kept = any(r[0] == down and r[1] & keys and (r[4] & every or not r[4]) for r in near)
+        if was and not kept and not said(near, down, keys, moved):
+            out.append((shown.lower(), f"{was[3]} -> {shown} (the direction was turned)", shown, "direction"))
+    return list(dict.fromkeys(out))
+
+
+def _flips(before, after):
+    """Every claim turned round, as (claim, msg, words of AFTER, kind): "not all", a plain "not", limits, order and
+    the direction of a figure."""
+    rows = (_universal_flips(before, after) + _limit_flips(before, after) + _order_flips(before, after)[0]
+            + _not_flips(before, after) + _exception_flips(before, after) + _direction_flips(before, after))
+    return list({r[0]: r for r in reversed(rows)}.values())[::-1]
+
+
+FLIP_KINDS = {"dropped": "negation", "added": "negation", "limit": "limit", "order": "order", "direction": "direction"}
+
+
+def order_report(before, after):
+    notes = _order_flips(before, after)[1]
+    if not notes:
+        return []
+    return [f"BEFORE AND AFTER MAY BE TURNED ROUND ({len(notes)}), a note, not a failure:"] + \
+        [f"    {n}" for n in notes] + ["Read each against the before text and put a turned order back."]
+
+
 # --- extraction -----------------------------------------------------------------------------
 
 def _blank(line: str, a: int, b: int) -> str:
@@ -1452,6 +1916,10 @@ def extract(text: str, names=frozenset()):
                 work = _blank(work, m.start(), m.end())
         take(PATH, "path", lambda m: path_key(m.group(0)))
         take(TICKET, "ticket")
+        for a, b, raw, quarter, said in quarter_hits(work):
+            if said and quarter[1]:
+                items.append((no, "date", raw, raw, orig))
+                work = _blank(work, a, b)
         take(QUARTER, "date")
         for (a, b, raw, cands) in date_hits(work):
             items.append((no, "date", raw, cands, orig))
@@ -1504,12 +1972,14 @@ def extract(text: str, names=frozenset()):
 
 
 def check(rewrite: str, srcs: Sources, names=frozenset(), allow=()):
-    """[(line_no, kind, item, line_text)] for every item in no source, and every "not all" of the sources
-    said as "all" (or cut, or the other way). allow: such claims changed on purpose, as the item prints them."""
+    """[(line_no, kind, item, line_text)] for every item in no source, and every claim of the sources turned
+    round (_flips). allow: such claims changed on purpose, as the item prints them."""
     new, rewrite = [], nfc(rewrite)
     for (no, kind, item, key, line) in extract(rewrite, names):
         if kind == "date" and isinstance(key, list):
             ok = date_ok(key, srcs.dates) or srcs.has_text(item)
+        elif kind == "date":
+            ok = srcs.has_text(key) or srcs.has_quarter(key)
         elif kind in ("number", "percent"):
             ok = bool(key & srcs.numbers)
         elif kind == "quote":
@@ -1528,16 +1998,17 @@ def check(rewrite: str, srcs: Sources, names=frozenset(), allow=()):
     for shown in unsigned(rewrite, srcs.raw):
         no = next((i for i, ln in enumerate(lines, 1) if shown in ln), 1)
         new.append((no, "number", shown, lines[no - 1]))
-    return new + [(no, "negation", claim, lines[no - 1]) for no, claim, _msg in not_all(rewrite, srcs, allow)]
+    return new + [(no, kind, claim, lines[no - 1]) for no, kind, claim, _msg in turned_claims(rewrite, srcs, allow)]
 
 
-def not_all(rewrite, srcs, allow=()):
-    """[(line_no, claim, message)] for each "not all" that check reports as a negation."""
+def turned_claims(rewrite, srcs, allow=()):
+    """[(line_no, kind, claim, message)] for each claim that check reports as turned round: a "not all", a
+    limit, or a "before"."""
     out = []
-    for claim, msg, shown, _how in _universal_flips(srcs.raw, rewrite):
+    for claim, msg, shown, how in _flips(srcs.raw, rewrite):
         if not _allowed(claim, allow):
-            m = re.search(r"\W+".join(map(re.escape, shown.split())), rewrite)
-            out.append((rewrite.count("\n", 0, m.start()) + 1 if m else 1, claim, msg))
+            m = re.search(r"\W+".join(map(re.escape, re.findall(r"\w+", shown))), rewrite)
+            out.append((rewrite.count("\n", 0, m.start()) + 1 if m else 1, FLIP_KINDS[how], claim, msg))
     return out
 
 
@@ -1558,9 +2029,11 @@ def report(new, rewrite_name: str, n_sources: int):
         also = f" (also line {', '.join(map(str, more))})" if more else ""
         out.append(f"  line {no}{also}  {kind}  \"{item}\"")
         out.append(f"      | {line.strip()[:160]}")
-    if any(kind == "negation" for _no, kind, *_rest in rows):
-        out.append('negation: a source says "not all" (every, always) where this text says it of all, or the other '
-                   'way. Changed on purpose: --allow-drop "<the words shown>".')
+    for flip, why in (("negation", 'a source says "not all" (every, always) where this text says it of all'),
+                      ("limit", 'a source says "only" or "some" where this text says it of everyone or all'),
+                      ("order", 'a source says "before" where this text says "after"')):
+        if any(kind == flip for _no, kind, *_rest in rows):
+            out.append(f'{flip}: {why}, or the other way. Changed on purpose: --allow-drop "<the words shown>".')
     out.append("Fix each: cut or correct it, or trace it to a source and pass that source too, or "
                "write [NEED SPECIFIC: what is missing]. Then rerun.")
     return out
@@ -1574,12 +2047,14 @@ def main(argv=None) -> int:
         return budget_main(argv[1:])
     ap = argparse.ArgumentParser(description="Flag facts in a rewrite that no source holds, quotes not in "
                                  "the named speaker's turns and counts that do not match their list. "
-                                 "`deslop_facts.py verify <before> <after>` checks the other direction.")
+                                 "`deslop_facts.py verify <before> <after>` checks the other direction.",
+                                 epilog="Not read, so map each clause yourself: a claim that is also reworded, who did what, "
+                                 "a word swapped for its opposite, certainty, the order of steps.")
     ap.add_argument("rewrite")
     ap.add_argument("sources", nargs="+")
     ap.add_argument("--names", default="", help="extra known names, comma-separated")
     ap.add_argument("--allow-drop", action="append", default=[], metavar="TEXT",
-                    help="a \"not all\" claim changed on purpose, as the negation row shows it; repeatable")
+                    help="a negation, a limit, an order or a direction changed on purpose, as its row shows it; repeatable")
     a = ap.parse_args(argv)
     try:
         text = pathlib.Path(a.rewrite).read_text(encoding="utf-8", errors="replace")
@@ -1588,13 +2063,17 @@ def main(argv=None) -> int:
         print(f"deslop-facts: {e}", file=sys.stderr)
         return 3
     names = known_names(a.names.split(","))
-    new = check(text, Sources(texts), names, a.allow_drop)
+    srcs = Sources(texts)
+    new = check(text, srcs, names, a.allow_drop)
     claims = claim_problems(text, Library(a.sources, pathlib.Path(a.rewrite).resolve().parent))
     # Claims, not tokens: each clause must map to a source clause with no new range, actor,
     # condition or qualifier (deslop_claims.py). No word floor: short text gets it too.
-    added = deslop_claims.check(text, texts)
-    print("\n".join(report(new, a.rewrite, len(texts)) + claim_report(claims)
-                    + deslop_claims.report(added, a.rewrite) + weekday_report(weekday_problems(text))))
+    # A limit lifted on purpose is waived here too: its "anyone" is the same change.
+    waived = [norm(c) for c, *_rest in _flips(srcs.raw, nfc(text)) if _allowed(c, a.allow_drop)] if a.allow_drop else ()
+    added = [r for r in deslop_claims.check(text, texts)
+             if r[1] != "qualifier" or not any(c in norm(r[3]) for c in waived)]
+    print("\n".join(report(new, a.rewrite, len(texts)) + claim_report(claims) + deslop_claims.report(added, a.rewrite)
+                    + order_report(srcs.raw, nfc(text)) + weekday_report(weekday_problems(text))))
     return 1 if new or added or any(c[1] != "note" for c in claims) else 0
 
 
@@ -1644,7 +2123,28 @@ def words(t: str) -> int:
     return len(WORD.findall(t))
 
 
-QTR = re.compile(r"\b(Q[1-4]|H[12])(?:[ \t]?(?:FY[ \t]?'?(\d{4}|\d{2})|'(\d{2})|(20\d{2})))?\b")
+_TIME = re.compile(r"(?:[ \t-]?(?:business|working|calendar|full)[ \t-]|[ \t-])?(second|sec|minute|min|hour|hr|day|week|month|quarter|year|ms|mo|yr|[smhdw])s?\b", re.I)
+# "7 days" said as "a week", "1 hour" as "an hour" or "hourly": the same length of time.
+_SAME_TIME = {("7", "day"): "week", ("3", "month"): "quarter"}
+
+
+def _time_unit(line: str, n):
+    """The unit of time a number counts ("7 days", "2-hour"), in the singular, or None."""
+    m = _TIME.match(line, n.end)
+    return m.group(1).lower() if m else None
+
+
+def _time_said(shown_full: str, after: str, before: str = "") -> bool:
+    """after gives this one-digit length of time in a word: "1 day" as "a day" or "daily", "7 days" as "a week"."""
+    m = re.match(r"(\d)" + _TIME.pattern, shown_full, re.I)
+    if not m:
+        return False
+    unit = {"sec": "second", "min": "minute", "hr": "hour", "yr": "year"}.get(m.group(2).lower(), m.group(2).lower())
+    unit = unit if m.group(1) == "1" else _SAME_TIME.get((m.group(1), unit))
+    if not unit:
+        return False
+    said = rf"\b(?:{unit}|{'dai' if unit == 'day' else unit}ly)\b"  # more of them than before had, its own "1 day" aside
+    return len(re.findall("(?i)" + said, after)) > len(re.findall(r"(?i)(?<!\d[ \t-])" + said, before))
 
 
 def value_facts(text: str, before=True):
@@ -1652,19 +2152,19 @@ def value_facts(text: str, before=True):
 
     before: the text facts may not leave. Its code spans are left to the ident pattern, and a bare
     single digit is left out: it is usually "one bullet, one idea" prose, and demanding its survival
-    would block every legitimate rewrite. $5, 5x and 3k stay in. The after text gives every value."""
+    would block every legitimate rewrite. $5, 5x, 3k and "7 days" stay in. The after text gives every value."""
     facts, values, dates, quarters = {}, set(), [], set()
     heads = table_heads(text.splitlines())
     for i, line in enumerate(text.splitlines()):
         work = LIST_MARK.sub("", line, count=1)
         for rx in (URL, TICKET, FACT_PATH) + ((FACT_IDENT,) if before else ()):
             work = rx.sub(" ", work)
-        for m in list(QTR.finditer(work)):
-            year = _year(m.group(2) or m.group(3) or m.group(4))
-            quarters.add((m.group(1), year))
-            values.update([str(year)] if year else [])
-            facts[m.group(0)] = ("date", (m.group(1), year), m.group(0))
-            work = _blank(work, m.start(), m.end())
+        for a, b, raw, quarter, said in quarter_hits(work):
+            quarters.add(quarter)
+            values.update([str(quarter[1])] if quarter[1] else [])
+            if quarter[1] or not said:
+                facts[raw] = ("date", quarter, raw)
+            work = _blank(work, a, b)
         for a, b, raw, cands in date_hits(work):
             if raw[:1].islower():  # "may 12 customers ask": a verb, not a month
                 continue
@@ -1688,7 +2188,7 @@ def value_facts(text: str, before=True):
             if n.suf in ("st", "nd", "rd", "th"):
                 dates.append((None, None, int(n.core)) if n.core.isdigit() else (None, None, None))
                 facts[n.shown] = ("date", [(None, None, int(n.core))] if n.core.isdigit() else [], n.shown)
-            elif not n.few and (len(n.raw) > 1 or n.cur or n.pct or n.suf == "x" or 1 not in n.by):
+            elif not n.few and (len(n.raw) > 1 or n.cur or n.pct or n.suf == "x" or 1 not in n.by or _time_unit(work, n)):
                 facts[n.shown] = ("pct" if n.pct else "number", n.keys, f"{n.shown} {n.unit}" if n.unit else n.shown)
     return facts, values, dates, quarters
 
@@ -1736,7 +2236,7 @@ def lost_values(before: str, after: str):
         if shown in have:
             continue
         if kind in ("number", "pct"):
-            ok = bool(key & values)
+            ok = bool(key & values) or _time_said(full, after, before)
         elif isinstance(key, tuple):
             ok = any(q == key[0] and (key[1] is None or y == key[1] or (y is None and str(key[1]) in values))
                      for q, y in quarters)
@@ -1759,7 +2259,7 @@ def _dates_said(text: str):
         for _a, _b, raw, cands in date_hits(line):
             y, m, d = cands[0]
             out.append((("slash", m, d) if len(cands) == 2 and cands[0] != cands[1] else (m, d), y, raw))
-        out += [(m.group(1), _year(m.group(2) or m.group(3) or m.group(4)), m.group(0)) for m in QTR.finditer(line)]
+        out += [(*quarter, raw) for _a, _b, raw, quarter, said in quarter_hits(line) if quarter[1] or not said]
     return out
 
 
@@ -1852,6 +2352,44 @@ def name_set(text: str, known=None):
                 continue
             out.add(run)
     return out
+
+
+# Regions written in capitals. Other capitals (API, SSO) are as often a describing word a cut may take.
+REGION = re.compile(r"\b(?:EU|EEA|UK|US|USA|UAE|EMEA|APAC|LATAM|DACH|ANZ)\b(?!\$)")
+_SAME_REGION = {"EU": "europe", "US": "america", "USA": "america", "UK": "britain"}
+_CALENDAR = set(MONTHS) | {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+                          "mon", "tue", "tues", "wed", "thu", "thurs", "fri", "sat", "sun"}
+_NO_ONE_WORD = _CALENDAR | LEAD | {"what", "which", "where", "who", "why", "how", "now", "next", "later", "out", "de", "ask", "note",
+                                          "he", "she", "they", "you", "there", "here", "any", "some", "most", "many", "one", "only"}
+
+
+def one_word_names(text: str, known=None) -> set:
+    """One-word names, read as the added-facts direction reads them: a capitalised word mid-sentence, or a known name.
+    A word the text also writes in lower case ("the Export button", "export") is no name, nor is a weekday, a month or a section's name after "§"."""
+    names = known_names() if known is None else known
+    lowers = set(re.findall(rf"\b[{_LO}][{_LO}'’]*\b", text))
+    out = {item for _no, kind, item, _key, _line in extract(re.sub(r"§ ?\S+", "§", text), names) if kind == "name" and len(item.split()) == 1}
+    for line in re.sub(r"§ ?\S+", "§", text).splitlines():  # "Yesterday Dana approved", "Only Enterprise plans": the name after a capital opener
+        work = LIST_MARK.sub(lambda m: " " * len(m.group(0)), line, 1) if LIST_MARK.match(line) else line
+        for m in MULTI.finditer(work):
+            parts = m.group(0).split()
+            if len(parts) == 2 and at_start(work[:m.start()]) and SINGLE.fullmatch(strip_poss(parts[1])):
+                out.add(strip_poss(parts[1]))
+    out = {w for w in out if w.lower() not in _NO_ONE_WORD and (w.lower() not in lowers or w.lower() in names)}
+    bare = FACT_IDENT.sub(" ", FACT_PATH.sub(" ", URL.sub(" ", text)))
+    return out | set(REGION.findall(bare))
+
+
+def name_held(name: str, after: str, before: str = "") -> bool:
+    """The one-word name is in after, in any case; a region also spelled out ("EU" as "Europe")."""
+    if name in _SAME_REGION or REGION.fullmatch(name):  # "us" is no US
+        same = _SAME_REGION.get(name)
+        dotted = ".".join(name)
+        return (stands_in(name, after) or dotted in after or (name == "USA" and stands_in("US", after))
+                or bool(same and same in after.lower() and same not in before.lower()))
+    if name == "Free" and re.search(r"(?i)\bpaid\b", after) and not re.search(r"(?i)\bpaid\b", before):  # "all plans except Free": "every paid plan"
+        return True
+    return stands_in(name.lower(), after.lower(), "name")
 
 
 # Ordinary words a hype title capitalises ("Group By Is Here!", "Welcome ... Today!"): never a name there.
@@ -1987,10 +2525,11 @@ def verify(before: str, after: str, floor: float = DEFAULT_FLOOR, allow_drop=(),
             return holds_code(path_key(_norm(v)), after_paths)
         return holds_code(_norm(v), after_n) if kind == "ident" else stands_in(_norm(v), after_n, kind)
     gone = {kind: {v: v for v in vs if not held(kind, v)} for kind, vs in fb.items()}
+    gone.setdefault("name", {}).update({v: v for v in one_word_names(before) if not name_held(v, after_n, before)})
     for kind, vs in lost_values(before, after).items():
         gone.setdefault(kind, {}).update(vs)
-    gone["negation"] = {f'{msg}; on purpose: --allow-drop "{claim}"': claim
-                        for claim, msg, _shown, _how in _universal_flips(before, after)}
+    for claim, msg, _shown, how in _flips(before, after):
+        gone.setdefault(FLIP_KINDS[how], {})[f'{msg}; on purpose: --allow-drop "{claim}"'] = claim
     gone["quote"] = {q: q for q in quote_facts(before) if locate(after_words, q)[0] is None}
     lost_total = 0
     for kind in sorted(gone):
@@ -2032,6 +2571,7 @@ def verify(before: str, after: str, floor: float = DEFAULT_FLOOR, allow_drop=(),
         lines.append(f"A DATE MAY HAVE MOVED TO ANOTHER ITEM ({len(moved)}), a note, not a failure:")
         lines += [f"    {m}" for m in moved]
         lines.append("Read each item with one of these dates against the before text and put a moved date back.")
+    lines.extend(order_report(before, after))
     lines.extend(weekday_report(weekday_problems(after, today)))
 
     if lost_total or qlost:
