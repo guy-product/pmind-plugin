@@ -11,12 +11,29 @@ tests; make_brain() copies it into a brain with an install record, as deploy.sh 
 templates come from the real engine; the rest are one-line stand-ins, so the tests never depend
 on files other work is changing.
 """
-import pathlib, shutil, subprocess, sys
+import os, pathlib, shutil, subprocess, sys
+
+# The tests' own git repos never read this user's git settings (signing, hooks, merge rules), and startup is on.
+os.environ.update({"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
+os.environ.pop("PM_BRAIN_STARTUP", None)
 
 HERE = pathlib.Path(__file__).resolve().parent
 ENGINE = HERE.parents[2]
 SCRIPTS = ENGINE / "core" / "scripts"
 TEMPLATES = HERE / "fixtures" / "templates"
+
+
+def rmtree(path, ignore_errors=True):
+    """shutil.rmtree that also deletes git's read-only files on Windows."""
+    def writable(fn, p, _exc):
+        try:
+            os.chmod(p, 0o700)
+            fn(p)
+        except OSError:
+            if not ignore_errors:
+                raise
+    shutil.rmtree(path, **({"onexc": writable} if sys.version_info >= (3, 12) else {"onerror": writable}))
+
 
 # The engine ships blank config templates: its company name is still the <...> placeholder. A brain
 # setup has filled (a real name, or none) and a brain upgrade.py has run in (it has an install record) are not.
@@ -45,6 +62,7 @@ TEMPLATE_FILES = [
     "company/product-terms.md",
     "company/prototype.md",
     "knowledge/data/schema-notes.md",
+    "knowledge/org/recurring-reads.md",
     "knowledge/org/team.md",
     "knowledge/strategy.md",
     "personal/PERSONAL.md",

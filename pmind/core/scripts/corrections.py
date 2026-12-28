@@ -1172,14 +1172,25 @@ def skill_of(rel: str) -> str:
     return pathlib.PurePosixPath(rel).stem
 
 
+APPLIED_NOTE = re.compile(r"^<!-- applied (\d{4}-\d{2}-\d{2}), lesson picks: ([\d, ]+) -->\s*$", re.M)
+
+
+def applied_lessons(draft: str) -> dict:
+    """{pick number: date} of the lesson picks the draft's own notes say were applied: a second run would raise
+    the lesson's count again."""
+    return {int(n): m.group(1) for m in APPLIED_NOTE.finditer(draft) for n in re.findall(r"\d+", m.group(2))}
+
+
 def apply_picks(brain: pathlib.Path, draft_path: pathlib.Path, picks: list, today: str, dry: bool = False) -> tuple:
     """Apply the owner's picks of a corrections draft. Returns (exit code, report lines). Writes only the files
-    the picks name, and only when every pick number exists."""
+    the picks name, and only when every pick number exists. A lesson pick is noted in the draft, and a pick the
+    draft notes as applied is skipped."""
     try:
         draft = draft_path.read_text(encoding="utf-8-sig")
     except OSError:
         return 2, [f"apply: {draft_path}: no readable draft"]
     found, twice = read_pick_lines(draft)
+    picks = list(dict.fromkeys(picks))     # --pick 1,1 is one pick
     twice = [n for n in picks if n in twice]
     if twice:
         return 2, [f"apply: {draft_path.name} has more than one pick {', '.join(map(str, twice))}: renumber the draft"]
@@ -1188,6 +1199,7 @@ def apply_picks(brain: pathlib.Path, draft_path: pathlib.Path, picks: list, toda
         return 2, [f"apply: no pick {', '.join(map(str, missing))} in {draft_path.name} (it has {len(found)})"]
     note = f"applied {today}, {draft_path.stem} pick"
     files, changed, memory, rules, skipped = {}, [], [], [], []
+    before_now, lessons, unnoted = applied_lessons(draft), [], ""
 
     def load(p: pathlib.Path, rel: str):
         if p not in files:
@@ -1208,6 +1220,9 @@ def apply_picks(brain: pathlib.Path, draft_path: pathlib.Path, picks: list, toda
             continue
         if pk["kind"] == "unknown":
             skipped.append(f"{n}. not a Recurred, lesson or new rule pick: {text[:120]}")
+            continue
+        if pk["kind"] == "lesson" and n in before_now:
+            skipped.append(f"{n}. {pk['file']}: already applied on {before_now[n]} (the draft's own note)")
             continue
         p = inside(brain, pk["file"])
         if p is None:
@@ -1237,6 +1252,8 @@ def apply_picks(brain: pathlib.Path, draft_path: pathlib.Path, picks: list, toda
             changed = [(m, f, ln + grew if f == pk["file"] and ln > at else ln, x, y) for m, f, ln, x, y in changed]
         for ln, before, after in ch:
             changed.append((n, pk["file"], ln, before, after))
+        if pk["kind"] == "lesson":
+            lessons.append(n)
     written = []
     for p, lines in files.items():
         if lines is None or not any(c[1] == p.relative_to(brain.resolve()).as_posix() for c in changed):
@@ -1245,6 +1262,14 @@ def apply_picks(brain: pathlib.Path, draft_path: pathlib.Path, picks: list, toda
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes("".join(lines).encode("utf-8"))
         written.append(p.relative_to(brain.resolve()).as_posix())
+    if lessons and not dry:
+        raw = draft_path.read_bytes()
+        nl = b"\r\n" if b"\r\n" in raw else b"\n"
+        line = f"<!-- applied {today}, lesson picks: {', '.join(map(str, lessons))} -->".encode()
+        try:
+            draft_path.write_bytes(raw + (b"" if raw.endswith(b"\n") else nl) + nl + line + nl)
+        except OSError as e:
+            unnoted = f"NOT noted in {draft_path.name} ({e.strerror}): do not apply pick {', '.join(map(str, lessons))} again, it would count twice"
     out = [f"apply: {draft_path.name}, picks {', '.join(map(str, picks))}" + (" (dry run, nothing written)" if dry else "")]
     out.append(f"Lines changed ({len(changed)}):")
     for n, rel, ln, before, after in changed:
@@ -1261,6 +1286,8 @@ def apply_picks(brain: pathlib.Path, draft_path: pathlib.Path, picks: list, toda
     if skipped:
         out.append("Skipped, nothing changed:")
         out += [f"- {x}" for x in skipped]
+    if lessons and not dry:
+        out.append(unnoted or f"Noted in {draft_path.name} as applied: {', '.join(map(str, lessons))}")
     out.append(f"Files {'it would write' if dry else 'written'}: {', '.join(written) if written else 'none'}")
     return 0, out
 
@@ -1284,6 +1311,8 @@ def apply_counts(brain: pathlib.Path, draft_path: pathlib.Path, today: str, dry:
     for ln in draft.splitlines():
         m = COUNT_LINE.match(ln)
         if not m:
+            if re.match(r"\s*[-*]\s+bump\s", ln, re.I):
+                skipped.append(f"{ln.strip()[2:].strip()[:90]}: not in the Counts form")
             continue
         ref, verdict, sid = m.group(1), m.group(2).lower(), m.group(3)
         try:

@@ -6,6 +6,7 @@ What to say, and what runs. Terms such as task type: [the overview](./how-it-wor
 | --- | --- |
 | "load the brain", `/load` | Load, sync with your private `origin`, check `upstream` for a new version, due reads, orientation |
 | "save", `/save` | Route to canonical files, done log, commit |
+| "carry on", "where were we", `/catchup` | The newest handoff note, then what changed since it |
 | "tighten this", "deslop", `/deslop` | Six-stage cut (stages 0 to 5) with fact check and fresh review |
 | "set up my brain", `/start` | Explains the brain, asks the setup questions, fills the config |
 | "connect my tools", `/connect` | Asks which tools you use, one kind at a time, into COMPANY.md § Work tools |
@@ -47,7 +48,7 @@ What to say, and what runs. Terms such as task type: [the overview](./how-it-wor
 
 ## A week
 
-- Once: `core/scripts/start.py` asks the setup questions after the clone; `/start` reruns them, `/connect` names your tools
+- Once: after the clone and `deploy.sh` ([`install.md`](./install.md)), `core/scripts/start.py` asks the setup questions; `/start` reruns them, `/connect` names your tools
 - Every session: `/load`, work, `/save`
 - Each new call, meeting or doc: `/ingest`; before a stakeholder talk: `/prep`
 - At `/load`, if set in PERSONAL.md § Cadence settings: each due row of [`../knowledge/org/recurring-reads.md`](../knowledge/org/recurring-reads.md) (chat mentions, meeting ingest, open-items check, release notes, competitor refresh)

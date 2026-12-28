@@ -11,7 +11,7 @@ import json, os, pathlib, re, shutil, subprocess, sys, tempfile, unittest
 HERE = pathlib.Path(__file__).resolve().parent
 ENGINE = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-from _fixture import IN_ENGINE  # noqa: E402
+from _fixture import IN_ENGINE, rmtree  # noqa: E402
 STARTUP = ENGINE / "core" / "scripts" / "startup.py"
 KEEP = os.environ.get("PM_BRAIN_TEST_TMP")
 TODAY = "2027-02-10"
@@ -132,7 +132,7 @@ class Brain:
 
     def cleanup(self):
         if not KEEP:
-            shutil.rmtree(self.top, ignore_errors=True)
+            rmtree(self.top, ignore_errors=True)
 
 
 def snapshot(folder):
@@ -554,7 +554,7 @@ class HookEntryTest(unittest.TestCase):
         if not bash:
             self.skipTest("no bash")
         tmp = pathlib.Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.addCleanup(rmtree, tmp, ignore_errors=True)
         for name, body in (("old", 'case "$*" in *version_info*) exit 1 ;; esac'),
                            ("new", 'case "$*" in *startup.py*) echo "ran with $(cat)" ;; esac')):
             (tmp / name).mkdir()
@@ -622,7 +622,7 @@ class OutsideCopiesTest(unittest.TestCase):
         self.claude.mkdir(parents=True)
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        rmtree(self.tmp, ignore_errors=True)
 
     def record(self, items):
         key = self.brain.resolve().as_posix()
@@ -710,7 +710,7 @@ class StartListsTest(unittest.TestCase):
         spec.loader.exec_module(self.m)
         self.brain = tmpdir()
         if not KEEP:
-            self.addCleanup(shutil.rmtree, self.brain, True)
+            self.addCleanup(rmtree, self.brain, True)
         for rel, text in self.FILES.items():
             f = self.brain / rel
             f.parent.mkdir(parents=True, exist_ok=True)
@@ -763,6 +763,9 @@ class StartListsTest(unittest.TestCase):
             g("commit", "-q", "--allow-empty", "-m", msg)
         deploy = g("rev-parse", "HEAD")
         g("commit", "-q", "--allow-empty", "-m", "My first note")
+        t = self.m.commits_block(self.brain, {})   # no upstream ref yet: only the deploy commit cuts the history
+        self.assertIn("My first note", t)
+        self.assertNotRegex(t, "pmind fix|Deploy the brain")
         later = g("commit-tree", f"{deploy}^{{tree}}", "-p", deploy, "-m", "pmind fix three")
         g("update-ref", "refs/remotes/upstream/main", later)
         g("merge", "-q", "--no-edit", later)

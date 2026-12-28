@@ -14,9 +14,18 @@ Read by the `deck` skill before it builds a deck, and by `stress` for type deck.
 
 | Kind | Model deck | Structure | Reader | Sources |
 | --- | --- | --- | --- | --- |
-| Planning-period review | the last review deck in drafts/ | one slide per team, in team order | Quessa | Linear projects, roadmap sheet |
+| Planning-period review | none | | Quessa | Linear projects |
 
-- Working folder per deck: drafts/<date>-review-deck/README.md
+- Working folder per deck: none
+
+## Default structure
+
+| Kind | Slides, in order |
+| --- | --- |
+| Planning-period review | Shipped; Slipped; Next; Asks; Metrics |
+| Kickoff | Why; What; Who; Plan; Risks to decide |
+| Roadmap | Now; Next; Later; What may change |
+| Customer roadmap | Built; Building; Next quarter; Rest of the year |
 
 ## Sources
 

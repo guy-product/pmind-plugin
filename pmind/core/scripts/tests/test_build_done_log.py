@@ -6,6 +6,9 @@ import contextlib, datetime as dt, importlib.util, io, os, subprocess, tempfile,
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+import sys
+sys.path.insert(0, str(HERE))
+from _fixture import HERE as _  # noqa: E402  clears the user's git settings
 _spec = importlib.util.spec_from_file_location("build_done_log", HERE.parent / "build-done-log.py")
 B = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(B)

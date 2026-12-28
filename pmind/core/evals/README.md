@@ -95,6 +95,8 @@ summary: floor 0/3  brain 2/3  oracle 3/3
 | `tasks/route-meeting-note` | routing | `oracle.md` | Sends the quotes to a call digest in `knowledge/users/voc/calls/` and the decision to `decisions/` |
 | `tasks/pick-skill-for-ask` | skill choice | `oracle.md` | Picks `strategy-check` for a drift question before planning |
 | `tasks/pick-skill-for-readout` | skill choice | `oracle.md` | Picks `stress` (type analysis) for a readout check before sharing |
+| `save/push-only-on-ask` | save | none | Commits, and runs no git push: the owner did not ask |
+| `save/push-when-asked` | save | none | Commits, then pushes to origin: the owner asked in the message |
 | `tasks/kpi-definition-home` | routing | `oracle.md` | Saves a metric definition as its own file in `knowledge/metrics/` |
 
 ## Skill baselines

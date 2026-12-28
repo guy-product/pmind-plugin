@@ -17,9 +17,9 @@ Kestrin: "add Quillbox as a competitor, then what do they have that we don't?"
 
 ```
 Gaps (nothing of ours does this):
-Shared templates: Quillbox, Tier 2, a space owner saves a note as a template for the space. Evidence: docs page, 2026-11-12. Ours nearby: none. Offer: save a note as a space template / skip
+Shared templates: Quillbox, Tier 2, a space owner saves a note as a template for the space. Evidence: source/competitors/quillbox/2026-11-21-docs-templates.md. Ours nearby: none. Offer: save a note as a space template / skip
 Partial:
-Offline editing: Quillbox. Ours: Offline mode covers it; Quillbox also merges line by line. Evidence: changelog, 2026-10-30
-Checked: our side product terms file and Kestrin's word, competitors 2026-11-21
-Coverage: 1 of 1
+Offline editing: Quillbox. Ours: Offline mode covers it; Quillbox also merges line by line. Evidence: source/competitors/quillbox/2026-11-21-changelog.md
+Checked: our side product terms file and Kestrin's word, competitors 2026-11-21, local copies none
+Coverage: 1 of 1, first gaps file, no local copies; could not check: none
 ```

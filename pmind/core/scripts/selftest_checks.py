@@ -284,8 +284,13 @@ def inbox_problems(inbox):
     if not index.is_file():
         return [f"inbox: no {INBOX_INDEX} in {inbox}; none of its {len(rules)} rules load"], len(rules)
     text = index.read_text("utf-8")
+    # The owner's own CLAUDE.md loads in every session too: a link there to <memory folder>/<file> counts.
+    home = pathlib.Path.home()
+    own = "\n".join(p.read_text("utf-8", errors="replace").replace("\\", "/")
+                    for p in (home / "CLAUDE.md", home / ".claude" / "CLAUDE.md") if p.is_file())
     return [f"inbox: {f.name} has no line in {INBOX_INDEX}" for f in rules      # reply.md is not in-reply.md
-            if not re.search(rf"(?<![\w.-]){re.escape(f.name)}(?![\w-])", text)], len(rules)
+            if not re.search(rf"(?<![\w.-]){re.escape(f.name)}(?![\w-])", text)
+            and f"/{inbox.name}/{f.name})" not in own], len(rules)
 
 
 def check_rules(root, inbox=None):

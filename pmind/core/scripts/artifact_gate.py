@@ -389,8 +389,9 @@ def scan(text: str, rows, config: dict, place: str = "ship", path: pathlib.Path 
 
 
 def main(argv=None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="artifact_gate.py", add_help=True)
     ap.add_argument("files", nargs="*")
     ap.add_argument("--config")

@@ -18,7 +18,7 @@ Kestrin: "are we drifting?"
 `drafts/2026-11-21-strategy-check.md`, and the reply:
 
 ```
-1. "Non-goal: no phone-first features this year" | 2 items | the phone conflict copy work sits in Next with no stated override
-2. Watch: shared templates, 1 competitor source, presses "Priority 2: team workflows"
+1. "Non-goal: no phone-first features this year" | 2 items | the phone conflict copy work sits in Next with no stated override (Observation, decisions/2026-11-06-offline-edits-keep-both.md)
+2. Watch: shared templates, 1 competitor source, presses "Priority 2: team workflows" (Observation, source/competitors/quillbox/2026-11-21-docs-templates.md)
 Should I make any of these edits to the strategy? Say which, or none.
 ```

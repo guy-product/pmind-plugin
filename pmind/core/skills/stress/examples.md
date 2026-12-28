@@ -16,10 +16,10 @@ Kestrin: "stress test drafts/2026-11-07-prd-offline-edits.md"
 ## What came back
 
 ```
-1. Success criteria "works well offline" cannot be marked pass or fail (reader check 7)
-2. Why names Larkspur Tutoring with no source line for its ask (fact check 1)
-3. What says "merge or keep both", an open "or" (reader check 2)
-Call for Kestrin: A keep both versions  B merge by line. Pick: A, per the 2026-11-06 decision
+1. How leaves the pick open: "store the copy as a new note or as a hidden revision, TBD" (reader check 2, T17). Your call: A "write it as a new note in the same space"  B "keep it as a hidden revision". Pick: A
+2. Success criterion "conflicts feel less scary" cannot be marked pass or fail (reader check 7). Fix: "A conflict copy sits in the same space as its note, named after the person who made it"
+3. Desired outcome names one customer, "so Fernhill stops losing work" (T2). Fix: "No one loses work they did offline, even when someone else changed the same note"
+Two more in the full report (4, 5); 1 dropped: how Sync stores the copy, the team's call
 ```
 
 ## The receipt

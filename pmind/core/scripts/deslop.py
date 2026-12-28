@@ -865,8 +865,9 @@ def flag_banlist_words(text):
 
 def flag_chatbot_lines(text):
     """A chatbot phrase in a sentence that says more: the phrase goes, the fact stays, so a person cuts it."""
+    masked = S.fence_mask(text)
     for n, line in enumerate(_hold(text)[0].split("\n"), 1):
-        m = STOCK.search(line)
+        m = None if n in masked else STOCK.search(line)
         if m:
             yield n, text.split("\n")[n - 1].strip()[:90], f"'{m.group(0)}': cut the stock phrase, keep any fact beside it"
 
@@ -1098,7 +1099,7 @@ def rewrite(text, fmt="md", dest="internal", marker="*", bare=True, style=None, 
     bom, text = _split_bom(text)
     front = ""
     if fmt == "md":
-        fm = re.match(r"---[ \t]*\n.*?\n---[ \t]*(?:\n|$)", text, re.S)
+        fm = re.match(r"---[ \t]*\r?\n.*?\r?\n---[ \t]*(?:\r?\n|$)", text, re.S)
         if fm:
             front, text = fm.group(0), text[fm.end():]
     counts, original = {}, text
@@ -1664,7 +1665,10 @@ def main(argv):
             rc = max(rc, 2)
             continue
         try:
-            src = p.read_text("utf-8")
+            with open(p, encoding="utf-8", newline="") as fh:
+                src = fh.read()
+            crlf = src.count("\r\n") * 2 > src.count("\n")  # worked on as LF text, written back with the line end most lines use
+            src = src.replace("\r\n", "\n")
         except Exception as err:
             print(f"deslop: could not read {p}: {err}", file=sys.stderr)
             rc = max(rc, 2)
@@ -1685,13 +1689,13 @@ def main(argv):
                 print(f"deslop: {p} is report-only. Rewriting it would edit the code inside it. "
                       f"Fix the source or the generator, then rebuild.", file=sys.stderr)
         elif not check_only and new != src:
-            with open(p, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(new)
+            with open(p, "w", encoding="utf-8", newline="") as fh:
+                fh.write(new.replace("\n", "\r\n") if crlf else new)
         head = S.head_text(p) if since_head else None
         n = report(str(p), before, new, applied, flags, skipped=skipped, dest=dest, fmt=fmt,
                    head=head, check_only=check_only)
         if not write and applied and p.suffix.lower() in FIX_EXT:
-            print(f"not written: run deslop.py --write {p} to apply the rewrites", file=sys.stderr)
+            print(f"not written: run deslop.py --write \"{p}\" to apply the rewrites", file=sys.stderr)
         # A rewrite still waiting to be applied is slop that remains, same as a flag: --check, or HTML.
         if n or (applied and (check_only or fmt == "html")):
             rc = max(rc, 1)

@@ -4,7 +4,7 @@ The agent briefs and optional setups for [`SKILL.md`](./SKILL.md) steps 7 and 8.
 
 ## Build brief
 
-Full brief for worktree rounds. Default mode drops the Worktree, Flags and Commit lines and writes `drafts/prototypes/<slug>.html` instead.
+Full brief for worktree rounds. Default mode drops the Worktree, Flags and Commit lines and writes `drafts/prototypes/<slug>.html` instead. App copy on with worktree rounds off: drop the Worktree line and the "Never edit the base folder" sentence; the product repo stays read only.
 
 ```text
 You are a subagent. Do not load the brain AGENTS.md or INDEX.md. Em dashes per PERSONAL.md § Writing taste.

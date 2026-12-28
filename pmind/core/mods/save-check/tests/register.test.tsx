@@ -507,7 +507,7 @@ test('a shell call that only reads a folder with older uncommitted changes does 
   const root = `${TMP}/v9`
   // eta had uncommitted changes before the session's command, and the command only reads it.
   pluginWorld(on, root, { eta: '0.1.0' }, { dirty: dir => (dir.endsWith('/eta') ? ' M hooks/register.ts\n' : '') })
-  await $.tool.call({ tool: 'Bash', command: 'cat mods/eta/README.md' } as never)
+  await $.tool.call({ tool: 'Bash', command: 'cat core/mods/eta/README.md' } as never)
   await endTurn($)
   const note = (await nextPrompt($)).join('\n')
   expect(note).not.toContain('eta still')

@@ -159,14 +159,20 @@ WRITING_CHOICES = {
 }
 
 
-def choice(value: str | None, key: str) -> str:
+def choice(value: str | None, key: str, warn=None) -> str:
     """A Writing taste value read as one of WRITING_CHOICES[key] (its first words), else the default.
     "as in the template" reads as template. Any non-letter may follow the choice, so "on ask. Run
-    /deslop only when ..." reads as on ask."""
-    v = (clean(value) or "").lower().strip('"').strip()
+    /deslop only when ..." reads as on ask. Em dashes "none", "never", "no" or 0, alone, reads as zero. Any other
+    value is named to warn with its setting, and the default stands."""
+    v = unsourced(value or "").lower().strip('"`').strip()
+    if key == "emDashes" and re.fullmatch(r"(?:none|never|no|0|no em dashes)[.!]?", v):
+        return "zero"
     for c in WRITING_CHOICES[key]:
         if re.match(rf"{re.escape(c)}(?![a-z])", v) or (c == "template" and "template" in v):
             return c
+    if warn and v and not re.fullmatch(r"<[^>]*>", v):
+        label = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", key).lower()
+        warn(f"PERSONAL.md § Writing taste, {label}: {v!r} is not one of {', '.join(WRITING_CHOICES[key])}; read as {DEFAULT_WRITING[key]}")
     return DEFAULT_WRITING[key]
 
 
@@ -712,7 +718,7 @@ def agent_types(brain: Path) -> list[str]:
 
 
 def number(value: str | None, default: int) -> int:
-    m = re.search(r"\d+", value or "")
+    m = re.search(r"\d+", unsourced(value or ""))  # never the year in the value's source note
     return int(m.group(0)) if m else default
 
 
@@ -1143,18 +1149,18 @@ def generate(brain: Path, warn=lambda msg: None, live_tools: list[str] | None = 
             "sendTools": send_tools(chat_prefix, chat_name, live_tools, warn),
         },
         "writing": {
-            "emDashes": choice(field(taste, "Em dashes"), "emDashes"),
+            "emDashes": choice(field(taste, "Em dashes"), "emDashes", warn),
             "bareLines": yes(field(taste, "Bare lines"), DEFAULT_WRITING["bareLines"]),
-            "bulletPeriods": choice(field(taste, "Bullet periods"), "bulletPeriods"),
+            "bulletPeriods": choice(field(taste, "Bullet periods"), "bulletPeriods", warn),
             "bulletCeiling": number(field(tight, "Bullet ceiling"), DEFAULT_WRITING["bulletCeiling"]),
             "floorPercent": number(field(tight, "Floor"), DEFAULT_WRITING["floorPercent"]),
             "draftTargetPercent": number(field(tight, "Draft target"), DEFAULT_WRITING["draftTargetPercent"]),
-            "emoji": choice(field(taste, "Emoji"), "emoji"),
-            "exclamation": choice(field(taste, "Exclamation marks"), "exclamation"),
-            "semicolons": choice(field(taste, "Semicolons"), "semicolons"),
-            "prdHeaders": choice(field(taste, "PRD headers"), "prdHeaders"),
+            "emoji": choice(field(taste, "Emoji"), "emoji", warn),
+            "exclamation": choice(field(taste, "Exclamation marks"), "exclamation", warn),
+            "semicolons": choice(field(taste, "Semicolons"), "semicolons", warn),
+            "prdHeaders": choice(field(taste, "PRD headers"), "prdHeaders", warn),
             "neverWords": never_words(field(taste, "Words I never use")),
-            "deslop": choice(field(taste, "De-slop"), "deslop"),
+            "deslop": choice(field(taste, "De-slop"), "deslop", warn),
         },
         "index": index_cap(brain),
         "fanOut": fan_out(personal.get("Agents", "")),
@@ -1542,8 +1548,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"make_config: warning: {w}", file=sys.stderr)
     for p in [] if quiet else problems:
         print(f"make_config: {'FAILED' if args.check else 'warning'}: {p}", file=sys.stderr)
-    fix = f"{PY} {Path(__file__).resolve()} --brain {brain}" + "".join(
-        f" {flag} {value}" for flag, value in (("--person", args.person), ("--company", args.company),
+    fix = f'{PY} "{Path(__file__).resolve()}" --brain "{brain}"' + "".join(
+        f' {flag} "{value}"' for flag, value in (("--person", args.person), ("--company", args.company),
                                                ("--out", args.out)) if value)
 
     if args.stdout:
@@ -1554,7 +1560,10 @@ def main(argv: list[str] | None = None) -> int:
         if current != text:
             print(f"make_config: {path} is {'missing' if current is None else 'stale'}; run {fix}")
             return 1
-        checks, rows_text, _ = merged_checks(path, args.home)
+        checks, rows_text, bad = merged_checks(path, args.home)
+        for b in [] if quiet else bad:
+            print(f"make_config: FAILED: {checks.name}: {b}", file=sys.stderr)
+        problems += bad
         have = checks.read_text(encoding="utf-8") if checks.exists() else None
         if rows_text is not None and have != rows_text:
             print(f"make_config: {checks} is {'missing' if have is None else 'stale'}; run {fix}")

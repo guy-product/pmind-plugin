@@ -257,11 +257,11 @@ def saved_outputs(case_dir, mode, results):
 
 def run_mode(mode, selected, do_run, results):
     """Run (optional) and grade one mode.
-    Returns graded, passed, run errors, fixed, broken, skipped, cost in USD."""
+    Returns graded, passed, run errors, fixed, broken, skipped, cost in USD, {case: passed}."""
     print(f"[{mode}]")
     graded = passed = errors = skipped = 0
     cost = 0.0
-    fixed, broken = [], []
+    fixed, broken, by_case = [], [], {}
     for c in selected:
         name = case_key(c)
         if mode == "oracle" and not spec_of(c).get("oracle"):
@@ -287,6 +287,7 @@ def run_mode(mode, selected, do_run, results):
         text = outs[-1].read_text("utf-8")
         n, fails = grade(c, text)
         graded += 1
+        by_case[name] = not fails
         before, change = None, ""
         if len(outs) > 1:
             prev = outs[-2].read_text("utf-8")
@@ -309,7 +310,7 @@ def run_mode(mode, selected, do_run, results):
           + (f" ({', '.join(broken)})" if broken else "")
           + (f"; skipped {skipped}" if skipped else "")
           + (f"; cost ${cost:.4f}" if do_run else ""))
-    return graded, passed, errors, fixed, broken, skipped, cost
+    return graded, passed, errors, fixed, broken, skipped, cost, by_case
 
 
 def plan(modes, selected):
@@ -329,15 +330,17 @@ def plan(modes, selected):
 
 
 def summary(totals, do_run=False):
-    rate = {m: t[1] / t[0] for m, t in totals.items() if t[0]}
     print("summary: " + "  ".join(f"{m} skipped" if t[5] and not t[0] else f"{m} {t[1]}/{t[0]}"
                                    for m, t in totals.items()))
     if do_run:
         print("  cost: " + "  ".join(f"{m} ${t[6]:.4f}" for m, t in totals.items())
               + f"  total ${sum(t[6] for t in totals.values()):.4f}")
-    if {"floor", "brain", "oracle"} <= rate.keys() and rate["oracle"] > rate["floor"]:
-        gap = (rate["brain"] - rate["floor"]) / (rate["oracle"] - rate["floor"])
-        print(f"  brain closes {gap:.0%} of the floor-to-oracle gap")
+    if set(MODES) <= totals.keys():  # only the cases graded in all three: a case with no oracle would tilt the line
+        shared = set.intersection(*(set(totals[m][7]) for m in MODES))
+        won = {m: sum(totals[m][7][c] for c in shared) for m in MODES}
+        if won["oracle"] > won["floor"]:
+            gap = (won["brain"] - won["floor"]) / (won["oracle"] - won["floor"])
+            print(f"  brain closes {gap:.0%} of the floor-to-oracle gap ({len(shared)} cases graded in all three modes)")
     if "brain" in totals:
         fixed, broken = totals["brain"][3], totals["brain"][4]
         verdict = f"broke {len(broken)}: {', '.join(broken)}" if broken else (
@@ -356,6 +359,10 @@ def main(argv):
         n, fails = grade(pathlib.Path(args[1]), pathlib.Path(args[2]).read_text("utf-8"))
         print(f"{n - len(fails)}/{n} graders passed" + (f"; failed: {', '.join(fails)}" if fails else ""))
         return 1 if fails else 0
+    bare = [f for f in ("--mode", "--case", "--results") if f in args and args[args.index(f) + 1:args.index(f) + 2] in ([], ["--run"], ["--plan"])]
+    if bare or "--grade-file" in args:
+        print(f"{bare[0]} needs a value" if bare else "usage: run_evals.py --grade-file CASE_FOLDER OUTPUT_FILE, and nothing else")
+        return 2
     mode = args[args.index("--mode") + 1] if "--mode" in args else "brain"
     if mode not in MODES + ("all",):
         print(f"unknown mode {mode}; use floor, brain, oracle or all")

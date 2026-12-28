@@ -60,8 +60,9 @@ class MissingSetTest(unittest.TestCase):
         gone = pathlib.Path(tempfile.gettempdir()) / "no-such-folder" / "set.jsonl"
         self.check(sys.executable, HERE.parent / "correction_judge.py", "score", "--out", gone.parent, "--gold", gone)
         self.check(sys.executable, checks / "score_rows.py", "--set", gone)
-        self.check("node", checks / "score_corrections.mjs", "--gold", gone)
-        self.check("node", checks / "score_opens.mjs", "--set", gone)
+        if shutil.which("node"):
+            self.check("node", checks / "score_corrections.mjs", "--gold", gone)
+            self.check("node", checks / "score_opens.mjs", "--set", gone)
         self.assertFalse(gone.parent.exists(), "nothing is written when the set is missing")
 
 

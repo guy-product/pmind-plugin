@@ -7,6 +7,8 @@ import contextlib, io, json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from _fixture import HERE as _  # noqa: E402  clears the user's git settings
 sys.path.insert(0, str(HERE.parent))
 
 import corrections as C  # noqa: E402

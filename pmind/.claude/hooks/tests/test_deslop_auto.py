@@ -82,12 +82,12 @@ class PromptTest(unittest.TestCase):
         self.assertTrue(self.run_hook("prompt", {"prompt": internal}), "always still fires on it")
         for p in (internal, "Draft an email to Noa"):
             self.assertEqual(self.run_hook("prompt", {"prompt": p}, mode="on release"), [], p)
-        self.assertEqual(self.run_hook("prompt", {"prompt": "<task-notification>Write the post</task-notification>"}), [])
+        self.assertEqual(self.run_hook("prompt", {"prompt": "<task-notification>Background command completed. Update the status message.</task-notification>"}), [])
         self.assertNotIn("run /deslop", "".join(self.run_hook("prompt", {"prompt": "Draft a message to the coordinator agent"})))
 
     def test_paths_are_absolute_outside_the_brain(self):
         # The home settings run this hook in every project; brain-relative paths name nothing there.
-        root = D.ROOT.as_posix()
+        root = json.dumps(D.ROOT.as_posix())[1:-1]   # as the hook prints it, in JSON
         other = tempfile.mkdtemp()
         slack = {"tool_name": "mcp__slack__slack_post_message", "tool_input": {"text": PROSE},
                  "transcript_path": "nope", "session_id": "t"}
@@ -388,6 +388,7 @@ class PreToolTest(unittest.TestCase):
     def test_reads_and_short_fields_pass(self):
         self.assertIsNone(self.deny("mcp__slack__slack_post_message", {"channel_id": "C1", "text": "done, thanks"}))
         self.assertIsNone(self.deny("mcp__slack__slack_get_channel_history", {"channel_id": "C1"}))
+        self.assertIsNone(self.deny("mcp__slack__slack_search_public", {"query": PROSE}))
         self.assertIsNone(self.deny("mcp__linear__update_issue", {"id": "X-1", "state": "Done"}))
         self.assertIsNone(self.deny("mcp__claude-in-chrome__form_input", {"value": PROSE}))
         self.assertIsNone(self.deny("mcp__plugin_claude-platform_docs__post_query", {"q": PROSE}))

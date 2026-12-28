@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import sys
 import tempfile
@@ -401,6 +402,17 @@ class MakeConfigTest(unittest.TestCase):
                          ("allowed", False, "keep", "template", []))
         for raw, want in (("zero", "zero"), ("avoid", "avoid"), ("Allowed", "allowed"), ("<x>", "allowed"), ("nonsense", "allowed")):
             self.assertEqual(make_config.choice(raw, "emDashes"), want, raw)
+        said: list[str] = []
+        for raw, want in (("none", "zero"), ("Never", "zero"), ("no (Pat, 2026-01-02: \"x\")", "zero"), ("0", "zero"), ("", "allowed"), ("<x>", "allowed")):
+            self.assertEqual(make_config.choice(raw, "emDashes", said.append), want, raw)
+        self.assertEqual(said, [])
+        for raw, key in (("avoided mostly", "semicolons"), ("no preference", "emDashes"), ("0 for posts", "emDashes"), ("none", "deslop")):
+            said.clear()
+            self.assertEqual(make_config.choice(raw, key, said.append), make_config.DEFAULT_WRITING[key], raw)
+            self.assertEqual(len(said), 1, f"{raw}: a value that is not a choice is named")
+        self.assertIn("deslop: 'none'", said[0])
+        self.assertEqual(make_config.number('forty words (Pat, 2026-11-22: "double it")', 30), 30, "not the note's year")
+        self.assertEqual(make_config.number("40 words (Pat, 2026-11-22: x)", 30), 40)
         self.assertEqual(make_config.choice("as in the template", "prdHeaders"), "template")
         self.assertEqual(make_config.choice("Title Case", "prdHeaders"), "title case")
         self.assertEqual(d["deslop"], "always")
@@ -1210,7 +1222,7 @@ class ConfigFixTest(unittest.TestCase):
     def test_the_rebuild_command_works_on_a_layered_brain(self):
         root = layered_brain(self.tmp / "b")
         _, out, _ = run("--brain", str(root), *LAYERED_ARGS, "--check", "--quiet")
-        args = out.split("; run ", 1)[1].split("make_config.py ", 1)[1].split()
+        args = shlex.split(out.split("; run ", 1)[1].split("make_config.py\" ", 1)[1].replace("\\", "/"))
         self.assertEqual(run(*args)[0], 0)
         self.assertEqual(run("--brain", str(root), *LAYERED_ARGS, "--check")[0], 0)
 
@@ -1286,7 +1298,7 @@ class QuietCheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(err, "")
         self.assertEqual(len(out.strip().splitlines()), 1)
-        self.assertIn(f"--brain {root.resolve()}", out)
+        self.assertIn(f'--brain "{root.resolve()}"', out)
 
 
 class ChecksFileTest(unittest.TestCase):

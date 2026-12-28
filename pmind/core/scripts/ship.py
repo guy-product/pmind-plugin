@@ -718,7 +718,8 @@ def do_sent(draft: pathlib.Path, config, brain, meta, store) -> int:
         pass
     today = dt.date.today().isoformat()
     to = meta.get("goes_to") or "?"
-    line = (f"- {today}: sent {meta.get('kind') or '?'} to {to}; draft archived to "
+    kind = meta.get("kind") or ("page" if draft.suffix.lower() in (".html", ".htm") else "?")
+    line = (f"- {today}: sent {kind} to {to}; draft archived to "
             f"{dest.relative_to(brain).as_posix()} (receipt {sha[:12] if rec else 'none'})\n")
     old = log.read_text("utf-8") if log.is_file() else ""
     with open(log, "a", encoding="utf-8", newline="\n") as fh:
@@ -736,8 +737,8 @@ def do_sent(draft: pathlib.Path, config, brain, meta, store) -> int:
         print("note: no ship receipt for the text that went out")
     if in_git:
         old_path = draft.resolve().relative_to(brain).as_posix()
-        print(f"staged; commit by path: git -C {brain.as_posix()} commit -m \"sent: {rel.as_posix()}\" -- "
-              f"{old_path if tracked else ''} {' '.join(paths)}".replace("  ", " "))
+        print(f"staged; commit by path: git -C \"{brain.as_posix()}\" commit -m \"sent: {rel.as_posix()}\" -- "
+              + " ".join(f'"{p}"' if " " in p else p for p in ([old_path] if tracked else []) + paths))
     return 0
 
 
@@ -760,6 +761,8 @@ def run(a) -> int:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         raise Usage(f"{draft}: not UTF-8 text") from None
+    crlf = text.count("\r\n") * 2 > text.count("\n")  # worked on as LF text, written back with the line end most lines use
+    text = text.replace("\r\n", "\n")
     fmt = "html" if draft.suffix.lower() in (".html", ".htm") else "md"
     meta, front_n = front_matter(text) if fmt == "md" else ({}, 0)
     if a.sent:
@@ -842,7 +845,7 @@ def run(a) -> int:
     if fmt == "md" and not a.check:
         new, applied = D.rewrite(text, fmt="md", dest=dest, marker=ticket_marker(config), style=writing_style(config))
         if new != text:
-            draft.write_bytes((b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"") + new.encode("utf-8"))
+            draft.write_bytes((b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"") + (new.replace("\n", "\r\n") if crlf else new).encode("utf-8"))
             text = new
         report.append("fixes: " + (", ".join(f"{n} x{c}" for n, c, _w in applied) if applied else "nothing to rewrite"))
         for n in dict.fromkeys(n for n, c, _w in applied if c):  # one fire line per rewrite applied

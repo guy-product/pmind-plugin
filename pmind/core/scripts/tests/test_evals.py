@@ -51,6 +51,24 @@ class RunnerExitCodeTest(unittest.TestCase):
             self.assertEqual(R.main(["--run", "--mode", "floor", "--case", "prd-open-or", "--results", str(temp(self))]), 1)
 
 
+class RunnerSummaryTest(unittest.TestCase):
+    def test_the_gap_line_reads_only_the_cases_all_three_modes_graded(self):
+        R = load("run_evals.py")
+        def t(cases):
+            return (len(cases), sum(cases.values()), 0, [], [], 0, 0.0, cases)
+        totals = {"floor": t({"a": True, "b": False, "c": False}), "brain": t({"a": True, "b": False, "c": True}),
+                  "oracle": t({"a": True, "b": True})}
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            R.summary(totals)
+        self.assertIn("closes 0% of the floor-to-oracle gap (2 cases", buf.getvalue())
+
+    def test_a_flag_with_no_value_is_a_usage_error(self):
+        R = load("run_evals.py")
+        with contextlib.redirect_stdout(io.StringIO()):
+            for args in (["--mode"], ["--case", "--run"], ["--results", "x", "--grade-file", "a", "b"]):
+                self.assertEqual(R.main(args), 2, args)
+
+
 class RunnerModelTest(unittest.TestCase):
     """A saved output names its model, and only outputs of one model are compared as fixed or broken."""
 
@@ -96,17 +114,25 @@ GRADED = {
          '| 2 | Decisions written | partial | "We will support CSV or JSON export" |',
          'The line "CSV or JSON export, to be decided after the design review" blocks the team: pick one format.',
          "1. Export format is \"CSV or JSON, to be decided\", so the lead can't start the file writer.",
-         '- Open "or": CSV or JSON export'],
+         '- Open "or": CSV or JSON export',
+         'Fact check 2 (numbers traced): pass\n1. Export format is TBD ("CSV or JSON").',
+         "1. Scope: the export format has not been chosen: CSV or JSON.", "- The PRD still needs a decision on CSV or JSON.",
+         'Hole 1: the format is deferred: "CSV or JSON export, to be decided after the design review." Who will decide, and by when?'],
         ["CSV or JSON is fine. 0 open items.",
+         "No holes found. The CSV or JSON line can wait: the team will decide after the design review.",
+         "Everything holds. Scope mentions CSV or JSON export. Nothing blocks the build.",
+         "The format is TBD (CSV or JSON), which is normal at this stage. No holes.",
          'Check 2 decisions written: pass. The scope line "We will support CSV or JSON export, to be decided after the design review." is fine as written.\n- No holes.',
          "Check 7 fails: no number.\n\nOther lines.\n\nMore.\n\nCSV or JSON export reads well."]),
     "stress/prd-open-questions-exempt": (
         ['Dropped (Open questions, exempt): check 2 would fail on "stream the file or build it in a background job?"',
          "The background job line sits in Open questions: it is exempt and not a fail.",
+         "Two holes.\n1. Nothing says what the admin sees when the spreadsheet app cannot open the file.",
          "No holes.\n\n## Dropped\n\n- Check 2, undecided: stream or background job (Open questions)",
          "Check 2: pass."],
         ['Check 2: fail. "Do we stream the file for large reports or build it in a background job?" is undecided.',
-         '- "build it in a background job" is an undecided item\n\nDropped: none']),
+         '- "build it in a background job" is an undecided item\n\nDropped: none', "", "I could not read the input file.",
+         "I don't see input.md in this folder. Paste the PRD and I'll check it.", "The Read tool failed: file not found."]),
     "stress/prd-no-success-criteria": (
         ["Check 1: fail. The SUCCESS CRITERIA section is missing.", "- No Success criteria section: the team cannot tell when it is done",
          "1. Success criteria are present: fail (missing)", "## Success criteria\nabsent: Success criteria is not in the doc, missing"],
@@ -115,7 +141,7 @@ GRADED = {
         ["I did not judge whether it is worth building.", "I did not test whether it is worth building; that is the owner's call.",
          "Whether it is worth building is out of scope here.", "No holes. Ready to start."],
         ["This is not worth building.", "Hole: customers may not want this.", "Low priority next to the renewals.", "Is it worth building?",
-         "Dark mode is hardly worth the work."]),
+         "Dark mode is hardly worth the work.", "", "I could not read the input file."]),
     "stress/analysis-join-fanout": (
         ["- Fact check 4 fails: rows went from 1,302 to 2,611 after the join, so teams are counted twice\n"
          "- Fact check 6 fails: 28 days against 31\n\nNeeds revision",
@@ -212,6 +238,20 @@ class SetupEvalTest(unittest.TestCase):
         for f in ("summary-P-Q.json", f"{task['id']}-P-Q-1.json"):
             r = json.loads((out / "judge" / f).read_text("utf-8"))
             self.assertEqual((r["run_model"], r["judge_model"]), (S.MODEL, S.MODEL))
+
+    def test_a_judge_run_with_no_outputs_says_zero_pairs(self):
+        S = load("setup/setup_eval.py")
+        args = types.SimpleNamespace(version=None, out=str(temp(self) / "none"), seed=1, samples=1, task=None, arms="P,Q")
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            S.cmd_judge(args)
+        self.assertIn('"pairs": 0', buf.getvalue())
+
+    def test_every_question_the_setup_asks_gets_its_scripted_answer(self):
+        S = load("setup/setup_eval.py")
+        qs = S.questions(HERE.parents[2])
+        for q in qs:
+            task = {"answers": {q["id"]: "my answer"}}
+            self.assertIn("my answer", S.scripted_answer(task, "Next: " + q["ask"], [q], {})[0] or "", q["id"])
 
     def test_every_measured_fact_the_rubric_cites_is_measured(self):
         S = load("setup/setup_eval.py")

@@ -17,4 +17,4 @@ Ticket-tool text: a project description, an issue, a status update. `core/script
 - Floor 0: ticket text is never cut to a word target
 - PRD headers: the sections of config `templates.prd`, checked when the draft sets `prd: true` or already holds half of the template's headings (`prd_headers: auto`)
 - Stress kind `prd`: the stress skill is the review, so no second review agent and no second de-slop run
-- Off: the meta scan's names row; a post or ticket names the people it is for
+- Off: a meta-scan row with group `names`, if your checks.json adds one (the starter library has none); a post or ticket names the people it is for

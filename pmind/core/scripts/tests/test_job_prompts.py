@@ -11,11 +11,27 @@ import subprocess
 import sys
 import unittest
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _fixture import template  # noqa: E402
+
 ENGINE = pathlib.Path(__file__).resolve().parents[3]
 JOBS = ENGINE / "core" / "scripts" / "jobs"
 PROMPTS = JOBS / "prompts"
 SCOPED_BASH = re.compile(r"^Bash\((py -3|python3) core/scripts/[a-z_]+\.py [a-z]+\)$")
 WRITE_WORDS = re.compile(r"send|post|create|update|delete|save|reply|forward|trash|share|respond|schedule", re.I)
+READ_TOOL = re.compile(r"^(?:([a-z]+)_)?(?:get|list|search|read|fetch|find|query|view|describe)(?!.*_(?:and|or)_)", re.I)
+
+
+def connector_tool_problem(tool):
+    """Why an mcp__ tool may not run in a job nobody watches, or ''. A write verb is refused, and so is a name with
+    no read verb in front: a new read verb goes into READ_TOOL after a look at what the tool does."""
+    if tool.count("__") < 2:
+        return "a whole server"
+    name = tool.split("__")[-1]
+    m = READ_TOOL.match(name)
+    if m and m.group(1) and m.group(1).lower() not in tool.split("__")[1].lower():
+        m = None   # the one word allowed before the verb is the server's own name: slack_search_public on a Slack server
+    return "a write tool" if WRITE_WORDS.search(name) else "" if m else "not a read tool by its name"
 
 
 def front_matter(path):
@@ -71,11 +87,19 @@ class JobPromptTest(unittest.TestCase):
                 for tool in fm.get("allowed-tools", "").split(","):
                     tool = tool.strip()
                     if tool.startswith("mcp__"):
-                        self.assertNotRegex(tool.split("__")[-1], WRITE_WORDS, f"write tool allowed: {tool}")
+                        self.assertEqual(connector_tool_problem(tool), "", tool)
                 self.assertIn("@BRAIN@", body)
                 self.assertIn("@TODAY@", body)
                 self.assertIn("headless", body)
                 self.assertNotIn(chr(0x2014), p.read_text(encoding="utf-8"), "em dash")
+
+    def test_only_a_read_tool_by_name_may_run_in_a_job(self):
+        for name in ("slack__slack_search_public", "slack__slack_get_channel_history", "atlassian__getJiraIssue", "linear__list_issues"):
+            self.assertEqual(connector_tool_problem("mcp__" + name), "", name)
+        for name in ("github__add_issue_comment", "github__push_files", "atlassian__transitionJiraIssue", "atlassian__editJiraIssue",
+                     "github__merge_pull_request", "x__update_list_item", "x__delete_search_index", "slack__slack_send_message", "github", "fetch", "readwise",
+                     "trello__add_list_to_board", "trello__archive_list", "gmail__mark_read", "docs__find_and_replace_text"):
+            self.assertNotEqual(connector_tool_problem("mcp__" + name), "", name)
 
     def test_brief_job_writes_only_its_files(self):
         fm, body = front_matter(PROMPTS / "brief.md")
@@ -86,7 +110,7 @@ class JobPromptTest(unittest.TestCase):
         self.assertIn("already run today", body)
         self.assertIn("skip step 2 of § Chat sweep", body)  # its git log: Bash is denied here
         self.assertTrue((ENGINE / ".claude/commands/brief.md").is_file())
-        self.assertIn("| Daily brief |", (ENGINE / "knowledge/org/recurring-reads.md").read_text(encoding="utf-8"))
+        self.assertIn("| Daily brief |", template("knowledge/org/recurring-reads.md").read_text(encoding="utf-8"))
 
     def test_prune_job_runs_only_scores_and_writes_nothing_itself(self):
         fm, body = front_matter(PROMPTS / "prune.md")
@@ -100,7 +124,7 @@ class JobPromptTest(unittest.TestCase):
         self.assertIn("drafts/@TODAY@-prune.md", body)
         self.assertIn("knowledge/org/scores.md", body)
         self.assertIn("already run today", body)
-        self.assertIn("| Brain prune | monthly |", (ENGINE / "knowledge/org/recurring-reads.md").read_text(encoding="utf-8"))
+        self.assertIn("| Brain prune | monthly |", template("knowledge/org/recurring-reads.md").read_text(encoding="utf-8"))
 
     def test_corrections_job_checks_recorded_and_task_only(self):
         fm, body = front_matter(PROMPTS / "corrections.md")

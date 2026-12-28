@@ -20,8 +20,8 @@ Read only when App copy or Worktree rounds is yes.
 | What | Value | Notes |
 | --- | --- | --- |
 | Prototype repo | <path or URL> | a copy of the app, never the product repo itself |
-| Base branch | <branch, e.g. proto-base> | build agents branch from it; only the merge step writes to it |
-| Base folder | <local path of the base checkout> | merge only; build agents never edit it |
+| Base branch | <branch, e.g. proto-base> | build agents branch from it; worktree rounds on: only the merge step writes to it |
+| Base folder | <local path of the base checkout> | worktree rounds on: merge only, build agents never edit it |
 | Item worktrees | <parent folder>/proto-<item> | one per prototype or fix |
 | App folder inside the repo | <path, e.g. apps/web> | where install and build run |
 | Product repo | <path or URL / none> | read only; read the remote default branch and name the commit |

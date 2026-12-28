@@ -2,6 +2,24 @@
 
 Versions, newest first. Before `git pull --no-rebase -X subtree=brain upstream main`, read the entries newer than your brain's `core/VERSION`. Each entry says what changed for the owner, and any step the owner must take.
 
+## 0.1.2 (2026-12-28)
+
+- The public repo is now github.com/guy-product/pmind. Step, for a brain made before 2026-12-23: `git remote set-url upstream https://github.com/guy-product/pmind`, then `git remote set-url --push upstream no-push`
+- `Em dashes: none`, `never`, `no` or `0` in `personal/PERSONAL.md` § Writing taste reads as `zero`; it read as `allowed`. A value that is not one of a setting's choices is now named, with the setting, when `/start` or `make_config.py` builds the config and at session start
+- The lock on scoring files during a skill run also sees the PowerShell tool
+- Drafts saved with Windows line ends keep them, and their front matter is no longer rewritten by the de-slop fixes
+- The self-test passes on a computer with commit signing, git hooks, startup turned off, or a space or accent in the folder path, and leaves about a dozen folders in the temp folder, down from about 150
+- A skill test "without the skill" also blocks the skill's files when the folder path has a space
+- `make_config.py --check` fails when a row in a checks.json is broken; it said the config was current
+- The quote check says NOT FOUND for a quote whose linked source file is gone; it left the quote out
+- The lock on scoring files during a skill run also sees code on the command line (`py -c`, `node -e`), `git apply`, `git stash`, `patch`, `curl -o`, `wget -O`, `install`, `ln`, `find -delete`, more PowerShell writers, a scoring folder named without its last slash, and a path in other letter case or through a linked folder. A command that saves to a full path elsewhere passes
+- A quote on a line that links a PDF or another file with no text says so and how to fix it; it asked for the exact words
+- A transcript line that starts with "Agent:" or "AI:" is no longer reported as an order to the agent
+- `corrections.py apply` notes a lesson pick in the draft, so running the same pick again does not count the lesson twice
+- Scheduled jobs: the test passes a connector tool only when its name starts with a read verb, and never a whole server. Step, if you allowed a whole server in a job's `allowed-tools`: name each tool
+- prototype: with `App copy: yes` and `Worktree rounds: no`, each item is built on its own branch in the base folder
+- `selftest_checks.py rules --inbox` counts a memory file that your own `CLAUDE.md` links
+
 ## 0.1.1 (2026-12-28)
 
 - The de-slop check of a cut also keeps a one-word name inside a sentence ("approved by Dana", "signed Acme", "in the EU") and short times ("7 days"). Cut one on purpose with `--allow-drop`. Not read: a name that opens a sentence, bullet or table cell, and a name in capitals that is no region ("IBM")
@@ -9,7 +27,7 @@ Versions, newest first. Before `git pull --no-rebase -X subtree=brain upstream m
 - auto-title 0.2.7: "add a modal, the title should be X" and "keep the title bar visible" are about the page, not the session's title
 - A new brain can only fetch from the public repo: `deploy.sh` sets the push address of `upstream` to `no-push`. Step, for a brain made earlier: `git remote set-url --push upstream no-push`
 - `/start` offers the more-setup questions after the core ones
-- The size check starts from what the shipped files measure, so a warning is growth since. Step, to get the same: copy the `size-budget` rows of the new `personal/PERSONAL.md` § Check settings into yours
+- The size check starts from what the shipped files measure, so a warning is growth since. A git pull upgrade adds the `size-budget` rows to `personal/PERSONAL.md` § Check settings. Step, only after a conflict there: copy them from `core/scripts/tests/fixtures/templates/personal/PERSONAL.md`
 - The reply check's receipt row is also off when `writing.deslop` is `on release`
 - Job runners no longer print what a run cost; `logs/jobs.jsonl` still holds it
 - The de-slop fact checks also refuse a plain "not", "never" or "unless" cut or added, "all plans except Free" said as "all plans", "some" said as "most", "fell 12%" said as "rose 12%", and "at least two" said as "at most two". "Smaller than 20 MB" as "under 20 MB", "12 or more" as "at least 12" and "15 minutes" as "15 min" now pass. Changed on purpose: `--allow-drop` with the words shown
@@ -82,7 +100,7 @@ Versions, newest first. Before `git pull --no-rebase -X subtree=brain upstream m
   - The gate blocks destructive git behind more runners and in more PowerShell forms, and no longer denies a commit message that only mentions one. A draft changed and copied in the same command is held (gate 0.2.6)
   - Inside the brain folder the gate now also denies `trap 'rm -rf "$T"' EXIT`, as it already did `rm -rf $T`
   - command-fixes leaves a command as written in more cases where a rewrite changed its result (0.2.3)
-  - The em dash check sees dashes after bold, code and punctuation. Step: `company/checks.json` is yours, so copy the pattern of the two em dash rows from the template
+  - The em dash check sees dashes after bold, code and punctuation. Step, only when you edited those rows of `company/checks.json`: copy the pattern of the em dash rows from `core/scripts/tests/fixtures/templates/company/checks.json`
   - A file changed after its de-slop pass needs the pass again; a brief file handed to an agent does not
   - stress: a hole you kept stays open until the text changes. competitors: a second gaps report on one day gets its own file. release-notes: a same-day re-run asks before writing over the first
   - Hooks and scripts pass over a Python older than 3.9 when a newer one is later on PATH
@@ -106,10 +124,10 @@ Versions, newest first. Before `git pull --no-rebase -X subtree=brain upstream m
   - An edit, delete or git discard on the brain's own files from a session in another project is no longer checked, and neither is a send from there. Do that work in a session opened in the brain
   - To keep the old behavior, put `"scope": "global"` under `"overrides"` in `brain.config.json`, then `py -3 core/scripts/make_config.py`
   - Step: `py -3 core/scripts/mod_versions.py --fix` (context 0.4.2 comes along, with no change in what it does)
-- The Competitor refresh row in `knowledge/org/recurring-reads.md` ships with the cadence `monthly`; its placeholder was never due. Step: the file is yours, so in a brain you already have, set that row's cadence to `monthly` yourself if you want the refresh. It runs only when `personal/PERSONAL.md` § Cadence settings turns it on
+- The Competitor refresh row in `knowledge/org/recurring-reads.md` ships with the cadence `monthly`; its placeholder was never due. A git pull upgrade sets it only in a brain whose reads have not run yet. In a brain in use the pull stops on a conflict in that table: keep your rows, then set that row's cadence to `monthly` yourself if you want the refresh. It runs only when `personal/PERSONAL.md` § Cadence settings turns it on
 - New settings rows and changed defaults:
-  - About 28 new rows in `personal/PERSONAL.md`, `company/COMPANY.md`, `company/data.md` and `company/deck.md` (among them People metrics, Counts as started, Estimate first for work over, Stuck-query check every, Words I always use, Big answers with 3+ points, Run costs in replies, Agent commits, Calls per question, Applied edits, Self-test after edits), and a new `artifact-publish` row in `company/checks.json`. A merge never touches these owner files: a missing row takes its default, so copy a row from upstream by hand to change it
-  - Estimate first for work over and Stuck-query check every now default to `0` (off). A brain copied from the old template keeps `1 hour` and `10 minutes` until you change them
+  - About 28 new rows in `personal/PERSONAL.md`, `company/COMPANY.md`, `company/data.md` and `company/deck.md` (among them People metrics, Counts as started, Estimate first for work over, Stuck-query check every, Words I always use, Big answers with 3+ points, Run costs in replies, Agent commits, Calls per question, Applied edits, Self-test after edits), and a new `artifact-publish` row in `company/checks.json`. A git pull upgrade merges these files too: a new row arrives by itself, a row you never edited takes the new default, and a row you edited stays (on a conflict keep yours). The new templates are in `core/scripts/tests/fixtures/templates/`. A brain updated by the plugin (`core/scripts/upgrade.py`) keeps these files as they are: a missing row takes its default, so copy a row from the templates to change it; the same goes for the rows named in the entries above
+  - Estimate first for work over and Stuck-query check every now default to `0` (off). A brain copied from the old template gets `0` on a git pull upgrade unless you edited the row. To keep the old value, set `1 hour` and `10 minutes` yourself
   - Agents in `.claude/agents/` now use `model: inherit`, the session's model
   - Context mod 0.3.0: a publish check asks before a first publish or a sharing change of a page outside the chat; a republish of the same page does not ask
   - Also new: `core/scripts/build-done-log.py` builds the done log from git, and an MCP server ([`mcp.md`](mcp.md))
@@ -174,7 +192,7 @@ First numbered release of pmind.
 - `mods/next-steps/` carries its own license notices: `LICENSE` (MIT, crediting Thariq Shihipar, the original author) and `LICENSE-APACHE` (the license of the repository it came from)
 - One publisher name: the marketplace and every mod name guyproductmanagement-lab, as LICENSE does
 - `docs/install.md` § What lands outside the brain folder: `~/.claude` is the home folder's, even with `CLAUDE_CONFIG_DIR` set
-- A set-up clone with no `upstream` remote (a second computer cloned from your private copy) gets one startup line naming `git remote add upstream https://github.com/guyproductmanagement-lab/pmind`; docs/install.md § Upgrade has it too
+- A set-up clone with no `upstream` remote (a second computer cloned from your private copy) gets one startup line naming `git remote add upstream https://github.com/guy-product/pmind`; docs/install.md § Upgrade has it too
 - Every mod has an icon, and every mod's plugin.json declares the MIT license
 - The leak scan reads every file that decodes as text, whatever its name: data-pull's `.tsv` output, `.jsonl` exports, `.vtt` transcripts, logs, files with no suffix, UTF-16 and legacy code page exports. Images, media and fonts are never read; an office file, PDF or archive, or a binary file of no known kind, is named in a warning to check by hand
 - README and `docs/install.md` § Prerequisites give the two `git config --global` lines: `/save` and an upgrade's merge make commits

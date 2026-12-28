@@ -35,7 +35,7 @@ The owner resolves every call. Worked example: [`examples.md`](./examples.md).
 4. Check each existing tension's evidence; resolved or stale: list it, never close it
 5. Write `drafts/<date>-strategy-check.md`, then run `/deslop` on it (AGENTS.md § De-slop)
 6. Reply with the clauses under pressure, worst first, one line each. Close with: "Should I make any of these edits to the strategy? Say which, or none."
-7. Log the answers
+7. Add the owner's answers to the report, one line per call; an edit they said yes to goes into `strategy.md` in their words. Lessons per [`../_learn.md`](../_learn.md)
 
 ## Report shape
 

@@ -951,7 +951,13 @@ def main(argv):
         if not pathlib.Path(args.answers).is_file():
             print(f"start.py: answers file not found: {args.answers}", file=sys.stderr)
             return 2
-        raw = json.loads(pathlib.Path(args.answers).read_text(encoding="utf-8-sig"))
+        try:
+            raw = json.loads(pathlib.Path(args.answers).read_text(encoding="utf-8-sig"))
+            if not isinstance(raw, dict):
+                raise ValueError("it holds no {...} object")
+        except ValueError as err:
+            print(f"start.py: {args.answers} is not valid JSON ({err})", file=sys.stderr)
+            return 2
         if isinstance(raw.get("answers"), dict):
             raw = dict(raw["answers"], _overwrite=raw.get("_overwrite", raw.get("overwrite")))
         unknown = [k for k in raw if not k.startswith("_") and k not in by_id]
@@ -1056,6 +1062,9 @@ def make_config(root, here):
             print("  " + line)
         return False
     print("\n" + (r.stdout.strip() or "make_config: done"))
+    for line in r.stderr.strip().splitlines():
+        if "is not one of" in line:   # an answer outside a setting's choices
+            print("  " + line)
     return True
 
 

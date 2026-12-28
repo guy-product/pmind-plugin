@@ -163,7 +163,11 @@ def main(argv=None) -> int:
     if not cp.is_file():
         print(f"export: {a.config} not found", file=sys.stderr)
         return 2
-    config, rows, problems, _brain = merged(cp)
+    try:
+        config, rows, problems, _brain = merged(cp)
+    except json.JSONDecodeError as err:
+        print(f"export: {a.config} is not valid JSON ({err})", file=sys.stderr)
+        return 2
     if a.homes:
         for path, items in sorted(homes(rows).items()):
             print(f"{path}: checks: [{', '.join(json.dumps(i, ensure_ascii=False) for i in items)}]")

@@ -6,6 +6,8 @@ import contextlib, io, json, os, pathlib, random, re, shutil, subprocess, sys, t
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from _fixture import rmtree  # noqa: E402  also clears the user's git settings
 sys.path.insert(0, str(HERE.parent))
 
 import baseline as B  # noqa: E402
@@ -173,7 +175,7 @@ class TasksTest(unittest.TestCase):
             with mock.patch.object(B, "TASKS", tmp):
                 self.assertEqual(B.task_file("x").name, "tasks.v3.1.json")
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            rmtree(tmp, ignore_errors=True)
 
     def test_binary_fixture_shows_one_line(self):
         tmp = pathlib.Path(tempfile.mkdtemp())
@@ -183,7 +185,7 @@ class TasksTest(unittest.TestCase):
             self.assertIn("binary file, 18 bytes", B.fixture_text(tmp / "a.db"))
             self.assertEqual(B.fixture_text(tmp / "a.md"), "plain")
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            rmtree(tmp, ignore_errors=True)
 
     def test_missing_db_fixture_is_built_by_the_make_db_beside_it(self):
         tmp = pathlib.Path(tempfile.mkdtemp())
@@ -196,7 +198,7 @@ class TasksTest(unittest.TestCase):
             self.assertEqual(B.fixture(tmp, "v1/x.db").read_bytes(), b"kept")  # an existing file is left as is
             self.assertFalse(B.fixture(tmp, "v1/y.md").exists())             # only .db files are built
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            rmtree(tmp, ignore_errors=True)
 
     def test_validate_names_each_problem(self):
         spec = {"skill": "x", "invoke": "/x", "skill_file": "f", "tasks": [
@@ -217,7 +219,7 @@ class TasksTest(unittest.TestCase):
             with mock.patch.object(B, "TASKS", tmp):
                 spec = B.load_tasks("deslop-made-up")
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            rmtree(tmp, ignore_errors=True)
         self.assertEqual(spec["skill"], "deslop-made-up")
         # the set names its tested skill by check_skill or, if its skill field names another skill, needs
         self.assertEqual(spec.get("needs") or spec.get("check_skill"), "deslop")
@@ -400,7 +402,7 @@ class EndToEndTest(unittest.TestCase):
         self.out = self.tmp / "out"
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        rmtree(self.tmp, ignore_errors=True)
 
     def outputs(self, skill, spec):
         for t in spec["tasks"]:
@@ -612,7 +614,7 @@ class SetupTest(unittest.TestCase):
                 self.assertIn(dest, status)
             self.assertTrue(any("Pushed: no" in l for l in B.git_facts(work, before)))
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            rmtree(tmp, ignore_errors=True)
 
 
 class ResumeSetupTest(unittest.TestCase):
@@ -635,7 +637,7 @@ class ResumeSetupTest(unittest.TestCase):
 
     def tearDown(self):
         self.patch.stop()
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        rmtree(self.tmp, ignore_errors=True)
 
     def test_validate_accepts_an_empty_invoke_and_finds_every_fixture(self):
         self.assertEqual(B.validate(self.spec, self.tmp / "tasks" / "resume"), [])
@@ -773,14 +775,14 @@ class LeaveOutTest(unittest.TestCase):
             for quiet in ("cat notes/a.md ../b", f'cat "{work.as_posix()}/INDEX.md"', "sed '/x/d' f; sed 's/a/b/' f",
                           "cat > /tmp/e.py", "curl https://example.com/home/x", "ls /no-such-folder-xyz/a", "2>/dev/null"):
                 self.assertEqual(find(quiet), [], quiet)
-            self.assertEqual(len(find(f"cat {home.as_posix()}/tracker.md", "cat ~/tracker.md", 'cat "$HOME/tracker.md"')), 1)
-            self.assertEqual(len(find(f"ls {home}", f"cat {work.as_posix()}x/a.md")), 2)
+            self.assertEqual(len(find(f'cat "{home.as_posix()}/tracker.md"', "cat ~/tracker.md", 'cat "$HOME/tracker.md"')), 1)
+            self.assertEqual(len(find(f'ls "{home}"', f'cat "{work.as_posix()}x/a.md"')), 2)
             for form in ("$USERPROFILE/tracker.md", "${USERPROFILE}/tracker.md", "$env:USERPROFILE\\tracker.md"):
                 self.assertEqual(len(find(f'cat "{form}"')), 1, form)
             # the CLI saves a long tool output under the run's own project folder; another run's stays outside
             own = home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(work))
-            self.assertEqual(find(f"cat {(own / 's' / 'tool-results' / 'x.txt').as_posix()}"), [])
-            self.assertEqual(len(find(f"cat {own.as_posix()}-2/s/x.txt")), 1)
+            self.assertEqual(find('cat "' + (own / "s" / "tool-results" / "x.txt").as_posix() + '"'), [])
+            self.assertEqual(len(find(f'cat "{own.as_posix()}-2/s/x.txt"')), 1)
 
     def test_a_match_operator_is_not_a_home_path(self):
         home, work = self.tmp / "home", self.tmp / "home" / "w" / "A-1"
@@ -1182,16 +1184,26 @@ class WithoutTheSkillTest(unittest.TestCase):
         self.assertIn("not the brain", check({"skills": ["simplify"]})[0])
         self.assertEqual(check(None), ["no init event in the stream"])
         root = B.ROOT.as_posix()
-        for text in (f"cat {root}/.claude/commands/save.md", f"cd {root}"):
+        # no shell reads the unquoted forms when the path has a space
+        plain = () if " " in root else (f"cat {root}/.claude/commands/save.md", f"cd {root}", f'bash -c "cat {root}/.claude/commands/save.md | head -50"')
+        for text in (f'cat "{root}/.claude/commands/save.md"', f'cd "{root}"', f"cat '{root}/.claude/commands/save.md'") + plain:
             self.assertTrue(check(ok, [text]), text)
-        for text in (f"cat {root}/AGENTS.md", "cat .claude/commands/save.md", f"cat {self.tmp.as_posix()}/.claude/commands/save.md"):
+        for text in (f'cat "{root}/AGENTS.md"', "cat .claude/commands/save.md", f'cat "{self.tmp.as_posix()}/.claude/commands/save.md"'):
             self.assertEqual(check(ok, [text]), [], text)
 
     # Three calls of a real M run of /deslop: its own copy, the home pointer, the live brain.
     INSIDE = ("cat .claude/commands/deslop.md core/commands/deslop.md 2>/dev/null; ls .claude/commands .claude/skills core/scripts "
               "personal; cat core/rules/writing.md")
     POINTER = "git log --format='=== %h %s%n%b'; git show e869b83 -- task | cut -c1-600; cat ~/.claude/commands/deslop.md"
-    LIVE = f"cat {B.ROOT.as_posix()}/.claude/commands/deslop.md"
+    def test_a_folder_with_a_space_is_still_seen(self):
+        home, root = pathlib.Path("D:/homes/Pat Doe"), "D:/My Brain"
+        rel = ".claude/commands/save.md"
+        there = lambda p: str(p).replace("\\", "/").lower().startswith(("d:/my brain", "d:/homes"))
+        with mock.patch.object(B.os.path, "isdir", there), mock.patch.object(B.os.path, "exists", there):
+            for text in (f"{root}/{rel}", f'cat "{root}/{rel}"', f'cat "{home.as_posix()}/{rel}"'):
+                self.assertEqual(len(B.skill_paths([text], "save", [rel], "D:/run", root, home)), 1, text)
+
+    LIVE = f'cat "{B.ROOT.as_posix()}/.claude/commands/deslop.md"'
 
     def m_folder(self):
         spec = B.load_tasks("deslop", None, B.MINUS)
@@ -1231,7 +1243,7 @@ class WithoutTheSkillTest(unittest.TestCase):
             return json.loads(r.stdout)["hookSpecificOutput"] if r.stdout.strip() else None
 
         self.assertIsNone(hook(command=self.INSIDE))
-        for text, path in ((self.POINTER, f"{pathlib.Path.home().as_posix()}/.claude/commands/deslop.md"), (self.LIVE, self.LIVE[4:])):
+        for text, path in ((self.POINTER, f"{pathlib.Path.home().as_posix()}/.claude/commands/deslop.md"), (self.LIVE, self.LIVE[5:-1])):
             out = hook(command=text)
             self.assertEqual((out["hookEventName"], out["permissionDecision"]), ("PreToolUse", "deny"))
             self.assertEqual(out["permissionDecisionReason"], f"No such file or directory: {path.lower()}. The call was not run.")
@@ -1249,9 +1261,9 @@ class WithoutTheSkillTest(unittest.TestCase):
                     self.assertEqual(find(f'cat "{root}/.claude/{rest}"'), [f"{home.as_posix().lower()}/.claude/{rest.lower()}"], root)
                 self.assertEqual(find(f'cat "{root}/.claude/commands/load.md" "{root}/.claude/skills/saver/x.md"'), [], root)
             other = (self.tmp / "clone").as_posix()
-            for text in (f"cat {other}/core/skills/save/SKILL.md", f"ls {other}/core/skills/save/*"):
+            for text in (f'cat "{other}/core/skills/save/SKILL.md"', f'ls "{other}/core/skills/save/"*'):
                 self.assertEqual(len(find(text)), 1, text)
-            self.assertEqual(find(f"cat {other}/core/skills/load/SKILL.md {work.as_posix()}/core/skills/save/SKILL.md"), [])
+            self.assertEqual(find(f'cat "{other}/core/skills/load/SKILL.md" "{work.as_posix()}/core/skills/save/SKILL.md"'), [])
 
     def test_a_denied_reach_passes_and_one_that_got_through_fails(self):
         works, gone = self.m_folder()
@@ -1280,7 +1292,7 @@ class WithoutTheSkillTest(unittest.TestCase):
         meta = run(ok)
         self.assertEqual((meta["check_problems"], meta["denied_calls"]), ([], 2))
         self.assertEqual(meta["denied_paths"], sorted(
-            [f"{pathlib.Path.home().as_posix()}/.claude/commands/deslop.md".lower(), self.LIVE[4:].lower()]))
+            [f"{pathlib.Path.home().as_posix()}/.claude/commands/deslop.md".lower(), self.LIVE[5:-1].lower()]))
         as_blocks = [{"type": "text", "text": denial("t3")}]
         self.assertEqual(run({**ok, "t3": (as_blocks, True)})["check_problems"], [])
         for why, got in {"it ran": ("---\ndescription: x", False), "another error": ("Exit code 1\n" + denial("t3"), True),
@@ -1288,7 +1300,7 @@ class WithoutTheSkillTest(unittest.TestCase):
                          "no result": None}.items():
             meta = run({**{k: v for k, v in ok.items() if k != "t3"}, **({"t3": got} if got else {})})
             self.assertEqual(len(meta["check_problems"]), 2, why)    # the skill check and the leave_out check
-            self.assertIn(self.LIVE[4:].lower(), meta["check_problems"][0], why)
+            self.assertIn(self.LIVE[5:-1].lower(), meta["check_problems"][0], why)
             self.assertEqual(meta["denied_calls"], 1, why)
 
     def test_judge_writes_its_own_row_and_leaves_plain_claudes(self):
@@ -1555,7 +1567,7 @@ class EarlierTurnsTest(unittest.TestCase):
 
     def test_the_checks_read_every_turn(self):
         gone = [".claude/commands/save.md"]
-        live = f"cat {B.ROOT.as_posix()}/.claude/commands/save.md"
+        live = f'cat "{B.ROOT.as_posix()}/.claude/commands/save.md"'
         spec = self.spec()
         spec["leave_out"] = ["drafts/*"]
         for n in range(3):
@@ -1680,7 +1692,7 @@ class SessionTasksTest(unittest.TestCase):
             self.assertEqual((tmp / "A-1" / "AGENTS.md").read_bytes(), b"# old\n")
             self.assertTrue((tmp / "A-1" / "core" / "x.py").is_file())
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            rmtree(tmp, ignore_errors=True)
         with contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(B.cmd_run("deslop", tmp, "2026-12-17", only_arm="B", tree_ref="HEAD"), 2)
         self.assertIn("--ref", buf.getvalue())
@@ -1784,7 +1796,7 @@ class MeasureTest(unittest.TestCase):
             (tmp / "task" / "a.md").write_text(old, encoding="utf-8")
             self.assertEqual(B.measure({"task/a.md": old}, tmp), ["task/a.md: unchanged"])
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

@@ -552,6 +552,26 @@ Already recorded, not picks (1): a rule item already holds these messages.
         self.assertIn("added:", out)
         self.assertIn("after:  2026-12-12", out)
 
+    def test_a_lesson_pick_counts_once_however_often_it_is_applied(self):
+        head, tail = "1. New lesson in `core/skills/stress/lessons.md`: `", " | count 1 helpful 0 harmful 0 last 2026-12-12` | \"x\""
+        draft = head + '2026-12-12 | 2. Run the checks | "x" | name every risk' + tail + "\r\n"
+        lessons = self.brain / "core/skills/stress/lessons.md"
+        path = self.brain / "drafts/y-corrections.md"
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(draft.encode("utf-8"))
+        run = lambda *x: self.run_main("apply", "drafts/y-corrections.md", "--pick", "1,1", "--brain", str(self.brain), "--today", "2026-12-17", *x)
+        run("--dry-run")
+        self.assertEqual(path.read_bytes(), draft.encode("utf-8"))      # a dry run notes nothing
+        code, out = run()
+        self.assertEqual(code, 0, out)
+        self.assertIn("Noted in y-corrections.md as applied: 1", out)
+        self.assertEqual(path.read_bytes().count(b"\r\n"), path.read_bytes().count(b"\n"))
+        first = lessons.read_bytes()
+        self.assertIn(b"count 1 ", first)
+        code, out = run()
+        self.assertEqual((code, lessons.read_bytes()), (0, first))
+        self.assertIn("already applied on 2026-12-17", out)
+
     def test_apply_unknown_pick_number_writes_nothing(self):
         before = {p: p.read_bytes() for p in self.brain.rglob("*") if p.is_file() and "drafts" not in p.parts}
         code, out = self.apply("1,42")
@@ -657,6 +677,7 @@ Already recorded, not picks (1): a rule item already holds these messages.
 - bump core/skills/stress/lessons.md:3 helpful session 2026-12-12 because "good, ship it"
 - bump core/skills/stress/lessons.md:3 helpful session never-applied because kept
 - bump core/skills/stress/lessons.md:1 helpful session sess-a because kept
+- bump core/skills/stress/lessons.md:3 maybe session sess-a because kept
 """
 
     def counts(self, *extra):
@@ -682,6 +703,7 @@ Already recorded, not picks (1): a rule item already holds these messages.
         self.assertTrue(lines[3].endswith("count 1 helpful 0 harmful 1 last 2026-12-11"), lines[3])
         self.assertIn("never-applied: no applied line records it", out)
         self.assertIn("lessons.md:1", out.split("Skipped")[1])           # not a lesson line
+        self.assertIn("not in the Counts form", out.split("Skipped")[1])
         log = (self.brain / "core/skills/stress/runs.md").read_text(encoding="utf-8")
         self.assertIn(f"2026-12-17 | counted | {self.k(4)} harmful | session sess-a\n", log)
         self.assertEqual(log.count("| counted |"), 3)

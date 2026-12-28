@@ -11,6 +11,7 @@ import contextlib
 import io
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 import time
@@ -212,6 +213,7 @@ class Cases(unittest.TestCase):
 
     def test_a_link_to_a_source_file_is_no_new_path(self):
         folder = pathlib.Path(tempfile.mkdtemp(prefix="facts-", dir=os.environ.get("PM_BRAIN_TEST_TMP") or None)) / "source"
+        self.addCleanup(shutil.rmtree, folder.parent, True)
         folder.mkdir()
         (folder / "call.md").write_text("The export runs nightly.\n", encoding="utf-8")
         srcs = F.Sources(F.read_sources([folder / "call.md"]))
@@ -579,6 +581,7 @@ class LimitsAndOrder(unittest.TestCase):
 
     def test_the_flag_also_clears_the_added_claim_of_the_same_words(self):
         folder = pathlib.Path(tempfile.mkdtemp(prefix="facts-", dir=os.environ.get("PM_BRAIN_TEST_TMP") or None))
+        self.addCleanup(shutil.rmtree, folder, True)
         (folder / "before.md").write_text("Only managers may approve refunds.\n", encoding="utf-8")
         (folder / "after.md").write_text("Anyone may approve refunds.\n", encoding="utf-8")
         args = [str(folder / "after.md"), str(folder / "before.md")]

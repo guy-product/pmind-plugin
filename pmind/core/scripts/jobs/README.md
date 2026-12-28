@@ -55,7 +55,7 @@ Exit codes: 0 done, 1 the run failed or reported an error, 2 bad arguments, 3 th
 
 1. Copy `prompts/weekly-digest.md` to `prompts/<job>.md`
 2. Front matter: list only the tools the job needs
-3. Name each connector tool exactly, `mcp__<server>__<tool>`; a whole server only if all its tools are read-only
+3. Name each connector tool exactly, `mcp__<server>__<tool>`, never a whole server; the tests pass only a name with a read verb first, such as get, list or search (`READ_TOOL` in `core/scripts/tests/test_job_prompts.py`)
 4. Deny every send, post, write and destructive git tool the job could reach
 5. A deny wins over any allow in your settings
 6. Body: say nobody answers questions

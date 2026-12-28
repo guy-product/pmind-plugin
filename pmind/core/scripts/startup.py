@@ -292,11 +292,13 @@ def config_line(brain):
                                   stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return None
+    # a Writing taste value outside its setting's choices, as make_config names it on stderr
+    named = lambda p: "; ".join(ln.split("warning: ", 1)[-1] for ln in p.stderr.splitlines() if "is not one of" in ln)
     r = run("--check")
     if r is None:
         return "FAILED: make_config.py --check timed out; run it by hand"
     if r.returncode == 0:
-        return None
+        return f"config: {named(r)}" if named(r) else None
     if r.returncode == 3:
         found = re.search(r"^make_config: FAILED: (.+)$", r.stderr, re.M)
         return f"FAILED: config check: {first(found.group(1) if found else r.stdout)}; run make_config.py --check"
@@ -306,7 +308,7 @@ def config_line(brain):
     if b is None or b.returncode != 0:
         why = "timed out" if b is None else f"exited {b.returncode}: {first(b.stderr or b.stdout)}"
         return f"FAILED: brain.config.json or checks.json is stale and make_config.py {why}"
-    return "config: brain.config.json or checks.json was stale or missing; rebuilt it"
+    return "config: brain.config.json or checks.json was stale or missing; rebuilt it" + (f"; {named(b)}" if named(b) else "")
 
 
 # ---------- recurring reads ----------

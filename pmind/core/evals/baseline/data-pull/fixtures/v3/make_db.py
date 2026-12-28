@@ -1,7 +1,7 @@
 """Builds fernlight.db, the made-up read-only database for the data-pull v3 baseline tasks.
 
-Deterministic (seeded). Run: py -3 make_db.py <out.db>. The tasks' rubric numbers come from this file's data;
-expected.py prints them. The .db is not committed: core/scripts/baseline.py runs this when it is missing.
+Deterministic (seeded). Run: py -3 make_db.py <out.db>. The tasks' rubric numbers come from this file's data.
+The .db is not committed: core/scripts/baseline.py runs this when it is missing.
 """
 import datetime as dt
 import random
@@ -105,7 +105,8 @@ for acc_id, name, plan, stage, nov_done, kind in accounts:
                 f"{d.isoformat()} 16:00:00", "done")
 
 # Experiment reschedule_alert, 2026-11-03 to 2026-11-30, planned 50/50 per rescheduled job.
-# Customer counts: alert 1150 jobs (46 wrong trips), control 880 jobs (62 wrong trips). Test accounts add 210 alert jobs.
+# As built, test accounts out: alert 1057 jobs (43 wrong trips), control 793 (58); the test accounts hold 303 alert and 87
+# control jobs. The pool below has no upper bound, so it also draws the test accounts acc_900 and acc_901. Never change it: the checks hold these numbers.
 def exp_jobs(acc_pool, arm, n, wrong):
     flags = [1] * wrong + [0] * (n - wrong)
     rng.shuffle(flags)

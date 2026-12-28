@@ -32,7 +32,8 @@ def norm(line: str) -> str:
     fold away. An underscore inside a word stays (an identifier)."""
     line = re.sub(r"^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s+)?", "", line)
     line = re.sub(r"(?<!\w)_+|_+(?!\w)", "", line)
-    return " ".join(re.findall(r"[\w%$.:/-]+|!?[<>=\u2260\u2264\u2265]+", line.lower())).strip(" .:")
+    tokens = (t.rstrip(".:") for t in re.findall(r"[\w%$.:/-]+|!?[<>=\u2260\u2264\u2265]+", line.lower()))
+    return " ".join(t for t in tokens if t)
 
 
 def word_count(key: str) -> int:
@@ -40,9 +41,12 @@ def word_count(key: str) -> int:
 
 
 def open_question_lines(lines):
-    out, level = set(), None
+    out, level, fence = set(), None, False
     for no, line in enumerate(lines, 1):
-        h = HEADING.match(line)
+        if re.match(r"\s*(?:```|~~~)", line):
+            fence = not fence
+            continue
+        h = None if fence else HEADING.match(line)
         if h:
             depth = len(h.group(1))
             title = re.sub(r"[*_`]", "", h.group(2)).strip()

@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from _fixture import rmtree  # noqa: E402  also clears the user's git settings
 sys.path.insert(0, str(HERE.parent))
 
 import mod_versions as mv  # noqa: E402
@@ -24,7 +26,7 @@ class ModVersionsTest(unittest.TestCase):
         self.installed({"a": "1.0.0", "b": "1.9.0"})
 
     def tearDown(self):
-        shutil.rmtree(self.brain, ignore_errors=True)
+        rmtree(self.brain, ignore_errors=True)
 
     def write(self, rel, data):
         p = self.brain / rel
@@ -110,7 +112,7 @@ class UnbumpedTest(unittest.TestCase):
         self.git("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q", "-m", "init")
 
     def tearDown(self):
-        shutil.rmtree(self.brain, ignore_errors=True)
+        rmtree(self.brain, ignore_errors=True)
 
     def git(self, *a):
         self.sp.run(["git", "-C", str(self.brain), *a], check=True, capture_output=True)

@@ -11,7 +11,7 @@ Kestrin: "build the roadmap for next quarter"
 1. Places the product in growth; horizon in quarters
 2. Copies the vision from `knowledge/strategy.md`; sets 2 objectives, each tied to a metric there
 3. Turns needs from insights into themes: "Ensure no edit is lost for teams that work offline"
-4. Lays themes on Now, Next, Later, features only on Now and written as "likely"; runs the health check
+4. Lays themes on Now, Next, Later, features only on Now and written as "likely"; runs the health check: 19 of 22, so the score is not shown
 
 ## What came back
 
@@ -21,5 +21,4 @@ Kestrin: "build the roadmap for next quarter"
 Now: Ensure no edit is lost for teams that work offline (likely: conflict copies on phone)
 Next: Ensure a team can start a note from its own patterns
 Later: Ensure notes fit the team's schedule
-Health check: 19 of 22
 ```

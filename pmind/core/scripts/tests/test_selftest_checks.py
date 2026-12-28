@@ -7,6 +7,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from _fixture import IN_ENGINE, rmtree  # noqa: E402  also clears the user's git settings
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 
 import selftest_checks as sc  # noqa: E402
@@ -60,7 +62,7 @@ def share_names(paths, terms):
             found.setdefault(m.group(1), []).append(m.group(2))
         return found
     finally:
-        shutil.rmtree(root, ignore_errors=True)
+        rmtree(root, ignore_errors=True)
 
 
 def run(*argv: str) -> tuple[int, str]:
@@ -88,7 +90,7 @@ class LeaksTest(unittest.TestCase):
         (self.root / "local" / "leak-terms.txt").write_text(f"# terms\n{TERM}\n", encoding="utf-8")
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def put(self, rel: str, text: str):
         p = self.root / rel
@@ -380,7 +382,7 @@ class CommonNamesTest(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def put(self, rel: str, text: str):
         p = self.root / rel
@@ -699,7 +701,7 @@ class ShareCopyTest(unittest.TestCase):
         self.git("remote", "add", "upstream", "https://example.com/pmind.git")
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def put(self, rel: str, text: str, root=None):
         p = (root or self.root) / rel
@@ -748,7 +750,7 @@ class ShareCopyTest(unittest.TestCase):
             self.assertEqual(log, ["Shared copy of a pmind brain: one commit, no history", "pmind"])
             self.assertNotIn("Quayside", self.git("log", "-p", "--all", root=dest))
         finally:
-            shutil.rmtree(dest.parent, ignore_errors=True)
+            rmtree(dest.parent, ignore_errors=True)
 
     def test_share_copy_is_clean_by_construction(self):
         # stranger-7 Blockers 1 and 2: identity, reflogs, FETCH_HEAD, local paths; the accept list
@@ -788,7 +790,7 @@ class ShareCopyTest(unittest.TestCase):
             self.assertEqual(r.returncode, 2, r.stdout)
             self.assertIn("inside the brain", r.stdout)
         finally:
-            shutil.rmtree(dest.parent, ignore_errors=True)
+            rmtree(dest.parent, ignore_errors=True)
 
     def test_hits_file_lists_each_history_hit_on_its_own_line_apart_from_the_files(self):
         # stranger-12 Should fix 1 and 2: two hits on different lines of one old version
@@ -827,7 +829,7 @@ class ShareCopyTest(unittest.TestCase):
             self.assertTrue((dest / "core/rules/a.md").is_file())
             self.assertIn("Left out 1 committed file(s) that git ignores: .env", r.stdout)
         finally:
-            shutil.rmtree(dest.parent, ignore_errors=True)
+            rmtree(dest.parent, ignore_errors=True)
 
     def test_share_makes_local_when_missing(self):
         # stranger-12 Should fix 3: right after setup there is no local/
@@ -875,7 +877,7 @@ class ShareCopyTest(unittest.TestCase):
             written = (self.root / "local/leak-hits.txt").read_text(encoding="utf-8")
             self.assertIn("notes/b.md :: name:August :: - Loop in August on the no-show cohort cut before Thursday.", written)
         finally:
-            shutil.rmtree(base, ignore_errors=True)
+            rmtree(base, ignore_errors=True)
 
     def test_copy_git_lines_are_skipped_and_git_hits_can_be_accepted(self):
         # stranger-8 Should fix 2: terms such as GitHub, Core or Remote in the copy's own .git/config
@@ -903,7 +905,7 @@ class ShareCopyTest(unittest.TestCase):
                             "--allow", str(ok))
             self.assertNotEqual(code, sc.FAIL, out)
         finally:
-            shutil.rmtree(dest.parent, ignore_errors=True)
+            rmtree(dest.parent, ignore_errors=True)
 
     def test_share_copy_leaves_out_the_labeled_sets(self):
         # the sets under core/evals/checks hold the owner's typed messages; only a made-up set may ship
@@ -922,7 +924,7 @@ class ShareCopyTest(unittest.TestCase):
             self.assertNotIn("gold", self.git("log", "--name-only", "--format=", root=dest))
             self.assertIn("left out 3 labeled sets", r.stdout)
         finally:
-            shutil.rmtree(dest.parent, ignore_errors=True)
+            rmtree(dest.parent, ignore_errors=True)
 
     def share(self, dest):
         import subprocess
@@ -951,7 +953,7 @@ class ShareCopyTest(unittest.TestCase):
                     self.assertEqual(code, 1, out)
                     self.assertIn("knowledge/a.md:1:", out)
         finally:
-            shutil.rmtree(base, ignore_errors=True)
+            rmtree(base, ignore_errors=True)
 
     def test_share_copy_refuses_a_dirty_tree_and_an_existing_folder(self):
         base = Path(tempfile.mkdtemp())
@@ -967,7 +969,7 @@ class ShareCopyTest(unittest.TestCase):
             self.assertIn("Uncommitted changes", out)
             self.assertFalse((base / "dirty").exists())
         finally:
-            shutil.rmtree(base, ignore_errors=True)
+            rmtree(base, ignore_errors=True)
 
     def test_path_term_is_never_one_bare_word(self):
         sys.path.insert(0, str(HERE.parent))
@@ -1104,7 +1106,7 @@ class StructureLinksTest(unittest.TestCase):
         self.put("docs/a.md", "[up](../examples/README.md) [gone](../nope.md) [cfg](../local/folders.md)\n")
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def put(self, rel: str, text: str):
         p = self.root / rel
@@ -1120,7 +1122,7 @@ class StructureLinksTest(unittest.TestCase):
         self.assertIn("6 problems", out)
 
     def test_a_link_in_another_letter_case_is_broken(self):
-        shutil.rmtree(self.root)
+        rmtree(self.root)
         self.put("docs/guide.md", "x\n")
         self.put("docs/a.md", "[a](./Guide.md) [b](../Docs/guide.md) [c](guide.md) [d](../docs/) [e](../docs/guide.md#x)\n")
         code, out = run("structure", "--root", str(self.root))
@@ -1140,7 +1142,7 @@ class ScriptsReadmeTest(unittest.TestCase):
         self.put("core/scripts/README.md", "| Script | Does |\n| --- | --- |\n| `ship.py <draft>` | ships |\n| `start.sh`, `start.ps1` | starts |\n")
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def put(self, rel: str, text: str):
         p = self.root / rel
@@ -1198,8 +1200,8 @@ class EngineLeaksTest(unittest.TestCase):
         self.terms = str(self.brain / "company" / "leak-terms.txt")
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
-        shutil.rmtree(self.brain, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
+        rmtree(self.brain, ignore_errors=True)
 
     def put(self, rel: str, text: str):
         p = self.root / rel
@@ -1287,7 +1289,7 @@ class EngineLeaksTest(unittest.TestCase):
         self.assertEqual(run("leaks", "--engine", "--root", str(self.root))[0], sc.FAIL)
 
     def test_installed_brain_is_not_an_engine_copy(self):
-        shutil.rmtree(self.root / "core" / "mods")
+        rmtree(self.root / "core" / "mods")
         self.put("company/COMPANY.md", "# Company" + chr(10))
         self.put("a.md", f"{TERM}" + chr(10))
         code, out = run("leaks", "--engine", "--root", str(self.root), "--terms", self.terms)
@@ -1411,7 +1413,7 @@ Harbor, and Ledger; Harbor Ledger
                     os.environ["PM_BRAIN_LEAK_JOBS"] = old_env
             self.assertTrue(any(one))
         finally:
-            shutil.rmtree(root, ignore_errors=True)
+            rmtree(root, ignore_errors=True)
 
 
 class AlwaysOnTest(unittest.TestCase):
@@ -1419,7 +1421,7 @@ class AlwaysOnTest(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def put(self, rel, n):
         p = self.root / rel
@@ -1453,6 +1455,7 @@ class AlwaysOnTest(unittest.TestCase):
         self.put("layers/person/home-CLAUDE.md", sc.ALWAYS_ON_CAP - 12000)
         self.assertEqual(run(*self.args())[0], sc.FAIL)
 
+    @unittest.skipUnless(IN_ENGINE, "a set-up brain: its always-on files are the owner's; the self-test's own row checks them")
     def test_the_brain_as_shipped_fits(self):
         code, out = run("alwayson", "--root", str(HERE.parents[2]), "--person", "personal", "--company", "company")
         self.assertEqual(code, sc.PASS, out)
@@ -1483,7 +1486,7 @@ class ConfigGateTest(unittest.TestCase):
         (self.root / "personal" / "PERSONAL.md").write_text(PERSONAL, encoding="utf-8")
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def config(self, ask: str, never: str) -> tuple[int, str]:
         (self.root / "company" / "COMPANY.md").write_text(COMPANY.format(ask=ask, never=never), encoding="utf-8")
@@ -1555,8 +1558,8 @@ class RulesTest(unittest.TestCase):
         self.put("rules/INDEX.md", "- [a](a.md)\n- [c](../team/rules/b/c.md): covers c\n")
 
     def tearDown(self):
-        shutil.rmtree(self.root, ignore_errors=True)
-        shutil.rmtree(self.inbox, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
+        rmtree(self.inbox, ignore_errors=True)
 
     def put(self, rel: str, text: str, base: Path | None = None):
         p = (base or self.root) / rel
@@ -1605,6 +1608,17 @@ class RulesTest(unittest.TestCase):
         self.assertIn("inbox: two.md has no line in MEMORY.md", out)
         self.assertNotIn("one.md has no line", out)
 
+    def test_inbox_rule_linked_from_the_home_claude_md_loads(self):
+        from unittest import mock
+        self.put("one.md", "rule\n", self.inbox)
+        self.put("MEMORY.md", "# Index\n", self.inbox)
+        home = Path(tempfile.mkdtemp())
+        self.addCleanup(rmtree, home, ignore_errors=True)
+        for text, want in ((f"- [One](C:/x/{self.inbox.name}/one.md): first\n", sc.PASS), ("- [One](C:/other/one.md)\n", sc.FAIL)):
+            (home / "CLAUDE.md").write_text(text, encoding="utf-8")
+            with mock.patch.object(sc.pathlib.Path, "home", return_value=home):
+                self.assertEqual(run("rules", "--root", str(self.root), "--inbox", str(self.inbox))[0], want, text)
+
     def test_inbox_with_no_index_fails(self):
         self.put("one.md", "rule\n", self.inbox)
         code, out = run("rules", "--root", str(self.root), "--inbox", str(self.inbox))
@@ -1631,7 +1645,7 @@ class RulesTest(unittest.TestCase):
         try:
             self.assertEqual(run("rules", "--root", str(empty))[0], sc.SKIP)
         finally:
-            shutil.rmtree(empty, ignore_errors=True)
+            rmtree(empty, ignore_errors=True)
 
 
 class SelftestShTest(unittest.TestCase):
@@ -1642,7 +1656,7 @@ class SelftestShTest(unittest.TestCase):
         if not self.bash:
             self.skipTest("no bash to run selftest.sh")
         self.root = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.addCleanup(rmtree, self.root, ignore_errors=True)
         self.bin = self.root / "bin"
         self.bin.mkdir()
         self.fake("python", 'echo "ran $*"')
@@ -1673,7 +1687,7 @@ class SelftestShTest(unittest.TestCase):
         (self.root / "box").mkdir()
         code, out = self.selftest("--brain", "mine", "--inbox", "box")
         self.assertNotIn("is not a folder", out)
-        self.assertRegex(out, r"--inbox (?:/|[A-Za-z]:)\S*/box")
+        self.assertRegex(out, r"--inbox (?:/|[A-Za-z]:)[^\n]*/box")
         self.assertEqual(code, 0, out)
 
     def test_a_node_that_cannot_run_ts_skips_the_loader(self):
@@ -1728,7 +1742,7 @@ class PluginTestSkipTest(unittest.TestCase):
 
     def tearDown(self):
         sc.subprocess.run, sc.shutil.which = self.old_run, self.old_which
-        shutil.rmtree(self.root, ignore_errors=True)
+        rmtree(self.root, ignore_errors=True)
 
     def test_only_the_mod_with_modules_is_tested(self):
         code, out = run("tests", "--root", str(self.root))

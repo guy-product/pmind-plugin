@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -75,6 +76,8 @@ class SpeedHelper(unittest.TestCase):
 class Tmp(unittest.TestCase):
     def setUp(self):
         self.dir = pathlib.Path(tempfile.mkdtemp(prefix="facts-", dir=os.environ.get("PM_BRAIN_TEST_TMP") or None))
+        if not os.environ.get("PM_BRAIN_TEST_TMP"):
+            self.addCleanup(shutil.rmtree, self.dir, True)
         (self.dir / "source").mkdir()
         self.call = self.dir / "source" / "northwind-call.md"
         self.call.write_text(CALL, encoding="utf-8")

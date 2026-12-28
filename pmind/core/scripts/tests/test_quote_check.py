@@ -62,6 +62,17 @@ class QuoteCheckTest(unittest.TestCase):
         self.assertEqual(r[1], "VERIFIED")
         self.assertEqual(self.rows("> We ship on Friday. -- Then we rest for a week.\n", rel=rel), [])
 
+    def test_a_quote_whose_source_file_is_gone(self):
+        r = self.one('- "We would pay double for this tomorrow" [src: call](../../source/calls/gone.md)\n', rel="knowledge/users/note.md")
+        self.assertEqual((r[1], r[4], r[5]), ("NOT FOUND", "the linked source file is missing", True))
+
+    def test_a_quote_of_bracketed_text_only(self):
+        self.assertEqual(self.one(f'- "[inaudible] [crosstalk] [laughter here]" {LINK}\n')[1], "NOT FOUND")
+
+    def test_a_hebrew_abbreviation_mark_is_no_quote_mark(self):
+        body = '- \u05de\u05e0\u05db"\u05dc said "the export is the worst part of my week" ' + LINK + "\n"
+        self.assertEqual(self.one(body)[1], "VERIFIED")
+
     def test_a_blockquote_cut_with_bracketed_dots(self):
         r = self.one(f"> Because the CSV comes out broken [...] fix every row by hand in Excel. {LINK}\n")
         self.assertEqual(r[1], "VERIFIED")

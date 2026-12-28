@@ -11,6 +11,7 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "tests"))
 import gates  # noqa: E402
 import make_config  # noqa: E402
+from _fixture import template  # noqa: E402
 
 ORDER = ["send-door", "tool-writes", "publish-checks", "reply-checks", "rule-locks",
          "hard-blocks", "brain-guard", "build-gate", "save-check"]
@@ -399,7 +400,7 @@ class GatesTest(unittest.TestCase):
     def test_examples_match_the_shipped_checks(self):
         if not (ENGINE / "core/installer/plugin").is_dir() or (ENGINE / ".pm-brain/install.json").is_file():
             self.skipTest("an installed brain: its check rows are the owner's")
-        shipped = json.loads((ENGINE / "company/checks.json").read_text("utf-8"))["checks"]
+        shipped = json.loads(template("company/checks.json").read_text("utf-8"))["checks"]
         by = {g["id"]: g for g in gates.load_gates()}
         if any(r["id"] == "meta-scan" for r in shipped):
             sys.path.insert(0, str(SCRIPTS / "checks"))

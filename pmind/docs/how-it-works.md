@@ -10,7 +10,7 @@ For a product manager who has never seen it. Ten minutes to read.
 - You stop re-explaining context in every chat
 - Every claim in it points to the input it came from, so you can check it
 
-You get it by cloning this repo; the clone is your brain ([`install.md`](./install.md)). You set it up once with `python3 core/scripts/start.py` (Windows: `py -3 core/scripts/start.py`), or `/start` inside Claude Code. Both ask the same questions, from [`core/installer/questions.json`](../core/installer/questions.json), and fill [`company/COMPANY.md`](../company/COMPANY.md), [`personal/PERSONAL.md`](../personal/PERSONAL.md), [`knowledge/strategy.md`](../knowledge/strategy.md) and [`company/leak-terms.txt`](../company/leak-terms.txt).
+You get it by cloning this repo and running `bash brain/core/scripts/deploy.sh` in the clone, which turns the clone into your brain ([`install.md`](./install.md)). Then you set it up once with `python3 core/scripts/start.py` (Windows: `py -3 core/scripts/start.py`), or `/start` inside Claude Code. Both ask the same questions, from [`core/installer/questions.json`](../core/installer/questions.json), and fill [`company/COMPANY.md`](../company/COMPANY.md), [`personal/PERSONAL.md`](../personal/PERSONAL.md), [`knowledge/strategy.md`](../knowledge/strategy.md) and [`company/leak-terms.txt`](../company/leak-terms.txt).
 
 Words that may be new, such as task type, VOC or meta scan: [§ Words used here](#words-used-here).
 
@@ -21,7 +21,7 @@ No employer right now? Answer `none` to the company name. COMPANY.md then says `
 | Part | Role |
 | --- | --- |
 | `AGENTS.md` | Operating rules, one line each; longer text sits in `core/rules/`. Loaded every session |
-| `.claude/CLAUDE.md`, `.gemini/settings.json` | Entry files for Claude Code and Gemini CLI: the first imports `AGENTS.md` with `@../AGENTS.md`, the second names `AGENTS.md` as Gemini's context file. Claude Code also loads `.claude/rules/` by path; other agents read those rules by their globs, as `AGENTS.md` § Path-scoped rules says |
+| `.claude/CLAUDE.md`, `.gemini/settings.json` | Entry files for Claude Code and Gemini CLI: the first imports `AGENTS.md` with `@../AGENTS.md`, the second names `AGENTS.md` as Gemini's context file. Claude Code also loads `.claude/rules/` by path; other agents read those rules by their globs, as [`core/rules/any-agent-tool.md`](../core/rules/any-agent-tool.md) § Path-scoped rules says |
 | `INDEX.md` | Routing: where each open thread lives |
 | `company/COMPANY.md` | Everything company-specific: people, tools, channels, quarters, write gates |
 | `personal/PERSONAL.md` | Everything about the owner: autonomy, writing taste, cadence |

@@ -5,6 +5,8 @@ The file is never rewritten without --write; --help prints usage; the AGENTS.md 
 import json, os, pathlib, shutil, subprocess, sys, tempfile, unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from _fixture import rmtree  # noqa: E402  also clears the user's git settings
 sys.path.insert(0, str(HERE.parent))
 import deslop as D  # noqa: E402
 
@@ -28,7 +30,7 @@ class DeslopCliTest(unittest.TestCase):
         self.f.write_text(AUDIT_LINE, encoding="utf-8")
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        rmtree(self.tmp, ignore_errors=True)
 
     def test_help_exits_0_with_usage(self):
         for flag in ("--help", "-h"):
@@ -48,6 +50,20 @@ class DeslopCliTest(unittest.TestCase):
             self.f.write_text(AUDIT_LINE, encoding="utf-8")
             run(flag, self.f, cwd=self.tmp)
             self.assertNotIn("in order to", self.f.read_text("utf-8"))
+
+    def test_one_stray_crlf_does_not_turn_the_file(self):
+        self.f.write_bytes(b"One line.\r\nTwo lines.\nWe utilize the export.\n")
+        run("--write", self.f, cwd=self.tmp)
+        self.assertEqual(self.f.read_bytes(), b"One line.\nTwo lines.\nWe use the export.\n")
+
+    def test_write_keeps_crlf_line_ends_and_front_matter(self):
+        self.f.write_bytes(b"---\r\nterms: in order to utilize\r\n---\r\n\r\nWe utilize the export.\r\n")
+        run("--write", self.f, cwd=self.tmp)
+        self.assertEqual(self.f.read_bytes(), b"---\r\nterms: in order to utilize\r\n---\r\n\r\nWe use the export.\r\n")
+
+    def test_a_stock_phrase_in_a_code_fence_is_code(self):
+        self.f.write_text("Sample:\n\n```\nI hope this helps! The export runs on Friday.\n```\n", encoding="utf-8")
+        self.assertEqual(run("--check", self.f, cwd=self.tmp)[0], 0)
 
     def test_check_and_write_conflict(self):
         code, _out, _err = run("--check", "--write", self.f, cwd=self.tmp)

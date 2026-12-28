@@ -7,7 +7,7 @@ import json, pathlib, shutil, subprocess, sys, tempfile, unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from _fixture import ENGINE, copy_templates  # noqa: E402
+from _fixture import ENGINE, copy_templates, template  # noqa: E402
 
 MORE_NO = "\n"  # the "More setup ... Answer them now? [y/N]" prompt after the core questions
 
@@ -173,6 +173,16 @@ class StartTest(unittest.TestCase):
                            capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, 2)
         self.assertIn("company.nmae", r.stderr)
+
+    def test_a_broken_answers_file_is_one_line(self):
+        f = self.tmp / "bad.json"
+        for text in ("", '{"company.name": "x",}', "[1]"):
+            f.write_text(text, encoding="utf-8")
+            r = subprocess.run([sys.executable, "-I", str(START), "--root", str(self.tmp), "--answers", str(f)],
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("is not valid JSON", r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
 
     def test_interactive_one_answer_then_write(self):
         n = len(json.loads(self.read("core/installer/questions.json"))["questions"])
@@ -426,6 +436,10 @@ class StartTest(unittest.TestCase):
         self.run_start({"company.name": "Acme Notes"}, "--dry-run")
         self.assertFalse((self.tmp / "brain.config.json").exists())
 
+    def test_an_answer_outside_the_choices_is_named(self):
+        out = self.run_start({"company.name": "Acme Notes", "me.em_dashes": "sometimes"})
+        self.assertIn("'sometimes' is not one of", out)
+
     def test_no_missing_installer_skill_named(self):
         out = self.run_start({"company.name": "Acme Notes", "install.quarters": "Calendar quarters"})
         self.assertNotIn("pm-brain-install", out)
@@ -615,7 +629,7 @@ class MoreSetupTest(unittest.TestCase):
         self.assertIn("- Feature names come from: The help center", self.read("company/COMPANY.md"))
 
     def test_deck_questions_fill_deck_md(self):
-        deck = (ENGINE / "company/deck.md").read_text("utf-8")
+        deck = template("company/deck.md").read_text("utf-8")
         self.assertNotIn("does not ask about decks", deck)
         data = json.loads(self.read("core/installer/questions.json"))
         files = {t.get("file") for q in data["installer_questions"] for t in q["targets"]}

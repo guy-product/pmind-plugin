@@ -23,6 +23,8 @@ git config --global user.email "you@example.com"
 
 ## Installing
 
+Claude, when asked to install pmind from this page: check the table above first. Ask the owner once to install what is missing, and name it: git (Windows `winget install -e --id Git.Git`, Mac `brew install git`) and Python (Windows `winget install -e --id Python.Python.3.13`, Mac `brew install python`); on Linux use the system's package manager. No git name or email: ask for both and set them. Then do step 1 only, into `my-brain` in the current folder, and tell the owner to leave this session and run `cd my-brain; claude "/start"`.
+
 1. Clone the repo into the folder that will be your brain, and deploy it:
 
    ```bash

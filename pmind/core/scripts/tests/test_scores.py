@@ -6,6 +6,8 @@ import contextlib, io, json, shutil, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from _fixture import rmtree  # noqa: E402  also clears the user's git settings
 sys.path.insert(0, str(HERE.parent))
 
 import scores as S  # noqa: E402
@@ -78,7 +80,7 @@ class ScoresTest(unittest.TestCase):
         self.settings({"context@pmind": True, "gate@pmind": False})
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        rmtree(self.tmp, ignore_errors=True)
 
     def put(self, rel, text, root=None):
         p = (root or self.root) / rel

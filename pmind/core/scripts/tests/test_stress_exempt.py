@@ -58,6 +58,16 @@ class ExemptTest(unittest.TestCase):
         self.assertEqual(len(X.exempt("- The _export_ of user_id __ships__ in March.\n", src)), 1)
         self.assertEqual(X.exempt("The export of userid ships in March.\n", src), [])
 
+    def test_a_bold_label_and_a_full_stop_inside_the_line_match(self):
+        for line, src in (("- **Owner**: Dana ships the export by March.", "Owner: Dana ships the export by March"),
+                          ("The export ships. Then the sync follows.", "The export ships then the sync follows")):
+            self.assertEqual(len(X.exempt(line + "\n", [src + "\n"])), 1, line)
+        self.assertEqual(X.exempt("The plan costs $40 a month.\n", ["The plan costs $50 a month.\n"]), [])
+
+    def test_a_heading_in_a_code_fence_does_not_end_the_section(self):
+        text = "## Open questions\n\n```\n## not a heading\n```\n\n- Which retry count do we use?\n"
+        self.assertIn(7, [r[0] for r in X.exempt(text)])
+
     def test_short_lines_never_match(self):
         self.assertEqual(X.exempt("- Export\n", ["Export\n"]), [])
 

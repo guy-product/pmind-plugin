@@ -17,4 +17,4 @@ A chat post the owner sends: an announcement, a notice, a roll-up. `core/scripts
 - Flag dest `answer`: the worklist reads the answer flag set, bold lead-ins included; it runs on the draft before the fixes
 - Floor 0: a post is never cut to a word target, only cleaned
 - One fresh review agent from 400 words; under that, none
-- Off: the meta scan's names row; a post or ticket names the people it is for
+- Off: a meta-scan row with group `names`, if your checks.json adds one (the starter library has none); a post or ticket names the people it is for

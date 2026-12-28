@@ -117,8 +117,20 @@ def quotes_in(lines, path, root, extra):
     return out
 
 
+def missing_sources(line, path, root):
+    """Links on the line into source/ whose file is gone: the quote names a source, and it cannot be checked."""
+    out = []
+    for t in hook.LINK_RE.findall(line):
+        if re.match(r"^[a-z][a-z0-9+.-]*:", t, re.I) or t.startswith("#"):
+            continue
+        f = (path.parent / t.split("#", 1)[0]).resolve()
+        if (root / "source").resolve() in f.parents and not f.exists():
+            out.append(f)
+    return out
+
+
 def inline_quotes(n, line, context, path, root, file_wide, extra):
-    targets = list(dict.fromkeys(hook.source_targets(context, path, root) + file_wide + extra))
+    targets = list(dict.fromkeys(hook.source_targets(context, path, root) + file_wide + extra)) or missing_sources(context, path, root)
     if not (targets or attributed(context, root)):
         return []
     labelled = bool(PARA_RE.search(context))
@@ -135,7 +147,7 @@ def block_quotes(n, block, after, path, root, file_wide, extra):
     by_line = bool(BY_LINE_RE.match(after))
     context = " ".join(body) + " " + (after if (by_line or hook.source_targets(after, path, root)
                                                  or attributed(after, root)) else "")
-    targets = list(dict.fromkeys(hook.source_targets(context, path, root) + file_wide + extra))
+    targets = list(dict.fromkeys(hook.source_targets(context, path, root) + file_wide + extra)) or missing_sources(context, path, root)
     by_in = any(BY_LINE_RE.match(b) or END_BY_LINE_RE.search(b) for b in body)
     if not (targets or attributed(context, root) or by_line or by_in):
         return []
@@ -196,6 +208,8 @@ def judge(quote, targets, cache, threshold):
     """(status, target name or "", note)."""
     if not targets:
         return "NOT FOUND", "", "no transcript linked or given"
+    if not any(f.is_file() for f in targets):
+        return "NOT FOUND", targets[0].name, "the linked source file is missing"
     for f in targets:
         if f not in cache:
             try:
@@ -204,6 +218,8 @@ def judge(quote, targets, cache, threshold):
                 raw = ""
             cache[f] = (hook.fold(raw), words(raw))
     parts = [p for p in (hook.fold(x) for x in hook.QUOTE_CUT_RE.split(quote)) if p]
+    if not parts:
+        return "NOT FOUND", "", "nothing but bracketed text"
     for f in targets:
         if in_order(parts, cache[f][0]):
             return "VERIFIED", f.name, ""

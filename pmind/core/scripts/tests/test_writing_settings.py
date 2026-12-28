@@ -67,6 +67,8 @@ class CheckRows(unittest.TestCase):
         t = "The scheduler reads the log - then stops.\n"
         self.assertEqual(self.hits(t, "ship", {"emDashes": "allowed"}), [])
         self.assertEqual(self.hits(t, "ship", {"emDashes": "zero"}), [("em-dash", "spaced-hyphen", "block")])
+        self.assertEqual(len(self.hits("\u05d4\u05d9\u05d5\u05dd - \u05de\u05d7\u05e8\n", "ship", {"emDashes": "zero"})), 1, "any alphabet")
+        self.assertEqual(self.hits("Rows 10 - 20\n", "ship", {"emDashes": "zero"}), [])
 
     def test_emoji_exclamation_and_own_words(self):
         t = "We shipped it! \U0001F389 Time to circle back.\n"

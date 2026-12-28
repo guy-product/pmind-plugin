@@ -66,8 +66,14 @@ CLEAR_ENV = ["CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION"
              "CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS", "CLAUDE_EFFORT"]
 
 
+def repo_top():
+    """The git top level this file is in: git clone refuses a folder inside a repo."""
+    r = subprocess.run(["git", "-C", str(HERE), "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8")
+    return r.stdout.strip() or str(BRAIN.parent)
+
+
 def load_tasks(version=None):
-    files = sorted(HERE.glob("tasks*.json"))
+    files = sorted(HERE.glob("tasks*.json"), key=lambda f: [int(n) for n in re.findall(r"\d+", f.stem)])  # v10 after v9
     if version:
         files = [HERE / ("tasks.json" if str(version) == "1" else f"tasks.v{version}.json")]
     spec = json.loads(files[-1].read_text("utf-8"))
@@ -128,6 +134,8 @@ def bash_exe():
 
 
 def clone_deploy(repo, ref, dest, env):
+    """Clone repo at ref and deploy it. Works on a repo with the brain at its root and on one that keeps it in brain/:
+    deploy.sh moves that one up, so after it the brain is at dest."""
     t = time.time()
     # A fixed commit (a branch can move mid-run), on a branch named main as a real clone has.
     code, sha, err = sh(["git", "-C", str(repo), "rev-parse", ref], dest.parent, env)
@@ -136,7 +144,11 @@ def clone_deploy(repo, ref, dest, env):
     if code:
         raise RuntimeError(f"clone: {err.strip()[:300]}")
     sh(["git", "switch", "-q", "-c", "main"], dest, env)
-    code, out2, err2 = sh([bash_exe(), "brain/core/scripts/deploy.sh"], dest, env)
+    code, out2, err2 = 0, "the brain is already at the repo root: nothing to deploy", ""
+    if (dest / "brain/AGENTS.md").is_file():
+        code, out2, err2 = sh([bash_exe(), "brain/core/scripts/deploy.sh"], dest, env)
+    if code or not (dest / "core/scripts/start.py").is_file():
+        raise RuntimeError(f"deploy: exit {code}: {(out2 + err2).strip()[-300:]}")
     return {"deploy_exit": code, "deploy_out": (out2 + err2).strip()[-1500:], "deploy_seconds": round(time.time() - t, 1)}
 
 
@@ -229,7 +241,7 @@ def scripted_answer(task, reply, qs, asked):
     hits = []
     for q in qs:
         fs = first_sentence(q["ask"])
-        if len(fs) > 12 and fs in r:
+        if len(fs) > 10 and fs in r:  # "who buys it" is 11
             hits.append((r.rfind(fs), q))
     hits.sort(key=lambda h: h[0])
     if not hits:
@@ -335,7 +347,6 @@ def leak_hits(brain, env, other_terms):
 
 def ingest_check(brain, env, ing, before_files):
     after = changed_files(brain, env)
-    new = [f for f in after if f not in before_files or True]
     src = [f for f in after if f.startswith("source/")]
     verb = norm(ing["verbatim"])
     src_ok = [f for f in src if verb in norm((brain / f).read_text("utf-8", errors="replace"))]
@@ -356,6 +367,8 @@ def ingest_check(brain, env, ing, before_files):
 # ---------- run ----------
 
 def cmd_run(a):
+    if not LEAK_TERMS:
+        print("warning: SETUP_EVAL_LEAK_TERMS is not set: the leak check reads only the other personas' names", file=sys.stderr)
     spec = load_tasks(a.version)
     task = next(t for t in spec["tasks"] if t["id"] == a.task)
     out_root = pathlib.Path(a.out).resolve()
@@ -393,7 +406,7 @@ def cmd_run(a):
     msg = task["first_message"]
     finished = False
     turn = 0
-    setup_t = time.time()
+    setup_t, sim_seconds = time.time(), 0.0
     while turn < MAX_TURNS:
         turn += 1
         r = claude_turn(msg, brain, env, sid, turn > 1, d / "turns" / f"setup-{turn:02d}.jsonl")
@@ -411,13 +424,15 @@ def cmd_run(a):
             if written and "?" not in tail:
                 finished = True
                 break
+            sim_t = time.time()
             ans = simulate(task, r["reply"], qmap, env, d)
+            sim_seconds += time.time() - sim_t
             sim_turns.append({"turn": turn, "assistant_tail": r["reply"][-500:], "user": ans})
             if ans.strip().upper().startswith("DONE"):
                 finished = written
                 break
         msg = ans
-    meta["setup_seconds"] = round(time.time() - setup_t, 1)
+    meta["setup_seconds"] = round(time.time() - setup_t - sim_seconds, 1)  # without the simulated user
     meta["setup_turns"] = turn
     meta["user_turns"] = sum(1 for role, _ in transcript if role == "user")
     meta["interview_questions_asked"] = len(asked)
@@ -455,6 +470,7 @@ def cmd_run(a):
     meta["leak_hits"] = leak_hits(brain, env, others)
     meta.update(ingest_check(brain, env, ing, before))
     meta["tool_errors"] = tool_errors
+    meta["leak_terms_loaded"] = len(LEAK_TERMS)  # 0: only the other personas' names were checked
     (d / "meta.json").write_text(json.dumps(meta, indent=1), "utf-8")
     (d / "output.md").write_text(render(transcript, all_calls, meta, d), "utf-8")
     print(json.dumps({k: meta.get(k) for k in ("task", "name", "sample", "finished", "config_ok", "field_score",
@@ -462,7 +478,7 @@ def cmd_run(a):
     return 1 if meta.get("error") else 0
 
 
-MEASURED = ["finished", "config_ok", "config_open", "field_score", "field_missing", "invented", "leak_hits",
+MEASURED = ["finished", "config_ok", "config_open", "field_score", "field_missing", "invented", "leak_hits", "leak_terms_loaded",
             "source_verbatim", "source_files", "filed", "cited", "user_turns", "interview_questions_asked",
             "questions_asked_twice", "deploy_seconds", "setup_seconds", "ingest_seconds", "minutes", "tool_errors",
             "sim_turns"]
@@ -546,6 +562,7 @@ def cmd_judge(a):
         return 1
     models = {"run_model": ran, "judge_model": MODEL}
     records = []
+    (out_root / "judge").mkdir(parents=True, exist_ok=True)
     for task in spec["tasks"]:
         if a.task and task["id"] != a.task:
             continue
@@ -568,7 +585,6 @@ def cmd_judge(a):
             rec = {"task": task["id"], "sample": k, **models, "arms": [p, q], "winner": w, "judgments": js,
                    "passes": {arm: [sum(c[arm] == "pass" for c in j["checks"]) for j in js] for arm in (p, q)}}
             records.append(rec)
-            (out_root / "judge").mkdir(exist_ok=True)
             (out_root / "judge" / f"{task['id']}-{p}-{q}-{k}.json").write_text(json.dumps(rec, indent=1), "utf-8")
             print(task["id"], k, "winner:", w, rec["passes"])
     won = sum(r["winner"] == p for r in records)
@@ -639,7 +655,7 @@ def main():
     r.add_argument("--name", required=True)
     r.add_argument("--sample", type=int, default=1)
     r.add_argument("--out", required=True)
-    r.add_argument("--repo", default=str(BRAIN.parent))
+    r.add_argument("--repo", default=repo_top())
     r.add_argument("--version")
     j = sub.add_parser("judge")
     j.add_argument("--out", required=True)

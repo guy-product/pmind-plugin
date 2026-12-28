@@ -165,6 +165,12 @@ class ExportTest(unittest.TestCase):
     def cfg(self, *flags):
         return run(export.main, ["--config", str(self.b.config), *flags])
 
+    def test_a_config_that_does_not_parse_is_one_line(self):
+        self.b.config.write_text("{,}", encoding="utf-8")
+        code, out = self.cfg("--check")
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", out)
+
     def test_write_then_check_clean_then_stale(self):
         self.b.layer("company", [row(id="em-dash")])
         self.b.layer("person", [row(id="banned"), row(id="vague", rule=None, noHome="no section yet")])
