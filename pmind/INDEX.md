@@ -18,6 +18,7 @@ Write gates: [`company/COMPANY.md`](company/COMPANY.md) § Write gates. Warnings
 
 * [Features](knowledge/product/features/INDEX.md) · [Feature schema](knowledge/product/features/_SCHEMA.md)
 * Launch watches: [schema](knowledge/product/launches/_SCHEMA.md), one file per launch in `knowledge/product/launches/`
+* What the product can do, and what changed by day and week, from the code: [product-map skill](core/skills/product-map/SKILL.md)
 * [Release notes](knowledge/product/release-notes/README.md)
 * Prototypes and design rulings: [prototype skill](core/skills/prototype/SKILL.md) · [Design decisions](company/design/DESIGN-DECISIONS.md)
 * [Metrics: KPIs, experiments, past work](knowledge/metrics/INDEX.md)

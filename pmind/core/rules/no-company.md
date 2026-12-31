@@ -12,6 +12,7 @@ The brain runs with no employer: a solo project, between roles, or before the fi
 
 - Skip every `company/` file at session start; read only `personal/PERSONAL.md`
 - Company skills stop at step 1 with one line, "no company set": competitors, prototype, data-pull, deck, release-notes
+- `product-map` runs on a repo the owner names; it skips the Code repo row
 - Skills that work for one person keep running: deslop, stress on the owner's own drafts, load, save, brain-audit
 - Work lives in `knowledge/` areas the owner names (for example a research area: sources, notes, open questions); files the owner keeps outside the brain go in `local/folders.md` ([`local-folders.md`](./local-folders.md))
 - No chat, ticket or email write needs a company gate; every send still waits for the owner's yes

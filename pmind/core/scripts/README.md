@@ -47,6 +47,7 @@ The engine's scripts: the de-slop helpers `/deslop` runs, setup, install and upg
 | `answer_check.py <answer.md>` | A lookup answer keeps only lines that cite a source that exists; "Not in the sources." when none is left (`--write`, `--brain`) |
 | `fix_shipped.py [<brain>]` | Open themes in `knowledge/users/insights.md` that a shipped feature links (`insights.md#<anchor>` or the `insights.md § <theme>` cite style), for the owner to close, keep or call wrong (`/review` check 10); never closes one itself; `--help` |
 | `mcp_server.py --brain <root>` | The brain as a read-only MCP server over stdio for Claude Desktop or Claude Code: search, read and today's checks; what it does and how to connect it: `docs/mcp.md` |
+| `code_changes.py log\|check` | The `product-map` skill's git reads: `log` lists what merged into the product's default branch in a window, with the net files; `check` tests every `[src: code, path:line, commit]` tag in a file against the branch now. Reads git objects only, never prints an author; exit 1 on a bad tag |
 | `skill_stubs.py` | Writes `.claude/skills/<name>/SKILL.md` stubs that point at each `core/skills/<name>/`, and `.agents/skills/<name>/SKILL.md` stubs for the other coding agents, one per skill and per command; `--check` writes nothing and exits 1 on a missing, stale or left-over stub |
 | `sync_shared.py` | Copies `core/mods/shared/` files into each mod that lists them in its shared.list; `--check` exits 1 on a stale copy; `--mod <name>` |
 | `new_mod.py <name>` | Makes a new mod from `core/mods/_template/`, syncs its shared files, adds its marketplace row and its row in `docs/mods.md` § The mods |
@@ -65,7 +66,7 @@ Short loaded files work better: LLM-written context files lowered task success a
 
 | Kind | Default budget | What |
 | --- | --- | --- |
-| Always loaded | 4000, as one total | the CLAUDE.md chain and its `@` imports (AGENTS.md), PERSONAL.md, INDEX.md, COMPANY.md unless Name is none, each rules root's INDEX.md, `.claude/rules/` files with no `paths:` |
+| Always loaded | 4000, as one total | the CLAUDE.md chain and its `@` imports (AGENTS.md), PERSONAL.md and COMPANY.md (unless Name is none) as `startup.py` shortens them, INDEX.md, each rules root's INDEX.md, `.claude/rules/` files with no `paths:` |
 | Skill | 2500 each | each SKILL.md and `.claude/commands/*.md` |
 | Lessons | 1500 each | each lessons file |
 | Digest | 600 each | each call digest in `knowledge/users/voc/calls/` |

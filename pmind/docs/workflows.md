@@ -29,6 +29,8 @@ What to say, and what runs. Terms such as task type: [the overview](./how-it-wor
 | "draft my weekly update", "status update" | `slack-post` skill § Weekly update: shipped, in progress, blocked, asks; a draft, sent only on your yes |
 | "what's open" | `whats-open` skill |
 | An item with no clear home | Parked, then "Want me to ask?" at the end: [`../core/rules/unclear-items.md`](../core/rules/unclear-items.md) |
+| "what can our product do", "can it do X" | `product-map` skill: the map in `knowledge/product/product-map.md`, each line cited to the code |
+| "what changed in the product today / this week" | `product-map` skill § C: a file in `knowledge/product/changes/`, read from the merged code |
 | "weekly changelog" | `release-notes` skill, then `stress` type changelog |
 | "add competitor X", "competitor gaps" | `competitors` skill |
 | "take notes" | `notes` skill |
@@ -51,7 +53,7 @@ What to say, and what runs. Terms such as task type: [the overview](./how-it-wor
 - Once: after the clone and `deploy.sh` ([`install.md`](./install.md)), `core/scripts/start.py` asks the setup questions; `/start` reruns them, `/connect` names your tools
 - Every session: `/load`, work, `/save`
 - Each new call, meeting or doc: `/ingest`; before a stakeholder talk: `/prep`
-- At `/load`, if set in PERSONAL.md § Cadence settings: each due row of [`../knowledge/org/recurring-reads.md`](../knowledge/org/recurring-reads.md) (chat mentions, meeting ingest, open-items check, release notes, competitor refresh)
+- At `/load`, if set in PERSONAL.md § Cadence settings: each due row of [`../knowledge/org/recurring-reads.md`](../knowledge/org/recurring-reads.md) (chat mentions, meeting ingest, open-items check, product changes, release notes, competitor refresh)
 - Weekly, or as PERSONAL.md § Cadence settings say: `/review`
 - Before any ticket-tool push: `stress`
 - Before anything leaves the chat: `/deslop` and the meta scan

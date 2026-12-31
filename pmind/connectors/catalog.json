@@ -1122,6 +1122,7 @@
       "why": "The optional code-read agent and the launch watch check merged code, flags and gates; the Code repo row keeps the path and default branch.",
       "used_by": [
         ".claude/agents/code-read.md",
+        "core/skills/product-map/SKILL.md",
         "core/skills/release-notes/SKILL.md"
       ],
       "options": [

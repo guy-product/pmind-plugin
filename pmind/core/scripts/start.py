@@ -11,6 +11,7 @@ Options:
   --questions FILE  the question list (default: <root>/core/installer/questions.json)
   --overwrite       with --answers: replace fields that are already filled
   --no-intro        skip the explanation at the start
+  --list [more]     print the core questions (or the more-setup ones) as short text, with what is filled; write nothing
   --today DATE      the date "Quarters: calendar" counts from, YYYY-MM-DD (default: today)
 
 Answers JSON: {"company.name": "<name>", "company.people": ["<name>; <what they own>; <what they read>"]}.
@@ -858,6 +859,20 @@ def interview(questions, groups, docs, answers=None, start=0, total=None):
     return answers
 
 
+def list_questions(questions, groups, docs):
+    """The questions as /start reads them: group, id, ask, example, and the value already filled."""
+    out, group = [], None
+    for q in questions:
+        if q.get("group") != group:
+            group = q.get("group")
+            g = groups.get(group, {})
+            out.append(f"\n== {g.get('title', group)}" + (f": {g['intro']}" if g.get("intro") else ""))
+        now = current_value(docs, q)
+        out.append(f"{q['id']}{' (multi)' if q.get('multi') else ''}: {q['ask']}"
+                   + (f" e.g. {q['example']}" if q.get("example") else "") + (f" [now: {now}]" if now else ""))
+    return "\n".join(out).strip()
+
+
 def ask_one(q, k, n, now):
     print(f"\n[{k}/{n}] {q['ask']}")
     if q.get("example"):
@@ -922,6 +937,7 @@ def main(argv):
     p.add_argument("--overwrite", action="store_true")
     p.add_argument("--no-intro", action="store_true")
     p.add_argument("--today")
+    p.add_argument("--list", nargs="?", const="core", choices=["core", "more"])
     args = p.parse_args(argv)
     try:
         today = datetime.date.fromisoformat(args.today) if args.today else datetime.date.today()
@@ -943,6 +959,11 @@ def main(argv):
     groups, core, extra = load_questions(qpath)
     questions = core + extra
     by_id = {q["id"]: q for q in questions}
+
+    if args.list:
+        docs, _ = plan(root, questions, {}, lambda *a: False)
+        print(list_questions(core if args.list == "core" else extra, groups, docs))
+        return 0
 
     if not args.no_intro:
         print(INTRO)

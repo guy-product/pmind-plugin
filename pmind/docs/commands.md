@@ -15,6 +15,7 @@ Commands start with `/`. The rest run when you ask in plain words, such as "stre
 | deck | A meeting deck copied from your last deck of the same kind, filled from your tools |
 | slack-post | A team chat post in your voice, for any chat tool, including a weekly status update (shipped, in progress, blocked, asks, one metric); never sent without your yes |
 | data-pull | A read-only pull from your database or your analytics tool (Amplitude, Mixpanel, PostHog, Google Analytics), saved with its query and raw output, checked by a second agent |
+| product-map | What your product can do, in plain words with a link to the code; a yes or no to "can it do X"; what changed each day and week. Needs a local copy of your code, read only |
 | release-notes | Weekly release notes from what shipped; opens a launch watch per shipped item and drafts the post-launch review at its check date |
 | discovery | Customer themes from your calls, ranked by sources, accounts and the known revenue behind them |
 | whats-open | What waits on you, ranked and checked live, as plain questions or A or B with a pick, per your settings; customer promises due within 7 days among them |

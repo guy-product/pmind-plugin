@@ -62,6 +62,8 @@ Template: [`../templates/prd.md`](../templates/prd.md). Headers in template orde
 
 ## De-slop, the banlist
 
+- When the full pass runs: On release: only text sent or published through a tool; a draft, report or handoff that is only written gets none. On ask: only when the owner asks. Code and data are exempt.
+- In Claude Code, `.claude/hooks/deslop_auto.py`, on always, reminds at a send ask and holds a turn once that wrote such text without the pass; on always and on release it denies an outbound tool call once (artifact publish, Slack, email, docs, `gh` body) until the pass runs; it never touches chat replies.
 - Strip unverifiable claims: abilities not shown today (a future one appears only as a build target), unmeasured metrics, unsourced facts; trace each load-bearing claim to a source or turn it into an open question. A missing fact is written `[NEED SPECIFIC: what is missing]` and never ships.
 - Concrete over vague: replace "several", "many", "a number of", "roughly", "some" with the count; "various customers" with their names. Unknown: `[NEED SPECIFIC: the count]`; give a range only when a source holds one.
 - Be direct; take a position where the evidence supports one. Never add words to sound human.

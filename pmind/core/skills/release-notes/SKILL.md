@@ -1,7 +1,7 @@
 ---
 name: release-notes
 description: >-
-  Weekly changelog for customer-facing teams first, then customers. Turns a week of launch posts, merged-change lists and tickets into the sections a configurable scope names (default preset: new features and new integrations only), saved as a brain draft with a review list of what was left out. Never posts. Opens a launch watch for each shipped item, gathers evidence in its window and drafts the post-launch review at its check date. Use for "changelog", "weekly changelog", "release notes", "what changed in the product", "tighten the changelog", "X launched", "check the launch", "post-launch review", or when the recurring read is due. Not for: a single announcement or roll-up post (use slack-post); checking a written changelog for holes (use stress).
+  Weekly changelog for customer-facing teams first, then customers. Turns a week of launch posts, merged-change lists and tickets into the sections a configurable scope names (default preset: new features and new integrations only), saved as a brain draft with a review list of what was left out. Never posts. Opens a launch watch for each shipped item, gathers evidence in its window and drafts the post-launch review at its check date. Use for "changelog", "weekly changelog", "release notes", "tighten the changelog", "X launched", "check the launch", "post-launch review", or when the recurring read is due. Not for: what changed in the code by day or week, for the owner only (use product-map); a single announcement or roll-up post (use slack-post); checking a written changelog for holes (use stress).
 ---
 
 # Release notes

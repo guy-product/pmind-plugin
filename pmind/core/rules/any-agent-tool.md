@@ -25,6 +25,7 @@ Every command and when to run it: [`.claude/commands/INDEX.md`](../../.claude/co
 | `metrics` | Define, lock and review KPIs; run experiments |
 | `data-pull` | A read-only pull from the database or analytics tool |
 | `competitors` | Track competitors and find what they ship that you do not |
+| `product-map` | What the product can do, read from its code, and what changed by day and week |
 | `release-notes` | The weekly changelog and launch watches |
 | `deck` | Build a meeting deck from the last one of its kind |
 | `prototype` | Build and hand off a prototype from a spec |

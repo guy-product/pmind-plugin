@@ -131,7 +131,7 @@ Act and tell.
 
 - Maintenance reviews (`/review`): weekly
 <!-- weekly (default): /review ends its report with the next due date, 7 days after the last report. on demand only: no due date. No runner starts /review: it runs when you ask. -->
-- Recurring reads at session start: <none / daily chat mentions / daily meeting ingest / weekly open-items check / weekly release notes / monthly competitor refresh>
+- Recurring reads at session start: <none / daily chat mentions / daily meeting ingest / weekly open-items check / daily product changes / weekly release notes / monthly competitor refresh>
 <!-- Each read is one row of knowledge/org/recurring-reads.md, by the same name; /load runs the rows named here when due. -->
 - Weekly changelog: <none / Monday>
 <!-- The weekday that labels the release-notes window (release-notes skill, Step 1); it starts no run. Runs come from Recurring reads at session start (`weekly release notes`) or your ask. -->
@@ -290,7 +290,7 @@ Act and tell.
 | --- | --- | --- |
 | size-budget | Rule | `core/scripts/README.md § Size budget` |
 | size-budget | File .claude/commands/deslop.md | `5000` |
-| size-budget | Always loaded | `13500` |
+| size-budget | Always loaded | `6000` |
 | size-budget | File .claude/commands/load.md | `2600` |
 | size-budget | File core/skills/data-pull/SKILL.md | `3800` |
 | size-budget | File core/skills/release-notes/SKILL.md | `3300` |

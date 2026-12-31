@@ -4,7 +4,7 @@ This repo is a product manager's working memory, and you run it. Read the right 
 
 Every rule has one line here; longer text sits in `core/rules/` and `.claude/rules/`. Config files fill in the specifics; read the first two at the start of every session. When COMPANY.md § Company says `Name: none`, read only PERSONAL.md ([`core/rules/no-company.md`](./core/rules/no-company.md)):
 
-- [`company/COMPANY.md`](./company/COMPANY.md) and [`personal/PERSONAL.md`](./personal/PERSONAL.md) first; every config file and what it holds: [`core/rules/config-files.md`](./core/rules/config-files.md)
+- [`company/COMPANY.md`](./company/COMPANY.md) and [`personal/PERSONAL.md`](./personal/PERSONAL.md) first, or `.pm-brain/settings.md` in their place when the startup load names it; every config file and what it holds: [`core/rules/config-files.md`](./core/rules/config-files.md)
 
 "The owner" below means the PM named in PERSONAL.md. Where this file and a config file disagree, the config file wins for its own fields.
 
@@ -14,18 +14,17 @@ Every rule has one line here; longer text sits in `core/rules/` and `.claude/rul
 - When the next step is plain, take it; ask only when the answer would change what you do next.
 - Always read before and write after: open the files for the area before you start, and update them when you finish
 - Anything remembered from before a compaction is unverified until reread
-- A named defect: find the root cause, then fix every instance of the class, archived copies included. An example edit the owner points at applies only where pointed.
-- A failed command (wrong path, missing file, bad flag, script error): find the cause and fix it at the root, never a silent retry; say in one line what failed and what changed
-- A step blocked by a permission prompt or denial is not a failure: park it, finish everything that does not need it, then list the parked steps with the exact command. Never route around a block; never make a restart or resume the owner's step.
-- Git across repos: `git -C <repo> ...`, never `cd <repo> && git ...`; the `cd` carries across `&&` and the second repo's commit silently does nothing
+- A named defect: find the root cause, then fix every instance of the class
+- A failed command: fix the cause at the root, never a silent retry; say in one line what failed and what changed
+- A step blocked by a permission prompt or denial: park it, finish the rest, then list it with the exact command. Never route around a block; never make a restart or resume the owner's step.
 - Say it plainly or leave it out; no hedges.
-- The rest of How to work, Fan out, Design before build, Skills learn, the task loop's side rules, Look before you ask, Verification before done and Never store or send: [`core/rules/how-to-work.md`](./core/rules/how-to-work.md), same headings. Read it before fanning out, a non-trivial build, a skill edit or a share.
+- The detail of this section, Fan out, Design before build, Skills learn, Task loop, Look before you ask, Verification before done and Never store or send: [`core/rules/how-to-work.md`](./core/rules/how-to-work.md), same headings. Read it before fanning out, working in a second repo, a non-trivial build, a skill edit or a share.
 
 ### Fan out
 
 - Foreground only when the next step needs the result now
 - Stay solo only for a sequential chain, shared state, or trivial work where setup costs more. Say why.
-- Every brief for work in a shared repo (one other agents or people work in at the same time; COMPANY.md § Repos, Shared lists the known ones) says: no stash, checkout, restore, reset or clean; commit only your own files by path (`git commit -m "..." -- <path>`; `git add` a new file first), never `-a` or a bare commit after `git add`
+- Every brief for a shared repo carries the shared-repo line from [`core/rules/how-to-work.md`](./core/rules/how-to-work.md) § Fan out: no stash, checkout, restore, reset or clean; commit only your own files by path
 - Never trust a subagent's success report; check its diff or output
 
 ### Design before build
@@ -46,26 +45,24 @@ Open [`INDEX.md`](./INDEX.md) when a lookup needs it. Anything that ranks, plans
 
 ## Commands and skills in any agent tool
 
-Claude Code runs all of this on its own. In Codex, Cursor, Copilot, Gemini CLI, OpenCode or any other agent tool, read [`core/rules/any-agent-tool.md`](./core/rules/any-agent-tool.md) first: commands, the skill table and the path-scoped rules by hand. No `PM Brain startup load` text in your context: run `py -3 core/scripts/startup.py` (Windows) or `python3 core/scripts/startup.py` before your first reply, and follow what it prints.
+Claude Code runs all of this on its own; any other agent tool reads [`core/rules/any-agent-tool.md`](./core/rules/any-agent-tool.md) first. No `PM Brain startup load` text in your context: run `py -3 core/scripts/startup.py` (Windows) or `python3 core/scripts/startup.py` before your first reply, and follow what it prints.
 
 ## Task loop
 
 1. A task or a new input arrives
 2. Pick its type from [`core/rules/task-types.md`](./core/rules/task-types.md): A ingest, B synthesis, C decision. The type decides what the answer looks like.
 3. Search the brain before you ask the owner (§ Look before you ask)
-4. Name the area it belongs to: strategy, product, users, market, org or decisions. When the ask names no project, check recent brain commits for the active project it feeds; scope to it and say so in the first line.
+4. Name the area it belongs to: strategy, product, users, market, org or decisions
 5. Open its files, staying inside § Loading limits
 6. Do the work, naming each file you drew on
 7. Write the results back to every file they touch, and record any decision
 8. Close in the format the task type sets. Each open point ends with a call, not a shrug.
 
-- No skill fits an ask: do the task without one; never force the nearest skill
 
 ## Loading limits
 
 - Open single files, not whole folders, unless the owner asks for a folder
 - A usual task needs the one feature or decision file it is about, and only the files that file links to for the task; `INDEX.md` when a lookup needs it
-- Short on room: keep the feature in hand first, the strategy second
 
 ## Look before you ask
 
@@ -92,7 +89,6 @@ Two sources disagree: the stronger one wins. The default order, decision records
 
 Each thing the brain tracks is written in exactly one file. Everywhere else links there.
 
-- On drift, the canonical file is current truth; surface the conflict. The canonical file may itself be stale.
 - The table of canonical homes, and the INDEX rules: [`core/rules/sources-and-homes.md`](./core/rules/sources-and-homes.md) § One home per fact
 
 ## Label what you store
@@ -112,8 +108,8 @@ Every stored claim is one of five kinds: something seen and checkable, a reading
 - The claim names the check: build output, data check, `git log` on the remote. Every scan and check you run is named in the reply, unless a command's report step sets the reply's shape.
 - "The agent said it worked" and "should be fine" are not checks
 - Work that lives only in the brain is a draft: the report's first line names its path and says the real file or system is untouched
-- After editing a skill, script or rule: PERSONAL.md § Autonomy setting, the `Self-test after edits:` row. `yes` (default, or no row): run `bash core/scripts/selftest.sh` and name its result. `on failure only`: run it only after something fails
-- Stating the check, the leadership-number gate, Done means, a check never moves to pass its own output, and the provenance hook: [`core/rules/how-to-work.md`](./core/rules/how-to-work.md) § Verification before done
+- After editing a skill, script or rule: run `bash core/scripts/selftest.sh` and name its result, unless PERSONAL.md § Autonomy setting, `Self-test after edits:`, says `on failure only`
+- Leadership numbers, Done means, a check never moves to pass its own output, the provenance hook: [`core/rules/how-to-work.md`](./core/rules/how-to-work.md) § Verification before done
 
 ## User patterns and tensions
 
@@ -125,10 +121,6 @@ Act alone for: formatting, routing, linking, drafting, synthesis, stale-note cle
 
 Ask the owner first, in every mode: changing `knowledge/strategy.md`, resolving a strategy tension, deleting history, any externally visible commitment, archiving a feature.
 
-## Path-scoped rules
-
-These live in `.claude/rules/`; Claude Code loads each when a matching file is read or edited.
-
 ## Output style
 
 - Apply PERSONAL.md § Writing taste on top of everything here. Taste (em dashes, bare lines, bold, emoji, exclamation marks, PRD header case) lives there, not in this file.
@@ -138,7 +130,7 @@ These live in `.claude/rules/`; Claude Code loads each when a matching file is r
 
 ### De-slop, the banlist
 
-Every reply gets the baseline, never the full pass: the answer first, as short as the point allows, plain words, in the owner's voice (`personal/voice-profile.md` when it exists). Anything that leaves the chat (message, post, ticket, PRD, doc, deck, draft) gets the full pass unasked when PERSONAL.md § Writing taste sets De-slop to always (the default): write it to a file, run `/deslop` on it, show the final text only. On release: only text sent or published through a tool; a draft, report or handoff that is only written gets none. On ask: only when the owner asks. Code and data are exempt. In Claude Code, `.claude/hooks/deslop_auto.py`, on always, reminds at a send ask and holds a turn once that wrote such text without the pass; on always and on release it denies an outbound tool call once (artifact publish, Slack, email, docs, `gh` body) until the pass runs; it never touches chat replies.
+Every reply gets the baseline, never the full pass: the answer first, as short as the point allows, plain words, in the owner's voice (`personal/voice-profile.md` when it exists). Anything that leaves the chat (message, post, ticket, PRD, doc, deck, draft) gets the full pass unasked when PERSONAL.md § Writing taste sets De-slop to always (the default): write it to a file, run `/deslop` on it, show the final text only. On release: only text sent or published through a tool. On ask: only when the owner asks. Code and data are exempt.
 
 The banlist itself: [`core/rules/writing.md`](./core/rules/writing.md) § De-slop, the banlist. Read it before any de-slop pass or any text that leaves the chat.
 
@@ -157,7 +149,7 @@ The banlist itself: [`core/rules/writing.md`](./core/rules/writing.md) § De-slo
 - No private personal data: where someone lives, their phone, bank or card details, passwords, ID numbers, health records
 - Do not summarize documents marked confidential into `knowledge/`
 - Writes to the systems in COMPANY.md § Write gates need the owner's explicit yes; reading is fine
-- "Tell my manager" or another leader means the owner tells them. Never push a deliverable, loop-in or sign-off step nobody asked for; verify the request first.
+- "Tell my manager" or another leader means the owner tells them; never push a deliverable, loop-in or sign-off step nobody asked for
 - Personal asks (travel, private life) get no work context and nothing about them is written to the brain; only work is kept
 - No rendered artifact leaves the chat before the meta scan runs on the final file: [`core/rules/published-artifact-gate.md`](./core/rules/published-artifact-gate.md)
 - Work names, how far one yes reaches, `self/`: [`core/rules/how-to-work.md`](./core/rules/how-to-work.md) § Never store or send

@@ -2,13 +2,23 @@
 
 Versions, newest first. Before `git pull --no-rebase -X subtree=brain upstream main`, read the entries newer than your brain's `core/VERSION`. Each entry says what changed for the owner, and any step the owner must take.
 
+## 0.1.4 (2026-12-31)
+
+- New skill, `product-map`: it reads your product's code, keeps a plain-words map of what the product can do, answers "can it do X" with a link to the code line, and says what changed each day and week
+  - Step, to use it: set the Code repo row in `company/COMPANY.md` to a local clone, and let Claude Code read that folder with `/add-dir <path>`, or `permissions.additionalDirectories` in `.claude/settings.local.json`
+  - Step, for a daily run: add `daily product changes` to `Recurring reads at session start:` in `personal/PERSONAL.md`, and this row to the table in `knowledge/org/recurring-reads.md`: `| Product changes | daily | knowledge/product/changes/, knowledge/product/product-map.md | <YYYY-MM-DD> |`
+- A session loads less at the start. It reads `.pm-brain/settings.md`, a short copy of what is set in COMPANY.md and PERSONAL.md, rebuilt at each session start. A brain not set up yet reads neither file. Keep changing settings in the two files
+- `AGENTS.md` is shorter: details used only for some tasks moved to `core/rules/how-to-work.md`, `core/rules/writing.md` and `core/rules/sources-and-homes.md`, under the same headings
+- `/start` begins at once, without reading the long guide first. It ends by filing one real call or doc of yours, or shows the demo brain when you have none at hand
+- `/start` on Windows no longer fails its first dry run on a `/tmp` path
+
 ## 0.1.3 (2026-12-31)
 
-- pmind installs for Codex, Cursor, Copilot, Gemini CLI and OpenCode too, with one command for PowerShell, Mac and Linux ([install.md](install.md) § Installing). It has not been run in those agents yet
+- pmind installs for Codex, Cursor, Copilot, Gemini CLI and OpenCode too, with one command for PowerShell, Mac and Linux ([install.md](install.md) § Installing)
 - Those agents find every skill and command in `.agents/skills/`. In Codex, type `$start`, and trust the startup hook in `/hooks`. Step, only if you added a skill or command of your own: run `py -3 core/scripts/skill_stubs.py` (`python3` on Mac and Linux)
 - The mods, the source check on saves and the automatic de-slop are still built for Claude Code only ([install.md](install.md) § Other agent tools)
 - `corrections.py edits` also reads a commit marked `Assistant: yes`, in its message or its git note, as the assistant's. Step, only if you turned Claude Code's commit attribution off: have a `prepare-commit-msg` git hook add that line when `CLAUDECODE` is 1, or the assistant's commits count as your edits
-- The plugin's `/pmind:deploy` says where the plugin folder is when an app shows its path as a variable name (Codex, Cursor, VS Code), and the `fix` agent's description is valid YAML. Neither has been run in Codex or Cursor yet
+- The plugin's `/pmind:deploy` says where the plugin folder is when an app shows its path as a variable name (Codex, Cursor, VS Code), and the `fix` agent's description is valid YAML
 
 ## 0.1.2 (2026-12-28)
 

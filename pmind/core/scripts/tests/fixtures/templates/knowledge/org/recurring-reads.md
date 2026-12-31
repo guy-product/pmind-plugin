@@ -11,6 +11,7 @@ Reads `/load` runs when due: the one list. PERSONAL.md § Cadence settings turns
 | Chat mentions | daily; /brief runs it on days it runs | knowledge/org/waiting-on-owner.md | <YYYY-MM-DD HH:MM> |
 | Meeting ingest | daily | source/meetings/, source/interviews/, knowledge/org/meetings/, knowledge/org/stakeholders/, knowledge/users/voc/calls/, knowledge/users/voc/INDEX.md, each point's home per /ingest step 5, knowledge/org/waiting-on-owner.md § Unclear | <YYYY-MM-DD> |
 | Open-items check | weekly | knowledge/org/waiting-on-owner.md, knowledge/org/logs/waiting-closed-YYYY-MM.md | <YYYY-MM-DD> |
+| Product changes | daily | knowledge/product/changes/, knowledge/product/product-map.md | <YYYY-MM-DD> |
 | Release notes | weekly | knowledge/product/release-notes/, knowledge/product/launches/, knowledge/product/features/, knowledge/gtm/promises.md, knowledge/org/waiting-on-owner.md, drafts/YYYY-MM-DD-tell-<account>.md, the Release notes watch file (COMPANY.md § Paths) | <YYYY-MM-DD> |
 | Competitor refresh | monthly | knowledge/market/, source/competitors/ | <YYYY-MM-DD> |
 | Daily brief | daily, when § Cadence settings says `Daily brief: on`; runner: <none / core/scripts/jobs brief job> | drafts/YYYY-MM-DD-brief.md, drafts/YYYY-MM-DD-prep-<first-last>.md; through Chat mentions, knowledge/org/waiting-on-owner.md | <YYYY-MM-DD HH:MM> |

@@ -62,6 +62,20 @@ class StartTest(unittest.TestCase):
     def snapshot(self):
         return {rel: (self.tmp / rel).read_bytes() for rel in COPY}
 
+    def test_list_prints_every_core_question_and_writes_nothing(self):
+        self.run_start({"me.name": "Sam"})
+        before = self.snapshot()
+        data = json.loads((self.tmp / "core/installer/questions.json").read_text("utf-8"))
+        core, more = self.run_start(None, "--list"), self.run_start(None, "--list", "more")
+        for q in data["questions"]:
+            self.assertIn(f"\n{q['id']}", "\n" + core)
+            self.assertIn(q["ask"], core)
+        self.assertIn("[now: Sam]", core)
+        for q in data["installer_questions"]:
+            self.assertIn(q["ask"], more)
+            self.assertNotIn(q["ask"], core)
+        self.assertEqual(before, self.snapshot())
+
     def test_fresh_fill(self):
         before = {rel: self.read(rel) for rel in COPY}
         self.run_start(ANSWERS)

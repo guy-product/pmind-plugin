@@ -123,6 +123,7 @@ Every input is copied word for word into `source/` before anything else, with a 
 | --- | --- |
 | Strategy: north-star metric, this quarter's priorities, non-goals, tensions | [`knowledge/strategy.md`](../knowledge/strategy.md) |
 | One file per feature: status, owner, open questions | `knowledge/product/features/` |
+| What the product can do today, and what changed by day and week, read from the code | `knowledge/product/product-map.md`, `knowledge/product/changes/` |
 | Decisions, one file each, with the evidence behind them | [`decisions/`](../decisions/INDEX.md) |
 | Customer quotes, insights, hypotheses, the opportunity tree | `knowledge/users/` |
 | Competitors, one file each, and the gaps against us | `knowledge/market/` |

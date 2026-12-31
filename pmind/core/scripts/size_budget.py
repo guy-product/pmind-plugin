@@ -9,7 +9,8 @@ Kinds and default budgets (tokens):
   always   4000  the files every session loads, as one total: the CLAUDE.md chain (.claude/CLAUDE.md,
                  a root CLAUDE.md, <company>/CLAUDE.md, <person>/home-CLAUDE.md) and every file they
                  import with @; AGENTS.md (imported, and the home file asks for it in full);
-                 <person>/PERSONAL.md; INDEX.md; <company>/COMPANY.md unless its Name is none; each rules root's INDEX.md
+                 <person>/PERSONAL.md and, unless its Name is none, <company>/COMPANY.md, both as startup.py
+                 shortens them (.pm-brain/settings.md); INDEX.md; each rules root's INDEX.md
                  (brain.config.json rulesRoots, default <person>/rules: index lines are always on);
                  .claude/rules/ files with no paths: front matter; a MEMORY.md at the root or in <person>/
   skill    2500  each SKILL.md (core/skills, <person>/skills, <company>/skills, .claude/skills) and each
@@ -145,7 +146,10 @@ def measure(root: pathlib.Path, person: str = "personal", company: str = "compan
     root = root.resolve()
     b = budgets(root, person, company)
     fb = file_budgets(root, person, company)
-    afiles = [{"path": rel(f, root), "tokens": tokens(startup.read(f))} for f in always_files(root, person, company)]
+    config = {(root / person / "PERSONAL.md").resolve(), (root / company / "COMPANY.md").resolve()}
+    afiles = [{"path": rel(f, root), "tokens": tokens(startup.set_only(startup.read(f)) if f.resolve() in config
+                                                      else startup.read(f))}
+              for f in always_files(root, person, company)]
     atotal = sum(f["tokens"] for f in afiles)
     found: dict[str, str] = {}
     for top in ("core/skills", f"{person}/skills", f"{company}/skills", ".claude/skills"):

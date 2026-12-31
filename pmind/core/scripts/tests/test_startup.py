@@ -172,6 +172,31 @@ class StartupTest(unittest.TestCase):
         out = b.run()[1]
         self.assertIn("Not set up yet", out)
         self.assertIn("/start", out)
+        self.assertNotIn("Read in full", out)  # nothing is filled: no config file is read
+
+    def test_the_session_reads_a_short_copy_of_the_settings(self):
+        b = self.brain()
+        f = b.root / "personal" / "PERSONAL.md"
+        f.write_text(f.read_text("utf-8") + "\n## Extra\n\n- Kept: yes\n<!-- an option\n  note -->\n- 1:1 prep: <day before / off>\n"
+                     "- Milestone names: M1: <outcome>\n\n## Blank\n\n| A | B |\n| --- | --- |\n| <a> | <b> |\n\n"
+                     "## Table\n\n| A | B | C |\n| --- | --- | --- |\n| Row | `x\\|y` | <c> |\n| Open | <b> | |\n", "utf-8")
+        before = f.read_bytes()
+        out = b.run()[1]
+        self.assertIn("before the first reply: .pm-brain/settings.md, what is set in", out)
+        got = (b.root / ".pm-brain" / "settings.md").read_text("utf-8")
+        for kept in ("- Name: Pat", "- Kept: yes", "- Milestone names: M1: <outcome>", "| Row | `x\\|y` | <c> |", "company/COMPANY.md"):
+            self.assertIn(kept, got)
+        for cut in ("note -->", "1:1 prep", "## Blank", "| Open |"):
+            self.assertNotIn(cut, got)
+        self.assertEqual(before, f.read_bytes())  # the owner's file is never changed
+
+    def test_the_full_files_are_read_when_the_short_copy_cannot_be_written(self):
+        b = self.brain()
+        target = b.root / ".pm-brain" / "settings.md"
+        target.mkdir(parents=True)  # a folder in its place: the write fails
+        code, out, _ = b.run()
+        self.assertEqual(code, 0)
+        self.assertIn("before the first reply: company/COMPANY.md and personal/PERSONAL.md.", out)
 
     def test_no_company_reads_personal_only(self):
         b = self.brain(name="none", git=HAS_GIT)
@@ -479,7 +504,7 @@ class StartupTest(unittest.TestCase):
             self.assertEqual(snapshot(p), snap, p)                                # nothing outside
         after = snapshot(b.root)
         changed = {k for k in set(before) | set(after) if before.get(k) != after.get(k)}
-        self.assertLessEqual(changed, {"brain.config.json", ".pm-brain/make_config.log"})
+        self.assertLessEqual(changed, {"brain.config.json", ".pm-brain/make_config.log", ".pm-brain/settings.md"})
 
     def test_turned_off_for_a_machine_prints_nothing_from_the_hook_but_load_still_runs(self):
         b = self.brain(git=HAS_GIT)

@@ -508,7 +508,7 @@
       "id": "install.cadence",
       "group": "install.settings",
       "installer_only": true,
-      "ask": "Tightening floor (default 10%); recurring reads at session start (none, daily chat mentions, daily meeting ingest, weekly open-items check, weekly release notes, monthly competitor refresh), separated by ;",
+      "ask": "Tightening floor (default 10%); recurring reads at session start (none, daily chat mentions, daily meeting ingest, weekly open-items check, daily product changes, weekly release notes, monthly competitor refresh), separated by ;",
       "example": "10%; daily chat mentions",
       "targets": [
         {"kind": "field", "file": "personal/PERSONAL.md", "section": "Tightening strength", "label": "Floor", "part": 0, "list_part": 1, "first": "default|\\d+ ?%?", "default": "10%"},

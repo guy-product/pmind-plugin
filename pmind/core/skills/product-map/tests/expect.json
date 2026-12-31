@@ -1,0 +1,16 @@
+{
+  "sections": [
+    "Files",
+    "Reading rules",
+    "Step 0",
+    "A. Build or refresh the map",
+    "B. Can the product do X?",
+    "C. What changed",
+    "Hand-offs"
+  ],
+  "path_ok": [
+    "knowledge/product/product-map.md",
+    ".claude/settings.local.json",
+    "local/folders.md"
+  ]
+}

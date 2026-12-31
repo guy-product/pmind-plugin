@@ -4,6 +4,10 @@ The rest of these [AGENTS.md](../../AGENTS.md) sections, moved word for word. AG
 
 ## How to work
 
+- A step blocked by a permission prompt or denial is not a failure: park it, finish everything that does not need it, then list the parked steps with the exact command. Never route around a block; never make a restart or resume the owner's step.
+- A failed command (wrong path, missing file, bad flag, script error): find the cause and fix it at the root, never a silent retry; say in one line what failed and what changed
+- A named defect: find the root cause, then fix every instance of the class, archived copies included. An example edit the owner points at applies only where pointed.
+- Git across repos: `git -C <repo> ...`, never `cd <repo> && git ...`; the `cd` carries across `&&` and the second repo's commit silently does nothing
 - Before a strategy review, a synthesis or a sweep, check you could quote the files you are relying on; if you could not, open them again
 - Fix the brain as you go: a rule that is missing, a fact that went stale, a framing that reads better
 - The owner says they are away: open no question dialog and never wait on them mid-turn; take the default and hold every question for their return. Background agents skip owner-only steps and list them.
@@ -13,6 +17,7 @@ The rest of these [AGENTS.md](../../AGENTS.md) sections, moved word for word. AG
 
 ## Fan out
 
+- Every brief for work in a shared repo (one other agents or people work in at the same time; COMPANY.md § Repos, Shared lists the known ones) says: no stash, checkout, restore, reset or clean; commit only your own files by path (`git commit -m "..." -- <path>`; `git add` a new file first), never `-a` or a bare commit after `git add`
 - The 3-pass on one artifact (draft, self-critique, revise) runs single-threaded
 - Fan out for batches of artifacts and for a deep adversarial critique of one
 - Lookups across sources: one agent per source. Deep research on one question: [`core/templates/deep-research.md`](../../core/templates/deep-research.md)
@@ -41,6 +46,9 @@ The rest of these [AGENTS.md](../../AGENTS.md) sections, moved word for word. AG
 
 ## Task loop
 
+- Short on room: keep the feature in hand first, the strategy second
+- No skill fits an ask: do the task without one; never force the nearest skill
+- When the ask names no project, check recent brain commits for the active project it feeds; scope to it and say so in the first line.
 - Filing or classifying input: file it, park it as unclear, or drop it: [`core/rules/unclear-items.md`](./unclear-items.md)
 - A plan is agreed (two projects, one deck): read the next ask as about that plan, and map it to an item there before treating it as new scope
 - Copy a source verbatim into `source/` before using it: [`.claude/rules/source-preservation.md`](../../.claude/rules/source-preservation.md)
@@ -55,6 +63,7 @@ The rest of these [AGENTS.md](../../AGENTS.md) sections, moved word for word. AG
 
 ## Verification before done
 
+- After editing a skill, script or rule: PERSONAL.md § Autonomy setting, the `Self-test after edits:` row. `yes` (default, or no row): run `bash core/scripts/selftest.sh` and name its result. `on failure only`: run it only after something fails
 - State the check, not the conclusion: "query re-run, returns 248", not "the number is right"
 - A number going to leadership passes [`core/rules/metric-definition-lock.md`](./metric-definition-lock.md) first
 - Done per PERSONAL.md § Autonomy setting, Done means (default owner reviewed: no ticket or project is done until the owner says they reviewed it, whatever its status says); either way, give the status and say whether the owner has reviewed it
@@ -63,6 +72,7 @@ The rest of these [AGENTS.md](../../AGENTS.md) sections, moved word for word. AG
 
 ## Never store or send
 
+- "Tell my manager" or another leader means the owner tells them. Never push a deliverable, loop-in or sign-off step nobody asked for; verify the request first.
 - Work names and work emails are fine when needed
 - How far one yes reaches: COMPANY.md § Write gates, the `One yes covers:` row. `that piece of work` (default, or no row): the write it was given for. `that tool for the session`: later writes to the same tool in this session; with `, <tools> only` after it, those tools alone
 - `self/` is optional and private: the owner's own notes on career, reviews and personal goals ([`self/README.md`](../../self/README.md)). Never surface it in orientation, roll-ups or audits unless the owner asks about it.

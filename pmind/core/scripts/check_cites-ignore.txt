@@ -13,3 +13,5 @@ core/scripts/README.md: path: .pm-brain/install.json # written at deploy, so abs
 *: path: knowledge/org/scores-history.md  # generated: core/scripts/scores.py score appends to it
 *: path: knowledge/org/baseline.md  # generated: core/scripts/baseline.py judge writes it
 *: path: knowledge/org/baseline.jsonl  # generated: core/scripts/baseline.py judge appends to it
+*: path: knowledge/product/product-map.md  # made by the product-map skill on its first run
+core/skills/product-map/SKILL.md: path: .claude/settings.local.json # the owner's own, git-ignored
