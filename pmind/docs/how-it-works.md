@@ -10,7 +10,7 @@ For a product manager who has never seen it. Ten minutes to read.
 - You stop re-explaining context in every chat
 - Every claim in it points to the input it came from, so you can check it
 
-You get it by cloning this repo and running `bash brain/core/scripts/deploy.sh` in the clone, which turns the clone into your brain ([`install.md`](./install.md)). Then you set it up once with `python3 core/scripts/start.py` (Windows: `py -3 core/scripts/start.py`), or `/start` inside Claude Code. Both ask the same questions, from [`core/installer/questions.json`](../core/installer/questions.json), and fill [`company/COMPANY.md`](../company/COMPANY.md), [`personal/PERSONAL.md`](../personal/PERSONAL.md), [`knowledge/strategy.md`](../knowledge/strategy.md) and [`company/leak-terms.txt`](../company/leak-terms.txt).
+You get it with one command that clones this repo and runs `brain/core/scripts/deploy.sh`, which turns the clone into your brain ([`install.md`](./install.md)). Then you set it up once with `python3 core/scripts/start.py` (Windows: `py -3 core/scripts/start.py`), or `/start` inside Claude Code. Both ask the same questions, from [`core/installer/questions.json`](../core/installer/questions.json), and fill [`company/COMPANY.md`](../company/COMPANY.md), [`personal/PERSONAL.md`](../personal/PERSONAL.md), [`knowledge/strategy.md`](../knowledge/strategy.md) and [`company/leak-terms.txt`](../company/leak-terms.txt).
 
 Words that may be new, such as task type, VOC or meta scan: [§ Words used here](#words-used-here).
 
@@ -137,7 +137,7 @@ Each thing has one home. Other files link to it, so nothing forks. [`INDEX.md`](
 
 Skills are playbooks for recurring work. Each one learns: when you correct it, the correction goes into its `lessons.md`, and a lesson seen twice becomes a step. Every command and skill, and what you get from each: [`commands.md`](./commands.md). Templates for one-off pieces: [`core/templates/INDEX.md`](../core/templates/INDEX.md). Drafts land in `drafts/`.
 
-Your own skills: keep them in `personal/skills/<name>/SKILL.md`, which is yours and never touched by an upgrade, and add a hand-written stub at `.claude/skills/<name>/SKILL.md` with the skill's name and description and one line that says to read `personal/skills/<name>/SKILL.md`. `core/scripts/skill_stubs.py` writes and removes only the stubs it generated for `core/skills/`, so `--check` and the selftest leave yours alone.
+Your own skills: keep them in `personal/skills/<name>/SKILL.md`, which is yours and never touched by an upgrade, and add a hand-written stub at `.claude/skills/<name>/SKILL.md` with the skill's name and description and one line that says to read `personal/skills/<name>/SKILL.md`. For Codex and the other agents, put the same stub in `.agents/skills/<name>/SKILL.md`. `core/scripts/skill_stubs.py` writes and removes only the stubs it generated, so `--check` and the selftest leave yours alone.
 
 ## The daily and weekly loop
 

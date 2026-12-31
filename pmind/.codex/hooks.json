@@ -1,0 +1,19 @@
+{
+  "description": "The PM Brain startup load. Git runs the alias from the top folder with its own bash, so one line works in every shell and from a subfolder.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git -c \"alias.pmind-startup=!bash .claude/hooks/startup.sh\" pmind-startup",
+            "timeout": 30,
+            "statusMessage": "Loading the brain",
+            "additionalContextLimit": 5000
+          }
+        ]
+      }
+    ]
+  }
+}

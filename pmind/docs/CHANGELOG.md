@@ -2,6 +2,14 @@
 
 Versions, newest first. Before `git pull --no-rebase -X subtree=brain upstream main`, read the entries newer than your brain's `core/VERSION`. Each entry says what changed for the owner, and any step the owner must take.
 
+## 0.1.3 (2026-12-31)
+
+- pmind installs for Codex, Cursor, Copilot, Gemini CLI and OpenCode too, with one command for PowerShell, Mac and Linux ([install.md](install.md) § Installing). It has not been run in those agents yet
+- Those agents find every skill and command in `.agents/skills/`. In Codex, type `$start`, and trust the startup hook in `/hooks`. Step, only if you added a skill or command of your own: run `py -3 core/scripts/skill_stubs.py` (`python3` on Mac and Linux)
+- The mods, the source check on saves and the automatic de-slop are still built for Claude Code only ([install.md](install.md) § Other agent tools)
+- `corrections.py edits` also reads a commit marked `Assistant: yes`, in its message or its git note, as the assistant's. Step, only if you turned Claude Code's commit attribution off: have a `prepare-commit-msg` git hook add that line when `CLAUDECODE` is 1, or the assistant's commits count as your edits
+- The plugin's `/pmind:deploy` says where the plugin folder is when an app shows its path as a variable name (Codex, Cursor, VS Code), and the `fix` agent's description is valid YAML. Neither has been run in Codex or Cursor yet
+
 ## 0.1.2 (2026-12-28)
 
 - The public repo is now github.com/guy-product/pmind. Step, for a brain made before 2026-12-23: `git remote set-url upstream https://github.com/guy-product/pmind`, then `git remote set-url --push upstream no-push`

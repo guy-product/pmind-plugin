@@ -205,7 +205,7 @@ def check_structure(root):
         text = skill_md.read_text("utf-8")
         if not re.search(r"^#+\s+Learn and improve", text, re.M) or "_learn.md" not in text:
             problems.append(f"core/skills/{s.name}/SKILL.md: no Learn and improve section pointing at _learn.md")
-    # The project skill stubs in .claude/skills/ (core/scripts/skill_stubs.py) match core/skills/.
+    # The stubs in .claude/skills/ and .agents/skills/ (core/scripts/skill_stubs.py) match core/skills/ and the commands.
     if (root / "core" / "scripts" / "skill_stubs.py").is_file():
         sys.path.insert(0, str(root / "core" / "scripts"))
         import skill_stubs

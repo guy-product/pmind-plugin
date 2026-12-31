@@ -72,7 +72,7 @@ The draft is posted nowhere. Slack is a write gate in COMPANY.md, so sending it 
 
 In a scratch folder, not your real brain (on Windows, write `py -3` for `python3`):
 
-1. Clone a blank copy: `git clone <this repo's URL> acme-demo && cd acme-demo && bash brain/core/scripts/deploy.sh`. It moves the brain to the root of the clone and renames the remote to `upstream`; in PowerShell run it as [`docs/install.md`](../docs/install.md) § Installing says
+1. Clone a blank copy: the command in [`docs/install.md`](../docs/install.md) § Installing, with `acme-demo` in place of `my-brain`, then `cd acme-demo`. It moves the brain to the root of the clone and renames the remote to `upstream`
 2. Copy the demo over it: `cp -r examples/acme-notes/. .` (PowerShell: `Copy-Item -Recurse -Force examples\acme-notes\* .`)
 3. Build its config: `python3 core/scripts/make_config.py`. It reads the demo's company and personal files into `brain.config.json`, so the checks `ship.py` and the mods run are the demo's; without it, a ship run reports an empty check library
 4. Commit it: `git add -A && git commit -m "Acme Notes demo"`

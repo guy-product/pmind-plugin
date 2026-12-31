@@ -27,8 +27,10 @@ After the message lines, export adds the owner's edits since the same date (see 
 with kind "edit"; message lines carry no kind.
 
 edits reads the brain's git history (the brain folder must be the top of its own repo; else none): a
-commit whose message lacks the `Co-Authored-By: Claude` trailer is the owner's own; when it changes a
-file whose last change before it was an assistant commit (with the trailer) at most --window days earlier
+commit with neither the `Co-Authored-By: Claude` nor the `Assistant: yes` trailer, in its message or its git
+note, is the owner's own (with Claude Code's attribution setting off, a prepare-commit-msg hook that sees
+CLAUDECODE=1 adds `Assistant: yes`; a note marks a commit already made); when it changes a
+file whose last change before it was an assistant commit (with a trailer) at most --window days earlier
 (default 14), that file is an edit record: kind "edit", id, file, date (the owner's commit day),
 assistant_commit, assistant_date, owner_commit, owner_date, days, subject (the owner commit's first
 line), hunks, before and after (the lines the owner removed and added, first 600 chars each). Skipped:
@@ -796,7 +798,7 @@ def export_rows(since: str, projects: list, brain: pathlib.Path, homes: list = N
 
 EDIT_WINDOW = 14          # days: an owner commit this soon after the assistant's commit of a file is an edit of its draft
 EDIT_EXCERPT = 600        # chars of the before and after lines in an edit record
-ASSISTANT_RE = re.compile(r"^\s*Co-Authored-By:\s*Claude\b|Generated with \[?Claude Code", re.I | re.M)
+ASSISTANT_RE = re.compile(r"^\s*Co-Authored-By:\s*Claude\b|^Assistant:[ \t]*yes[ \t]*$|Generated with \[?Claude Code", re.I | re.M)
 # generated, scored or logged files, never an owner's edit of a draft: run logs, scores, data, images, indexes
 EDIT_SKIP = re.compile(r"(?:^|/)(?:logs?|local|\.git|evals/results)/|(?:^|/)(?:runs|scores|INDEX|MEMORY|done-log[^/]*)\.md$"
                        r"|\.(?:jsonl?|log|lock|csv|tsv|png|jpe?g|gif|webp|svg|pdf|zip|pptx|docx|xlsx)$", re.I)
@@ -822,10 +824,10 @@ def git_root(brain: pathlib.Path) -> bool:
 
 def git_commits(brain: pathlib.Path, since: str, rev: str = "HEAD", window: int = EDIT_WINDOW) -> list:
     """Non-merge commits from `window` days before the date on, oldest first: hash, date (the commit's own
-    day), subject, assistant (the Claude trailer is in the message), files [(status, path, old path)]."""
+    day), subject, assistant (an assistant trailer is in the message or its note), files [(status, path, old path)]."""
     start = (dt.date.fromisoformat(since) - dt.timedelta(days=window)).isoformat()
     out = git(brain, "log", rev, "--no-merges", "--reverse", f"--since={start}T00:00:00", "-M", "--name-status",
-              "--date=format:%Y-%m-%d", "--format=%x1e%H%x1f%ad%x1f%B%x1d")
+              "--date=format:%Y-%m-%d", "--format=%x1e%H%x1f%ad%x1f%B%n%N%x1d")
     commits = []
     for rec in out.split("\x1e")[1:]:
         head, _, files = rec.partition("\x1d")
@@ -869,9 +871,9 @@ def cut(lines: list, limit: int = EDIT_EXCERPT) -> str:
 
 
 def edit_rows(since: str, brain: pathlib.Path, rev: str = "HEAD", window: int = EDIT_WINDOW) -> tuple:
-    """The owner's edits of the assistant's drafts, from git history: a commit without the Claude trailer
-    (the owner's own) that changes a file whose last change before it was an assistant commit (with the
-    trailer) at most `window` days earlier. One record per file: kind "edit", the before and after lines
+    """The owner's edits of the assistant's drafts, from git history: a commit without an assistant trailer
+    (the owner's own) that changes a file whose last change before it was an assistant commit (with
+    one) at most `window` days earlier. One record per file: kind "edit", the before and after lines
     of the owner's diff, both commits and dates. Skipped and counted: generated files (EDIT_SKIP), binary
     diffs, whitespace-only changes, and drafts the owner deleted."""
     stats = {"owner_commits": 0, "edits": 0, "skipped_generated": 0, "skipped_binary": 0, "skipped_deleted": 0,

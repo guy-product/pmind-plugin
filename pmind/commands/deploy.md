@@ -3,7 +3,7 @@ description: "Set up a pmind brain in this folder, or bring an existing one up t
 ---
 # /pmind:deploy
 
-The plugin holds the whole brain at `${CLAUDE_PLUGIN_ROOT}`. This command copies it into the folder this session works in (`<folder>`), so the folder becomes the brain. The owner's files are never overwritten.
+The plugin holds the whole brain at `${CLAUDE_PLUGIN_ROOT}`. This command copies it into the folder this session works in (`<folder>`), so the folder becomes the brain. Where that path shows as a variable name (Codex, Cursor, VS Code), it is the folder above this file that holds `core/VERSION`: use its full path everywhere below. The owner's files are never overwritten.
 
 ## Steps
 

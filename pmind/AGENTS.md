@@ -46,7 +46,7 @@ Open [`INDEX.md`](./INDEX.md) when a lookup needs it. Anything that ranks, plans
 
 ## Commands and skills in any agent tool
 
-Claude Code runs all of this on its own. In Codex, Cursor, Copilot, Gemini CLI or any other agent tool, read [`core/rules/any-agent-tool.md`](./core/rules/any-agent-tool.md) first: session start, commands, the skill table and the path-scoped rules by hand.
+Claude Code runs all of this on its own. In Codex, Cursor, Copilot, Gemini CLI, OpenCode or any other agent tool, read [`core/rules/any-agent-tool.md`](./core/rules/any-agent-tool.md) first: commands, the skill table and the path-scoped rules by hand. No `PM Brain startup load` text in your context: run `py -3 core/scripts/startup.py` (Windows) or `python3 core/scripts/startup.py` before your first reply, and follow what it prints.
 
 ## Task loop
 

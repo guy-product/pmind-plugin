@@ -91,6 +91,24 @@ class SkillStubsTest(unittest.TestCase):
         self.assertEqual(code, 1, out)  # the row went away: the stub is stale
         self.assertIn("update  .claude/skills/alpha/SKILL.md", out)
 
+    def test_other_agents_get_a_stub_per_skill_and_command(self):
+        cmds = self.root / ".claude" / "commands"
+        cmds.mkdir(parents=True)
+        (cmds / "INDEX.md").write_text("# Commands\n", encoding="utf-8")
+        (cmds / "go.md").write_text('---\ndescription: "Go: do it. Use for \\"go\\"."\n---\n# /go\n', encoding="utf-8")
+        (cmds / "alpha.md").write_text('---\ndescription: "a command named like a skill"\n---\n', encoding="utf-8")
+        self.assertEqual(self.run_it()[0], 0)
+        agents = self.root / ".agents" / "skills"
+        self.assertEqual(sorted(p.name for p in agents.iterdir()), ["alpha", "beta", "go"])
+        self.assertEqual((agents / "alpha/SKILL.md").read_text("utf-8"),
+                         (self.root / ".claude/skills/alpha/SKILL.md").read_text("utf-8"))  # the skill wins
+        go = (agents / "go/SKILL.md").read_text("utf-8")
+        self.assertIn('name: go\ndescription: >-\n  Go: do it. Use for "go".\n', go)
+        self.assertIn("Read `.claude/commands/go.md` in this brain and follow it", go)
+        self.assertFalse((self.root / ".claude/skills/go").exists())  # Claude Code runs the command itself
+        (cmds / "go.md").unlink()
+        self.assertIn("remove  .agents/skills/go/SKILL.md", self.run_it("--check")[1])
+
     def test_hidden_skills_with_no_company(self):
         (self.root / "company").mkdir()
         (self.root / "personal").mkdir(exist_ok=True)

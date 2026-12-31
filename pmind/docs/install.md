@@ -1,15 +1,15 @@
 # Install, upgrade, uninstall
 
-Your brain is a clone of this repo. You clone it once, answer the setup questions, and work in the clone from then on. New versions come in with `git pull`. Your files are stored only in your clone and pushed nowhere until you add a private repo of your own; what Claude reads in a session goes to the model, as with any Claude Code use. What is sent where, for a security review: [Data and privacy](privacy.md).
+Your brain is a clone of this repo. You clone it once, answer the setup questions, and work in the clone from then on. New versions come in with `git pull`. Your files are stored only in your clone and pushed nowhere until you add a private repo of your own; what Claude reads in a session goes to the model, as with any use of your coding agent. What is sent where, for a security review: [Data and privacy](privacy.md).
 
 ## Prerequisites
 
 | Tool | Why | Check |
 | --- | --- | --- |
-| Claude Code, with an account | Runs the brain, in a terminal | `claude --version` |
+| Claude Code, with an account | Runs the brain, in a terminal. Codex and other agents run most of it: § Other agent tools | `claude --version` |
 | git, with your name and email set | The brain is a repo; startup and `/save` sync it, and `/save` and an upgrade's merge make commits | `git --version`, `git config user.email`; to set them once: `git config --global user.name "Your Name"` and `git config --global user.email you@example.com` |
 | Python 3.9 or later, optional | The startup checks (pull, new-version line, reads due), the source check on saves, and the start, connect, selftest and de-slop scripts; standard library only. Without it the brain still loads and works, and `/start` writes your answers itself | `python3 --version`, Windows: `py -3 --version` |
-| Git Bash, Windows only | `bash core/scripts/selftest.sh` and the `.sh` helpers | `bash --version` |
+| Git Bash, Windows only (Git for Windows brings it) | The install, `bash core/scripts/selftest.sh` and the `.sh` helpers | `bash --version` |
 | Node 20 or later | Only for the mods (Claude Code plugins with hooks) | `node --version` |
 
 On Windows, use `py -3` wherever this page says `python3`: `python3` there is often a store stub that runs nothing.
@@ -23,17 +23,15 @@ git config --global user.email "you@example.com"
 
 ## Installing
 
-Claude, when asked to install pmind from this page: check the table above first. Ask the owner once to install what is missing, and name it: git (Windows `winget install -e --id Git.Git`, Mac `brew install git`) and Python (Windows `winget install -e --id Python.Python.3.13`, Mac `brew install python`); on Linux use the system's package manager. No git name or email: ask for both and set them. Then do step 1 only, into `my-brain` in the current folder, and tell the owner to leave this session and run `cd my-brain; claude "/start"`.
+An agent asked to install pmind from this page: check the table above first. Ask the owner once to install what is missing, and name it: git (Windows `winget install -e --id Git.Git`, Mac `brew install git`) and Python (Windows `winget install -e --id Python.Python.3.13`, Mac `brew install python`); on Linux use the system's package manager. No git name or email: ask for both and set them. Then do step 1 only, into `my-brain` in the current folder, and tell the owner to leave this session and run the start line it prints. In a desktop app, tell them to open `my-brain` in a new session and say: run the start skill.
 
 1. Clone the repo into the folder that will be your brain, and deploy it:
 
    ```bash
-   git clone https://github.com/guy-product/pmind my-brain
-   cd my-brain
-   bash brain/core/scripts/deploy.sh
+   git clone https://github.com/guy-product/pmind my-brain; git -C my-brain -c 'alias.deploy=!bash brain/core/scripts/deploy.sh' deploy
    ```
 
-   On Windows in PowerShell, `bash` is not on the path: run the last line as `& "$env:ProgramFiles\Git\bin\bash.exe" brain/core/scripts/deploy.sh`, or run all three in Git Bash.
+   One line for PowerShell, Mac, Linux and Git Bash: git runs `deploy.sh` with its own bash, so `bash` need not be on the path. For another folder name, change `my-brain` in both places. It ends by printing the line that starts setup in each coding agent it finds. Stopped because git has no name or email: set them, then run the same line again; the clone step says the folder exists and the deploy goes on.
 
    The repo keeps the brain in `brain/`. `deploy.sh` moves it to the root of your clone in one commit, and renames `origin` to `upstream` with no upstream branch set. Your brain will hold company data, and the public repo must never be a place it can push to. `upstream` is only where new versions come from (§ Upgrade). A bare `git pull` or `git push` does nothing until you add a private remote (step 5).
 
@@ -248,4 +246,8 @@ Some mods keep their own files under `~/.claude`, such as `~/.claude/permission-
 
 ## Other agent tools
 
-The operating manual is `AGENTS.md`, which Codex, Cursor and GitHub Copilot read; Gemini CLI reads it through `.gemini/settings.json`. Cursor and GitHub Copilot also find the skills in `.claude/skills/`. The startup load, the provenance hook and the mods run only in Claude Code.
+The operating manual is `AGENTS.md`, which [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Cursor](https://cursor.com/docs/rules), [GitHub Copilot](https://docs.github.com/en/copilot/reference/custom-instructions-support) and [OpenCode](https://opencode.ai/docs/rules/) read. Gemini CLI reads it through [`.gemini/settings.json`](https://geminicli.com/docs/cli/gemini-md/). They all find the skills and commands in `.agents/skills/`. To start setup, type `$start` in Codex, `/start` in Cursor and Copilot, `@start` in OpenCode, and ask Gemini CLI to run the start skill.
+
+Codex runs the startup load once you trust the folder, then [the hook](https://learn.chatgpt.com/docs/hooks) in `/hooks`. In the others, `AGENTS.md` tells the agent to run it. Codex [asks you first](https://learn.chatgpt.com/docs/agent-approvals-security) before a commit or a pull.
+
+The provenance hook, the automatic de-slop, the gates, the mods, the helper agents, the scheduled jobs and rules that load by file path are built for Claude Code, so do not count on them elsewhere. This section comes from each agent's own docs on 2026-12-31. We have not run pmind in these agents yet.

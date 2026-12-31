@@ -1,14 +1,15 @@
 # Any agent tool
 
-What Claude Code does by itself and any other agent tool does by hand. Moved word for word from [AGENTS.md](../../AGENTS.md).
+What Claude Code does by itself and any other agent tool does by hand. What each agent loads on its own: [`docs/install.md`](../../docs/install.md) § Other agent tools.
 
 ## Commands and skills in any agent tool
 
-Claude Code runs all of this on its own. In Codex, Cursor, Copilot, Gemini CLI or any other agent tool, do it by hand:
+Claude Code runs all of this on its own. In Codex, Cursor, Copilot, Gemini CLI, OpenCode or any other agent tool, do it by hand:
 
-- Session start: run `py -3 core/scripts/startup.py` (Windows) or `python3 core/scripts/startup.py`, and follow what it prints: the files to read, the pull, the config check, the reads due today
-- A command such as `/ingest` is the file `.claude/commands/<name>.md`: when the owner types the command or asks for what it does, read that file and follow it
+- Session start: `PM Brain startup load` text already in your context (Codex runs it as a hook once the owner trusts it): follow it. None there: run `py -3 core/scripts/startup.py` (Windows) or `python3 core/scripts/startup.py`, and follow what it prints: the files to read, the pull, the config check, the reads due today
+- A command such as `/ingest` is the file `.claude/commands/<name>.md`: when the owner types the command or asks for what it does, read that file and follow it. Your skill list holds each command under the same name, as a stub in `.agents/skills/` that points at that file
 - A skill is `core/skills/<name>/SKILL.md`: when an ask fits the table below, read that file and its `lessons.md`, if any, before you start
+- Nothing checks you here: the source check on saves, the automatic de-slop, the gates and the mods run only in Claude Code. Keep their rules yourself: a source link on every stored claim, `/deslop` before text leaves the chat, the owner's yes before any send
 
 Every command and when to run it: [`.claude/commands/INDEX.md`](../../.claude/commands/INDEX.md).
 

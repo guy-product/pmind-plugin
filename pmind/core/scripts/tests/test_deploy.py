@@ -40,8 +40,11 @@ class DeployTest(unittest.TestCase):
             subprocess.run([git, *args], cwd=clone, check=True, env=env, capture_output=True)
         if subprocess.run([bash, "-c", "command -v py"], capture_output=True, env=env).returncode == 0:
             self.skipTest("a py launcher sits next to bash or git here")
-        r = subprocess.run([bash, "brain/core/scripts/deploy.sh"], cwd=clone, capture_output=True, text=True, env=env, timeout=60)
+        # As the README's one line runs it: git starts its own bash, from outside the clone.
+        r = subprocess.run([git, "-C", str(clone), "-c", "alias.deploy=!bash brain/core/scripts/deploy.sh", "deploy"],
+                           cwd=tmp, capture_output=True, text=True, env=env, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("run the start skill", r.stdout)
         self.assertTrue((clone / "AGENTS.md").is_file())
         self.assertEqual(pathlib.Path(log).read_text("utf-8").split(), ["new"])
         # The public repo is for new versions only: fetched from, never pushed to.

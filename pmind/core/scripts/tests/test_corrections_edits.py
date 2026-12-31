@@ -65,6 +65,18 @@ class EditsTest(unittest.TestCase):
         self.assertEqual(r["hunks"], 1)
         self.assertEqual(stats["owner_commits"], 1)
 
+    def test_neutral_trailer_and_note_mark_the_assistant(self):
+        # Claude Code's attribution setting off: no Co-Authored-By line (2026-12-29)
+        self.commit("2026-12-02", "a", {"a.md": "one\n"}, assistant=True)
+        self.commit("2026-12-03", "a again\n\nAssistant: yes", {"a.md": "two\n"})
+        self.commit("2026-12-04", "a by note", {"a.md": "three\n"})
+        self.assertEqual(len(self.rows()[0]), 1)       # no mark yet: reads as the owner's
+        self.git("notes", "add", "-m", "Assistant: yes", "HEAD")
+        rows, stats = self.rows()
+        self.assertEqual((rows, stats["owner_commits"]), ([], 0))
+        self.commit("2026-12-05", "Assistant: yes or no wording", {"a.md": "four\n"})
+        self.assertEqual([r["after"] for r in self.rows()[0]], ["four"])      # the owner's own, after a marked one
+
     def test_assistant_changes_and_late_owner_changes_are_not_edits(self):
         self.commit("2026-12-01", "a", {"a.md": "one\n"}, assistant=True)
         self.commit("2026-12-02", "a again", {"a.md": "two\n"}, assistant=True)     # the assistant's own change

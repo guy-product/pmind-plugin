@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Make a scoped fix to brain files or scripts and test it. Commits only as PERSONAL.md § Agents, Agent commits, says (default `main session`: the main session commits).
+description: "Make a scoped fix to brain files or scripts and test it. Commits only as PERSONAL.md § Agents, Agent commits, says (default `main session`: the main session commits)."
 color: green
 model: inherit
 effort: medium
